@@ -19,6 +19,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
@@ -87,12 +88,10 @@ jobs:
       - name: Rehearse the packaged service and outputs
         run: |
           if [ '${{ runner.os }}' = Linux ]; then
-            xvfb-run -a node scripts/library-desktop.mjs
+            xvfb-run -a node scripts/rehearse-download.mjs
           else
-            node scripts/library-desktop.mjs
+            node scripts/rehearse-download.mjs
           fi
-        env:
-          LUCENT_EXECUTABLE: ${{ matrix.platform == 'darwin' && format('release/Lucent Worship Local-darwin-{0}/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local', matrix.arch) || matrix.platform == 'win32' && format('release/Lucent Worship Local-win32-{0}/Lucent Worship Local.exe', matrix.arch) || format('release/Lucent Worship Local-linux-{0}/Lucent Worship Local', matrix.arch) }}
       - run: node scripts/stage-release.mjs
       - uses: actions/upload-artifact@v4
         with:
