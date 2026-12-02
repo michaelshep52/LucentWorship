@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01T11:56:56.706Z",
+  "engine": "chromium",
+  "status": "passed",
+  "results": [
+    "Songs save their own picture background and show every lyric slide together",
+    "Presentation pictures and muted looping videos are copied into IndexedDB; all three slides remain visible after original source files are deleted",
+    "Unsupported media and failed media writes retain the previous background and never claim a successful attachment",
+    "Setlist keeps its left service order and lists every slide from every song/presentation in one grid on desktop, tablet and phone",
+    "Complete ZIP contains the saved service plus deduplicated original picture/video bytes, independently of source files",
+    "Changing the original presentation does not remove the background saved in a prepared service snapshot",
+    "Paired hub copies media to three independent display profiles; loading is black and not counted ready; video is muted/looping and recovers after receiver reload",
+    "Prepared app reopens with the server stopped; saved pictures and actual video play on a separate offline audience window",
+    "Complete service imports into a fresh browser and plays its own video without needing the original song, presentation or media library",
+    "A package missing required media is refused before importing or overwriting any documents",
+    "Complete library restore refuses a populated destination without overwriting documents",
+    "Complete library ZIP restores songs, presentations, setlists and their original media together into an empty profile",
+    "Removed local media invalidates offline readiness while the server is stopped; saved documents are retained and package/file recovery is offered",
+    "No cloud credentials, external requests or browser errors during the media/service rehearsal"
+  ],
+  "limits": [
+    "Synthetic original picture and generated silent clip.",
+    "One host browser; physical casting/display hardware not tested."
+  ]
+}

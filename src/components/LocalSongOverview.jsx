@@ -1,0 +1,4 @@
+import {useMemo} from 'react';
+import {buildSongRehearsal,parseSectionOrder} from '../lib/local-library/song-presentation';
+import SlideOverview from './SlideOverview';
+export default function LocalSongOverview({draft}){const result=useMemo(()=>{try{const sections=draft.sections.map(section=>({...section,lyrics:section.lyrics||' '}));if(!sections.some(section=>section.lyrics.trim()))return {slides:[],error:''};const order=parseSectionOrder(draft.rehearsalOrder||'',sections.length).filter(index=>sections[index].lyrics.trim());return {...buildSongRehearsal({title:draft.title||'Untitled song',sections,background_style:draft.backgroundStyle},order),error:''};}catch(error){return {slides:[],error:error.message};}},[draft]);return <aside className="song-slide-overview"><SlideOverview slides={result.slides} label="All song slides"/>{result.error&&<p className="composer-muted">{result.error}</p>}</aside>;}

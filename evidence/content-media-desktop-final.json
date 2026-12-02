@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-02T03:54:26.557Z",
+  "status": "passed",
+  "profile": "/private/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-content-ai-TbS886",
+  "appAsarSha256": "061f72130f1131e6c4eb69361ee6df8609e99df2b6b491bbea0deba617f4ee54",
+  "results": [
+    "Final packaged app reopens the saved AI service with its video and remembered two-display/light-mode settings",
+    "Repeated video → moving lyrics → Scripture picture → video transitions recover on both matching native displays",
+    "Appearance changes and closing the presenter preserve media operation with no external requests or renderer errors"
+  ],
+  "errors": [],
+  "external": [],
+  "limits": [
+    "Disposable saved library, two native windows on one physical screen.",
+    "Physical TVs, casting, Wi-Fi phone operation and device restart are not verified."
+  ]
+}

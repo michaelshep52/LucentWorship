@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02T03:44:37.292Z",
+  "status": "passed",
+  "results": [
+    "Packaged Mac model generated and resolved a real four-item plan with a previously unsaved free hymn in 50 seconds; explicit review opens a draft before saving",
+    "Assistant-created saved service runs countdown, paired free catalog song and exact Scripture through three native displays, with chords only on display 3",
+    "Authenticated assistant requests are refused during live broadcast",
+    "Settings switches to two displays during live operation, closes output 3, removes both third-display panels and preserves the two audience outputs",
+    "A paired phone-sized browser uses the host model over the local hub and saves the reviewed service and syncs both service histories without cloud credentials (loopback rehearsal)",
+    "Generation cancellation retains existing saved services and creates no service",
+    "Quit/relaunch retains the generated service and audience playback; renderer made no external requests and reported no errors"
+  ],
+  "errors": [],
+  "external": [],
+  "limits": [
+    "Isolated Mac profile; three native windows on one physical screen.",
+    "Phone-sized browser used loopback, not a physical iPhone over Wi-Fi.",
+    "Device restart, casting and other native OS model bundles not verified."
+  ],
+  "appAsarSha256": "94f26b8b1af18c0c2181ada16f43419d75452fb0f95bdf4ce3407ff69d4993b0",
+  "checkpoint": "Full native AI rehearsal before final WebKit storage-probe adjustment; final package media regression is recorded in content-media-desktop-final.json."
+}

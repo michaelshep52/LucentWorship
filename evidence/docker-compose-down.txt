@@ -1,0 +1,6 @@
+ Container workspace-lucent-1  Stopping
+ Container workspace-lucent-1  Stopped
+ Container workspace-lucent-1  Removing
+ Container workspace-lucent-1  Removed
+ Network workspace_default  Removing
+ Network workspace_default  Removed

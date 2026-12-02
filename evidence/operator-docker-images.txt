@@ -1,0 +1,2 @@
+[lucent-worship:linux-arm64 lucent-worship:local] sha256:da9346beaeff5fcbd9351b2ec217c499d2c2de8a83243423b739eabf6480c0dd arm64
+[lucent-worship:linux-amd64] sha256:0f182b4db1936d86dae9bab3b35d088433f45bc91da64a2b90e2799bc0352df8 amd64

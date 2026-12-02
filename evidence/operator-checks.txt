@@ -1,0 +1,24 @@
+Lint
+> Lucent Worship@0.0.0 lint
+> eslint . --quiet
+
+Typecheck
+> Lucent Worship@0.0.0 typecheck
+> tsc -p ./jsconfig.json
+
+Unit test summary
+ℹ tests 173
+ℹ suites 0
+ℹ pass 173
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4182.774083
+
+Production build integrity
+✓ built in 4.44s
+Verified final offline shell integrity and local manifest entry: 14 files
+
+Mac package ZIP: unzip integrity passed.
+Mac app and LAN hub: /healthz returned 200 while tests ran.

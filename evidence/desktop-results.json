@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-29T16:50:46.251Z",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "profile": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-desktop-smoke-gLBEkT",
+  "results": [
+    "Packaged macOS arm64 app starts at local library with renderer Node access disabled",
+    "Packaged app quit and relaunch retain saved synthetic song in isolated desktop profile",
+    "Packaged separate audience window receives lyrics and blank/show updates",
+    "Packaged app downloads its document backup"
+  ]
+}

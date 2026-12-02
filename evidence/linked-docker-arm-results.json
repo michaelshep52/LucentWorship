@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29T23:51:14.207Z",
+  "engine": "chromium",
+  "browserVersion": "158.0.8127.38",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Independent phone-sized browser pairs and receives saved songs, presentations and setlists without cloud credentials",
+    "Offline edits remain local; reconnection detects competing saved versions, keeps both by explicit choice and retains an unsaved draft with stale-save protection",
+    "Delayed broadcast claim keeps cue buttons and shortcuts locked, starts black and unlocks only after readiness",
+    "Two main displays match; third runs independent saved lyrics; shared cue controls keep different display content aligned; operator notes stay private",
+    "display refresh reconnects read-only output without losing independent routing",
+    "display capability cannot read library or control outputs; cross-origin hub requests are refused",
+    "Lost controller updates expire to black and require explicit broadcast recovery",
+    "Leaving the live screen during a delayed claim releases the late claim instead of retaining display ownership",
+    "Hub restart preserves paired library sync and leaves live outputs black",
+    "display links can be revoked and cannot reconnect with an old credential",
+    "No external network requests or browser errors during multi-device prepare-to-live rehearsal"
+  ]
+}

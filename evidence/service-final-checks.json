@@ -1,0 +1,39 @@
+{
+  "date": "2026-11-29T17:29:39.284Z",
+  "unitTests": 160,
+  "unitFailures": 0,
+  "startupCycles": 20,
+  "reports": [
+    {
+      "file": "service-browser-results.json",
+      "passedSteps": 12,
+      "date": "2026-11-29T17:22:46.026Z"
+    },
+    {
+      "file": "service-desktop-results.json",
+      "passedSteps": 10,
+      "date": "2026-11-29T17:24:42.147Z"
+    },
+    {
+      "file": "docker-service-results.json",
+      "passedSteps": 13,
+      "date": "2026-11-29T17:24:30.839Z"
+    },
+    {
+      "file": "docker-amd64-service-results.json",
+      "passedSteps": 13,
+      "date": "2026-11-29T17:26:29.520Z"
+    },
+    {
+      "file": "docker-compose-service-results.json",
+      "passedSteps": 13,
+      "date": "2026-11-29T17:31:50.587Z"
+    }
+  ],
+  "changedUiLint": "passed",
+  "build": "passed",
+  "zipIntegrity": "passed",
+  "dockerArchivesReloaded": true,
+  "dockerCompose": "passed",
+  "isolatedTestVm": "stopped"
+}

@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { Song, ScriptureBookmark } from "@/api/entities";
 import {
-  Music, BookOpen, Type, Timer, Search, X, ChevronRight,
-  Play, Hash, FileText, Plus, Check
+  Music, BookOpen, Type, Timer, Search, X, ChevronRight, Plus, Check
 } from "lucide-react";
 
 // ─── Slide mini-preview ──────────────────────────────────────────────────────
+/** @param {{ bgColor?: string, bgImage?: string, children: import("react").ReactNode }} props */
 function MiniSlide({ bgColor = "#000", bgImage, children }) {
   return (
     <div

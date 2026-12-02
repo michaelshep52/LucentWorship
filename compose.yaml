@@ -1,0 +1,21 @@
+services:
+  lucent:
+    build: .
+    image: lucent-worship:local
+    ports:
+      - "${LUCENT_BIND_ADDRESS:-127.0.0.1}:${LUCENT_HOST_PORT:-8080}:8080"
+    environment:
+      LUCENT_ALLOWED_HOSTS: "${LUCENT_ALLOWED_HOSTS:-localhost:8080,127.0.0.1:8080}"
+    volumes:
+      - lucent-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  lucent-data:

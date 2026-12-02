@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-29T19:58:33.975Z",
+  "browserVersion": "158.0.8127.38",
+  "results": [
+    "Old worker upgrade stays waiting during existing session; UI instructs finish rehearsal and close windows.",
+    "Closing old client activates new worker; reopening verifies complete files and readable local data."
+  ]
+}

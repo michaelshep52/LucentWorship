@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01T03:10:04.522Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Packaged macOS canvas saves motion, transition and countdown; actual separate audience counts down with the selected effects",
+    "Native shared blackout stays black and explicit countdown restart resets the timer",
+    "Packaged Mac quit/relaunch retains the complete setlist, duration and motion settings, with a fresh preview timer"
+  ],
+  "limits": [
+    "One physical Mac screen; no TV, casting receiver or device restart."
+  ]
+}

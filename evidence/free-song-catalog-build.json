@@ -1,0 +1,247 @@
+{
+  "date": "2026-12-02T01:44:20.520Z",
+  "included": 72,
+  "candidates": 120,
+  "skipped": [
+    {
+      "id": "GZ9C6_0wlwv",
+      "title": "Jesus Loves Me",
+      "reason": "This page has no verified chord chart."
+    },
+    {
+      "id": "3A7uOIvq4zf",
+      "title": "Nothing but the Blood",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "Hr-D8B3aYhU",
+      "title": "What If It Were Today?",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "LGHmqUi6pBw",
+      "title": "Tell Me the Old, Old Story",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "d7ew-V9o37e",
+      "title": "I Will Sing the Wondrous Story",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "-LD-RetNsuh",
+      "title": "We Three Kings",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "OoJPO2R9dQd",
+      "title": "He Hideth My Soul",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "-J1bn2p-3vG",
+      "title": "My Lord, What a Morning",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "Ks9sL2DlMR0",
+      "title": "Like a River Glorious",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "l9H7SMXLFRG",
+      "title": "Lead Me to Calvary",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "X5_3_0KmMpg",
+      "title": "Steal Away",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "M51Wf2H0Rnl",
+      "title": "God Rest You Merry, Gentlemen",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "ZDxvorJI1JN",
+      "title": "Stand by Me",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "uH9e0wPtYRC",
+      "title": "Here Is Love",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "y8oQf2I_aSV",
+      "title": "When Morning Gilds the Skies",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "0bZj57p-PNL",
+      "title": "Jesus Wants All Of His Children",
+      "reason": "This page has no verified chord chart."
+    },
+    {
+      "id": "bLQJUdW1I7a",
+      "title": "Come Jesus Come",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "S5EDiL73zJj",
+      "title": "Come Holy Spirit, Lord Our God",
+      "reason": "This page has no verified chord chart."
+    },
+    {
+      "id": "SvEvb5vrQYJ",
+      "title": "Revive Us Again",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "5CIUkAe-PHb",
+      "title": "O Worship the King",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "IlEmJ2XjOpf",
+      "title": "Rejoice, the Lord Is King",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "y1uIqDG0dVG",
+      "title": "At Calvary",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "-G2gmV6hhA7",
+      "title": "One Day",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "kTKqy40_EW9",
+      "title": "Since I Have Been Redeemed",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "fUASOJH1qoW",
+      "title": "Blessed Quietness",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "ksX2FRkLwsb",
+      "title": "How Can I Keep from Singing?",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "F386-Z1iF5X",
+      "title": "This Little Light of Mine",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "dpELdAvWw58",
+      "title": "I Want Jesus to Walk with Me",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "4LdUJ6NJqdP",
+      "title": "All Things Bright and Beautiful",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "K864gyKDZh3",
+      "title": "Onward, Christian Soldiers",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "2NtOVwMDVtG",
+      "title": "I've Got the Joy, Joy, Joy Down in My Heart",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "YqbVgJUReZy",
+      "title": "A Charge to Keep I Have",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "pv2bzURNrYt",
+      "title": "Majestic Sweetness Sits Enthroned",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "nF-PNbkwDD4",
+      "title": "O Could I Speak the Matchless Worth",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "3tWMyiGfX2n",
+      "title": "I Gave My Life for Thee",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "tIzXwesquh0",
+      "title": "Trust and Obey",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "NMmpqtH8urw",
+      "title": "Where Cross the Crowded Ways of Life",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "cIU6QUiolIY",
+      "title": "Spirit of God, Descend upon My Heart",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "Wz-QJQzo7hh",
+      "title": "Face to Face",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "Aak5VAYUh97",
+      "title": "Redeemed, How I Love to Proclaim It",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "AkHvStC3b64",
+      "title": "He Lifted Me",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "Ss91HqMFkPh",
+      "title": "Swing Low, Sweet Chariot",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "L70IA21K2WO",
+      "title": "Grace Greater than Our Sin",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "ytpW4qeojfX",
+      "title": "Jesus, Priceless Treasure",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "4ywZcq98xoX",
+      "title": "Thine Be the Glory",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "BKk4WyeKrzW",
+      "title": "Brighten the Corner Where You Are",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "0odUo5MEeuU",
+      "title": "Infant Holy, Infant Lowly",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    },
+    {
+      "id": "4f6vkOaKczh",
+      "title": "His Eye Is on the Sparrow",
+      "reason": "This song does not include supported public-domain lyrics and chords."
+    }
+  ]
+}

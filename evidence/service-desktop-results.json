@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-29T22:26:49.755Z",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "profile": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-service-desktop-AiEiDq",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Saved song-derived presentation also goes live directly and stops cleanly without a setlist",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private",
+    "Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private",
+    "Packaged macOS app quit/relaunch preserves presentation edits, explicit snapshot updates and the entire saved service",
+    "Packaged recovery entry is allowed and preserves the saved service",
+    "Packaged backup includes all service documents and the full flow makes no external requests"
+  ]
+}

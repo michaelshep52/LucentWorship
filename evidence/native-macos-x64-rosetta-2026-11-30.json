@@ -1,0 +1,6 @@
+{
+  "status": "not-passed",
+  "platform": "macOS x64 package on Apple Silicon via Rosetta",
+  "observation": "Packaged executable started but produced no first window or test progress within three minutes; isolated test and executable were stopped.",
+  "limits": ["Not verified on a physical Intel Mac.", "Do not treat artifact creation as runtime verification."]
+}

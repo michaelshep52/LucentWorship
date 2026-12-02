@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-02T03:13:34.090Z",
+  "variant": "compact",
+  "model": "Qwen3.5 2B Q4_K_M",
+  "modelBytes": 1280835840,
+  "modelSha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "systemMemoryBytes": 8589934592,
+  "settings": {
+    "runtime": "bundled llama.cpp b12909",
+    "threads": 2,
+    "gpuLayers": 0,
+    "context": 4096,
+    "batch": 128,
+    "ubatch": 64,
+    "temperature": 0.1,
+    "maxTokens": 1600,
+    "requestLimitMs": 180000,
+    "processRssLimitBytes": 4831838208
+  },
+  "results": [
+    {
+      "id": "song-motion",
+      "purpose": "song",
+      "prompt": "Find Amazing Grace with lyrics and chords and a blue moving waves background.",
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 666,
+        "total_tokens": 730,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Amazing Grace\",\n  \"items\": [\n    {\n      \"type\": \"song\",\n      \"title\": \"Amazing Grace\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 20617,
+      "peakRssBytes": 2294218752
+    },
+    {
+      "id": "scripture-picture",
+      "purpose": "scripture",
+      "prompt": "Create exact Scripture slides for John 3:16–18. I will add my own picture background.",
+      "usage": {
+        "completion_tokens": 332,
+        "prompt_tokens": 667,
+        "total_tokens": 999,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"John 3:16–18: The Greatest Love\",\n  \"items\": [\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Love\",\n      \"reference\": \"John 3:16\",\n      \"content\": \"For God so loved the world that he gave his only Son, that whoever believes in him should not perish but have eternal life.\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Sacrifice\",\n      \"reference\": \"John 3:16\",\n      \"content\": \"He gave his only Son, that whoever believes in him should not perish but have eternal life.\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Grace\",\n      \"reference\": \"John 3:17\",\n      \"content\": \"For God did not send his only Son to condemn the world, but to save the world through him.\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Mercy\",\n      \"reference\": \"John 3:18\",\n      \"content\": \"For God loved the world so much that he gave his only Son, so that whoever believes in him will not perish but have eternal life.\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": false,
+      "error": "Incorrect Scripture verse coverage/order: John 3:16, John 3:16, John 3:17, John 3:18",
+      "elapsedMs": 41798,
+      "peakRssBytes": 2294218752
+    },
+    {
+      "id": "countdown-word",
+      "purpose": "animation",
+      "prompt": "Create a two-minute countdown followed by one welcome slide.",
+      "usage": {
+        "completion_tokens": 116,
+        "prompt_tokens": 759,
+        "total_tokens": 875,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Two-Minute Countdown\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Starting Soon\",\n      \"reference\": \"\",\n      \"content\": \"Starting soon\",\n      \"seconds\": 120\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome\",\n      \"reference\": \"\",\n      \"content\": \"Welcome!\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 29829,
+      "peakRssBytes": 2294218752
+    },
+    {
+      "id": "countdown-number-motion",
+      "purpose": "animation",
+      "prompt": "Create a 5 minute countdown then a welcome slide with a purple moving waves background.",
+      "usage": {
+        "completion_tokens": 118,
+        "prompt_tokens": 765,
+        "total_tokens": 883,
+        "prompt_tokens_details": {
+          "cached_tokens": 180
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"5-Minute Countdown to Welcome\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Starting Soon\",\n      \"reference\": \"\",\n      \"content\": \"Starting Soon\",\n      \"seconds\": 300\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome\",\n      \"reference\": \"\",\n      \"content\": \"Welcome!\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 23006,
+      "peakRssBytes": 2294218752
+    },
+    {
+      "id": "full-service",
+      "purpose": "service",
+      "prompt": "A 2 minute countdown, Amazing Grace, John 3:16–18, then a welcome slide.",
+      "usage": {
+        "completion_tokens": 208,
+        "prompt_tokens": 854,
+        "total_tokens": 1062,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Worship Service\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Starting Soon\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 120\n    },\n    {\n      \"type\": \"song\",\n      \"title\": \"Amazing Grace\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"\",\n      \"reference\": \"John 3:16-18\",\n      \"content\": \"\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome\",\n      \"reference\": \"\",\n      \"content\": \"Welcome to our worship service!\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 34887,
+      "peakRssBytes": 2294218752
+    }
+  ],
+  "limits": [
+    "Disposable local inference, no user library or cloud requests.",
+    "Different model sizes AND quantizations; does not isolate model-generation quality.",
+    "27B uses the smallest published Unsloth quantization to test the requested low-memory use case.",
+    "An RSS limit protects the 8 GB host; a stopped attempt does not prove failure on stronger hardware."
+  ],
+  "startupMs": 6197,
+  "peakRssBytes": 2294218752,
+  "status": "failed",
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "totalMs": 156539,
+  "scoring": "Exact requested logical order, duration, song identity and Bible verse coverage; separate items for consecutive Scripture verses are accepted."
+}

@@ -1,0 +1,29 @@
+{
+  "retrievedLocalDate": "2026-12-01",
+  "model": {
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "publisherHashPage": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/blob/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "license": "Apache-2.0"
+  },
+  "runtime": {
+    "version": "ggml-org/llama.cpp b12909",
+    "archiveSha256": "13b33f7ce475c97b9030c3873a8d1d0bbbfee70544ea2d177395fb962edddd73"
+  },
+  "bible": {
+    "id": "WEBP",
+    "abbreviation": "WEB",
+    "name": "World English Bible",
+    "edition": "Protestant edition, 2020 stable text",
+    "license": "Public domain",
+    "source": "https://ebible.org/Scriptures/engwebp_vpl.zip",
+    "publisherPage": "https://ebible.org/details.php?id=engwebp",
+    "sourceArchiveSha256": "8970a1482027f9417305ed3a4ff5166548fb36ad2dcdad29c041de294c3ac506",
+    "sourceTextSha256": "a6df38da0fa7f92b7a5d249b14799dcfd583986db3fca0a3ab4c26857ca7d3f8",
+    "books": 66,
+    "chapters": 1189,
+    "numberedVersePositions": 31103,
+    "emptyPositions": 5
+  }
+}

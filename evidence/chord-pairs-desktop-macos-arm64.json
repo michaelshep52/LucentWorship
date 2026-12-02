@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01T12:13:11.257Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Packaged Mac imports a complete six-cue service with two parallel slide views for every song cue",
+    "Three native Mac windows show matching lyrics on 1/2 and chord lyrics on 3 with synchronized Next, Previous, Blank, repeated verses and receiver reopen",
+    "Mac quit/relaunch retains every paired cue; separate local audience remains lyrics-only"
+  ],
+  "limits": [
+    "Isolated Mac profile and synthetic original lyrics/chords.",
+    "Three native windows on one physical screen; physical TV/casting/OS reboot not tested."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-29T22:28:17.743Z",
+  "sourceChecks": {
+    "tests": 172,
+    "failed": 0,
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "offlineAssets": 13
+  },
+  "rehearsals": {
+    "lan-desktop-results.json": {
+      "passedChecks": 10,
+      "date": "2026-11-29T22:23:08.856Z"
+    },
+    "lan-webkit-results.json": {
+      "passedChecks": 15,
+      "date": "2026-11-29T22:24:23.168Z"
+    },
+    "lan-docker-arm64-results.json": {
+      "passedChecks": 15,
+      "date": "2026-11-29T22:24:12.492Z"
+    },
+    "lan-docker-amd64-results.json": {
+      "passedChecks": 15,
+      "date": "2026-11-29T22:25:31.296Z"
+    }
+  },
+  "physicalPhoneOrIPad": "not yet verified",
+  "physicalTVs": "not verified",
+  "macChromePermission": "Unchanged: automatic approval review rejected ambiguous duplicate app entry"
+}

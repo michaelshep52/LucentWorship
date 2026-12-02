@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-01T03:10:16.365Z",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Packaged Mac hub enables paired access; three display windows have isolated storage and cannot use operator desktop controls",
+    "Casting browser handoff accepts only read-only display links; no browser was launched by this isolated test",
+    "Paired remote controller opens all three native host outputs in one action; outputs are already armed and do not take live ownership",
+    "Independent phone-sized controller drives two matching native Mac display windows plus a separate third; closing Mac editor keeps hub and display outputs running",
+    "Reopening the running app recreates the closed operator while display service remains active",
+    "Packaged Mac quit/relaunch preserves its local service, durable hub library and device pairing; broadcast requires explicit restart",
+    "Desktop restart retires stale launch caches, loads verified bundled files directly and preserves IndexedDB library, theme and pairing",
+    "Live queue saved from the paired controller reopens as a three-item setlist after Mac quit/relaunch; light appearance persists",
+    "Native restricted hub transport is available and display inventory reports only actually connected screens",
+    "Explicitly remembered phone access restarts automatically after app quit/relaunch without resetting pairing or saved services",
+    "Turning phone access off persists across another restart and leaves the local library available"
+  ],
+  "limits": [
+    "Three windows were tested on one physical screen, with fullscreen bypassed.",
+    "Controller used the separate network listener through loopback. Navigation to the Mac LAN IP timed out in this environment; physical LAN/firewall access remains unverified.",
+    "Phone-sized Chrome is not physical iPhone/iPad Safari."
+  ]
+}

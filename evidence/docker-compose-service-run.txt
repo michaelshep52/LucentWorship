@@ -1,0 +1,14 @@
+PASS Container serves local entry and health; unexpected hosts and write requests are refused
+PASS Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save
+PASS Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally
+PASS Saved song arrangement imports into editable presentation pages without changing the source song
+PASS Saved song-derived presentation also goes live directly and stops cleanly without a setlist
+PASS Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally
+PASS Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private
+PASS Editing the source presentation leaves the saved setlist snapshot unchanged
+PASS Competing setlist editors reject stale live/save, retain the draft and save a recovery copy
+PASS Archived sources refuse refresh without losing the saved service snapshots
+PASS Real backup inspection/restore preserves songs, presentations, service snapshots and recovery copies
+workspace-lucent-1
+PASS Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private
+PASS Prepare, server unavailable, refresh, saved setlist editing and full live service work without external requests

@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-01T02:23:56.918Z",
+  "platform": "Ubuntu ARM64 guest on Apple Silicon Mac",
+  "results": [
+    "Bundled launcher loaded the ARM image archive and started the actual Compose service without rebuilding or pulling.",
+    "Initial setup code and local entry were displayed.",
+    "Bundled Stop retained the named volume; bundled Start restored the same hub identity and became healthy.",
+    "Runtime root filesystem is read-only and hub volume remains mounted."
+  ],
+  "limits": [
+    "Windows .cmd launcher has stub/static inspection only; no native Windows execution.",
+    "Host browser reaches the VM through port 4185 forwarding guest port 8080.",
+    "No physical phone or display test."
+  ]
+}

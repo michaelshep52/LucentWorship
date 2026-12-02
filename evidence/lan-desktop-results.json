@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-29T22:23:08.856Z",
+  "remoteBrowser": "158.0.8127.36",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Separate Linux browser pairs at actual Mac LAN IP, receives saved service and controls two matching native TV windows plus independent TV 3 at phone size",
+    "Tablet-sized controller advances main feed over LAN without changing TV 3",
+    "Loss of remote controller connectivity expires both feeds to black",
+    "LAN reconnection and explicit restart restore independent outputs safely",
+    "Remote browser refresh retains paired saved library and stops broadcast safely",
+    "Real LAN rehearsal completes with no cloud requests or browser errors"
+  ],
+  "scope": "Mac packaged host plus Chromium in a separate ARM64 Linux guest, using the Mac LAN IP. Phone/tablet sizes are emulated. One attached physical display, fullscreen bypassed. Physical iPhone/iPad/three TVs still require rehearsal."
+}

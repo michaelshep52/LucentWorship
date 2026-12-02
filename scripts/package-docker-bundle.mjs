@@ -1,0 +1,13 @@
+import {mkdir,cp,rm,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+const directory=resolve('release/Lucent-Docker');
+await rm(directory,{recursive:true,force:true});await mkdir(directory,{recursive:true});
+for(const arch of ['arm64','amd64'])await cp(`release/lucent-worship-linux-${arch}.tar`,`${directory}/lucent-worship-linux-${arch}.tar`);
+await cp('distribution/docker',directory,{recursive:true});
+for(const file of ['compose.yaml','compose.lan.yaml','LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])await cp(file,directory+'/'+file);
+await writeFile(directory+'/README.txt',`Lucent local hub\n\nInstall/start a local Docker-compatible runtime with Compose 2.24.4+ (supports !override). This bundle includes both ARM64 and Intel/AMD Linux images; the launcher selects your CPU.\n\nMac/Linux: open Start-Lucent.command (Linux: sh Start-Lucent.command).\nWindows: extract all files, then open Start-Lucent.cmd.\n\nThe launcher loads the image, starts the hub, waits for health readiness, prints the initial pairing code and opens http://127.0.0.1:8080/local-library. To pair a phone/iPad, use the host's LAN address on port 8080 on the same trusted Wi-Fi. The LAN override binds all host interfaces. Do not expose it to the internet. Remote Docker contexts are refused.\n\nStop-Lucent.command/.cmd stops the hub and keeps the named lucent_lucent-data volume. Do not delete that volume unless intentionally discarding the hub's library and pairings. Keep document backups; sync is not backup.\n\nIf port 8080 is occupied or the runtime is stopped, the launcher reports failure and retains your data. Browser offline installation needs a secure context such as localhost/HTTPS; plain HTTP LAN control needs the host running. Docker does not drive physical display hardware itself. Open read-only receiver links in browsers/compatible casting tools.\n\nThese are unsigned, unpublished working-branch builds. Read ../START-HERE.html and the repository verification report for platform/hardware limits. Windows launchers need a real Windows runtime check.\n`);
+const destination=resolve('release/Lucent-Docker.zip');await rm(destination,{force:true});
+if(process.platform==='win32')execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command','Compress-Archive -LiteralPath $env:LUCENT_ARCHIVE_SOURCE -DestinationPath $env:LUCENT_ARCHIVE_DESTINATION -Force'],{env:{...process.env,LUCENT_ARCHIVE_SOURCE:directory,LUCENT_ARCHIVE_DESTINATION:destination}});
+else execFileSync('zip',['-q','-r',destination,'Lucent-Docker'],{cwd:resolve('release')});
+console.log(destination);

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-02T00:16:40.076Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "The new Mac saved-service workflow imports owned media and displays the actual picture/video through three native output windows",
+    "Mac quit/relaunch keeps media with the saved service and plays its own video on a separate local audience",
+    "Explicit New Scripture supports an actual MP4 background in the packaged Mac and separate audience"
+  ],
+  "limits": [
+    "Synthetic PNG, generated VP8 WebM and MP4.",
+    "One physical Mac screen; physical TVs/casting/devices not tested."
+  ]
+}

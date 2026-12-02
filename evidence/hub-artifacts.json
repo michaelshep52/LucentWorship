@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-29T20:00:38.028Z",
+  "artifacts": [
+    {
+      "file": "release/Lucent Worship Local-darwin-arm64.zip",
+      "bytes": 121318049,
+      "sha256": "1942eae3c43bd689d005c71592db0574ba1d5f96a6cadba07ba5015f865f482c"
+    },
+    {
+      "file": "release/lucent-worship-linux-arm64.tar",
+      "bytes": 64516608,
+      "sha256": "a7d9d3047aea52eb7b954df335142da5d3583de6298f1b90a444af8d75acc44d"
+    },
+    {
+      "file": "release/lucent-worship-linux-amd64.tar",
+      "bytes": 64745984,
+      "sha256": "8f0a2750f8b1f5c86c851d0ef20bf064ffc2187b9ee9f2960e366288b9638966"
+    }
+  ]
+}

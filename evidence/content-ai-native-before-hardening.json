@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02T03:33:03.332Z",
+  "status": "failed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [],
+  "errors": [],
+  "external": [],
+  "limits": [
+    "Disposable native profile and generated media fixtures; public-domain hymn.",
+    "Native output windows on one physical screen; physical TV, casting, phone Wi-Fi and device restart are not proved.",
+    "Phone-sized browser used loopback."
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "56740e363b5db27e6ab75f12685ac35897abef4d2fa4b7fced8105dc6005de77",
+    "image": "sha256:f81d58b4db6e7dead19a852ddf7608845477b0205fa0b5b959bc90c73b6b9a4c",
+    "name": "/lucent-service-test",
+    "state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-29T17:24:13.155662765Z",
+      "FinishedAt": "2026-11-29T17:24:28.391002473Z",
+      "Health": {
+        "Status": "unhealthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-29T12:24:18.305921983-05:00",
+            "End": "2026-11-29T12:24:18.503214733-05:00",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "readOnlyRootfs": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "portBindings": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "8080"
+        }
+      ]
+    }
+  },
+  {
+    "id": "5c00ba7787901c2f01d74b65418adf973dba883c024062aae9907756cc4cee9e",
+    "image": "sha256:69b94d380912e1a7f8680e27a12494cc761af97b2ea21a53a5f0547dc8fc4e91",
+    "name": "/lucent-service-test-amd64",
+    "state": {
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-29T17:24:33.224857106Z",
+      "FinishedAt": "2026-11-29T17:26:28.55184688Z",
+      "Health": {
+        "Status": "unhealthy",
+        "FailingStreak": 0,
+        "Log": [
+          {
+            "Start": "2026-11-29T12:24:38.636646083-05:00",
+            "End": "2026-11-29T12:24:44.976515107-05:00",
+            "ExitCode": -1,
+            "Output": "Health check exceeded timeout (5s)"
+          },
+          {
+            "Start": "2026-11-29T12:25:14.987634404-05:00",
+            "End": "2026-11-29T12:25:16.883907268-05:00",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T12:25:46.886592038-05:00",
+            "End": "2026-11-29T12:25:48.598938831-05:00",
+            "ExitCode": 0,
+            "Output": ""
+          },
+          {
+            "Start": "2026-11-29T12:26:18.599998654-05:00",
+            "End": "2026-11-29T12:26:20.522634249-05:00",
+            "ExitCode": 0,
+            "Output": ""
+          }
+        ]
+      }
+    },
+    "readOnlyRootfs": true,
+    "capDrop": [
+      "ALL"
+    ],
+    "securityOpt": [
+      "no-new-privileges"
+    ],
+    "portBindings": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "8080"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,14 @@
+
+> Lucent Worship@0.0.0 test:lan-desktop
+> node scripts/lan-desktop.mjs
+
+PASS Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save
+PASS Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally
+PASS Saved song arrangement imports into editable presentation pages without changing the source song
+PASS Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally
+PASS Separate Linux browser pairs at actual Mac LAN IP, receives saved service and controls two matching native TV windows plus independent TV 3 at phone size
+PASS Tablet-sized controller advances main feed over LAN without changing TV 3
+PASS Loss of remote controller connectivity expires both feeds to black
+PASS LAN reconnection and explicit restart restore independent outputs safely
+PASS Remote browser refresh retains paired saved library and stops broadcast safely
+PASS Real LAN rehearsal completes with no cloud requests or browser errors

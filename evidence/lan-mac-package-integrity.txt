@@ -1,0 +1,3 @@
+PASS packaged main, preload, network helper, server, SQLite hub, HTML and offline worker match current checkout/build.
+PASS all 13 offline launch assets match packaged bytes.
+PASS macOS local-network usage description is present in Info.plist.

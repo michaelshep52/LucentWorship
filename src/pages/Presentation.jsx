@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Presentation as PresentationEntity } from "@/api/entities";
-import { Presentation, Plus, Search, Trash2, Edit2, Radio, Calendar, Layers } from "lucide-react";
+import { Presentation, Plus, Search, Trash2, Radio, Calendar, Layers } from "lucide-react";
 
 const STATUS_COLORS = {
   draft: "bg-yellow-500/15 text-yellow-400",

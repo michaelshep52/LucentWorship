@@ -1,0 +1,335 @@
+Free songs and remembered displays — final checks
+
+=== Unit tests ===
+
+> Lucent Worship@0.0.0 test
+> node --test tests/*.test.js
+
+✔ local assistant refuses unavailable hosts, live requests and malformed input without starting a model (4.048291ms)
+✔ missing and incompatible model bundles fail clearly and leave retry/cancel available (15.482541ms)
+✔ first acknowledgment has a deadline and a closed popup never reports healthy (1.22525ms)
+✔ unsent, repeated and delayed acknowledgments cannot revive status; reopening requires fresh proof (0.164833ms)
+✔ send failure cannot be overwritten by old success; fresh proof restores health (0.16525ms)
+✔ audience starts black and receives only its scoped session (1.175417ms)
+✔ out-of-order and duplicate updates cannot restore stale lyrics or refresh the timeout (0.140208ms)
+✔ blank messages omit lyric content and loss of heartbeat blanks the display (0.151167ms)
+✔ stop is terminal and queued updates cannot re-light a closed session (0.138125ms)
+✔ malformed payloads and future protocol versions are rejected (0.265167ms)
+✔ control channel rejects foreign and impossible acknowledgments (0.128375ms)
+✔ operator stop uses pagehide, not cancelable beforeunload navigation (0.326333ms)
+✔ popup block and exceptions are reported without claiming a display opened (0.284292ms)
+✔ popup request uses same-origin audience route and does not expose slide content (0.159667ms)
+✔ resume handshake rejects queued higher-sequence states until fresh proof arrives (0.21525ms)
+✔ terminal stop remains safe through suspension and token renewal (0.104917ms)
+✔ request tokens and handshake token lengths are bounded (0.953333ms)
+✔ operator rotates back-cache sessions and publishes only committed React state (0.338083ms)
+✔ queued heartbeat before delayed timeout task cannot revive stale audience content (0.163541ms)
+✔ message freshness guard preserves timely updates and terminal stop (0.11125ms)
+✔ blanked navigation stays black across the rehearsal-to-audience message path (0.137167ms)
+✔ timer checks fail black on invalid or reversed clocks, not only elapsed timeout (0.090667ms)
+✔ transport failure suspension rejects queued state until fresh challenge response (0.166958ms)
+✔ builder shortcuts recognize deliberate delete, duplicate and move commands (0.71375ms)
+✔ held keys, composition, handled events and other modifier chords cannot delete slides (0.125709ms)
+✔ typing and focused controls/dialogs never trigger builder commands (0.180084ms)
+✔ network changes retain an available selection and otherwise prefer the current LAN address (2.313792ms)
+✔ unstarted, hidden, stale and unacknowledged receivers do not count as ready (0.971125ms)
+✔ phone access persistence is opt-in, explicit, and malformed settings fail closed (1.847667ms)
+✔ native bundle verification detects corruption and keeps a local launch entry requirement (7.767709ms)
+✔ renderer network requests bound body consumption without AbortSignal.timeout (5.936583ms)
+✔ legacy slide documents remain in Scriptures without rewriting their contents (1.262291ms)
+✔ Animations create an offline countdown whose identity survives saved service snapshots and reopening (3.293125ms)
+✔ Scripture creation uses a separate reusable category and retains original slide validation (1.838917ms)
+✔ local Docker launcher selects image architecture, retains a named data project and starts a ready service (639.392667ms)
+✔ Docker start and stop launchers refuse a remote context without sending mutation commands (188.930958ms)
+✔ layout link retains dirty draft and reports reason, but allows clean editor (1.31425ms)
+✔ guard reads current saving/dirty state at click time (0.133875ms)
+✔ modified clicks retain normal new-tab behavior without discarding current editor (0.126958ms)
+✔ old route cleanup cannot remove replacement registration; current cleanup releases it (0.781041ms)
+✔ presentation slide Save Changes is wired to the existing guarded save UI (2.371542ms)
+✔ media error target and file reference use the actual DOM element contracts (0.519083ms)
+✔ pending save disables the editor and registers/removes the leave warning (0.237167ms)
+✔ editor uses cancelable validated loading and refuses editing under a different ID (0.300417ms)
+✔ actual routed builder uses cancellable ID-checked loading and retry UI (0.354625ms)
+✔ actual routed builder uses snapshot queue and explicit buttons resume paused saving (0.261875ms)
+✔ actual builder protects its Back/Go Live actions and browser leave warning (0.672417ms)
+✔ actual layout sidebar and Live link consult the builder leave guard (0.299125ms)
+✔ routed builder suppresses destructive shortcuts during picker and stale-route states (0.222166ms)
+✔ active builder single and multi duplicate actions use validated deep copies (0.299708ms)
+✔ active builder single/multi deletion and explicit undo use snapshot recovery (0.226958ms)
+✔ active builder single and multi move paths validate selections before save (0.305167ms)
+✔ actual drag handlers snapshot the document and validate drops before saving (0.497917ms)
+✔ every bundled free song has paired publisher chords, full source attribution and explicit PD component rights (15.018417ms)
+✔ assistant discovers a song absent from Songs, then saves lyrics/chords and service attribution without overwriting (3.109459ms)
+✔ unlicensed or missing-rights source charts are refused (0.588292ms)
+✔ display settings persist per hub, reject conflicting changes and block receiver edits while two-display aux stays black (11.945834ms)
+✔ hub pairs once, hashes credentials, persists documents and rejects competing writers (16.510417ms)
+✔ read-only TV capabilities cannot see library, control outputs or cross channels (7.343667ms)
+✔ live ownership, monotonic sequences, expiry and restart fail black (7.532208ms)
+✔ hub rejects malformed documents, oversized frames, unsafe styles and expired pairing (9.798042ms)
+✔ hub accepts the local document byte boundary and rejects a larger replacement atomically (33.491875ms)
+✔ paired operators can monitor current programs without taking live ownership; display keys cannot (5.887042ms)
+✔ display codes grant only the requested output, expire, limit reuse and revoke with links (7.260417ms)
+✔ polling a display is separate from readiness and current committed-frame acknowledgment (4.853ms)
+✔ native output opening is operator-only, optional, and does not claim live ownership (10.148458ms)
+✔ two-display host setup is operator-only and preserves the current cue and live owner (6.232334ms)
+✔ assistant is operator-only, never available through receiver links and yields to a live run (4.918083ms)
+✔ saved edits sync both directions; concurrent edits preserve both copies by explicit recovery (29.582542ms)
+✔ offline edits retry, deleted source state syncs, and empty device recovery never deletes hub data (8.23425ms)
+✔ edits made while an upload is in flight remain pending and are not falsely marked synced (5.864166ms)
+✔ failed sync cursor persistence retries idempotently after hub accepted a write (5.5705ms)
+✔ lyrics and chords share cue/blackout while notes never enter output frames (1.896667ms)
+✔ multi-page lyric sections require matched chord pages and preserve repeated arrangements (2.251291ms)
+✔ multiple saved songs and decks append as detached snapshots without overwriting the running service (5.927875ms)
+✔ song insertion requires a chord partner for every page without changing the live queue (0.38975ms)
+✔ a song never silently falls back to plain lyrics on the chord feed (0.128625ms)
+✔ actual cloud LiveMode navigation does not clear operator blanking (1.180167ms)
+✔ LiveMode explains that cue navigation preserves black output (0.204083ms)
+✔ both live previews have an immediate nonanimated blackout above exiting slide animations (1.060333ms)
+✔ live shortcuts map navigation and presentation actions (1.223084ms)
+✔ typing, focused controls, modifier keys, composition and repeats never trigger live commands (0.187584ms)
+✔ countdown rejects invalid and zero durations (1.210667ms)
+✔ countdown accounts for delayed callbacks instead of losing elapsed seconds (1.217125ms)
+✔ restart cancels previous timer and ignores its queued callback (0.199959ms)
+✔ stop and unmount disposal suppress queued callbacks (0.408667ms)
+✔ invalid restart does not disrupt an existing valid countdown (0.216083ms)
+✔ selection clears old output before loading a valid set (4.502ms)
+✔ slow previous request cannot overwrite newer selected set (0.995833ms)
+✔ cancel prevents updates after unmount and skips an unstarted request (0.791625ms)
+✔ deselection clears output without making a backend call (1.24825ms)
+✔ network failure clears output and produces safe actionable error (1.151792ms)
+✔ missing, mismatched and malformed presentations never become live (0.650709ms)
+✔ stale rejection cannot replace a newer success (0.69775ms)
+✔ save live queue preserves original item identities, snapshots, repeats, chords and notes without combining notes twice (7.194292ms)
+✔ draft song rehearsal captures all original content before additional songs and reopens without needing its source (1.153916ms)
+✔ saved presentation starts with actual source metadata and retains styling in the live setlist copy (0.412667ms)
+✔ LAN HTTP fallback uses secure random bytes and produces a version-4 UUID (0.989917ms)
+✔ creates and reads a local library without any network or login adapter (1.606875ms)
+✔ reads and writes isolate mutable caller objects (0.436375ms)
+✔ rejects missing revision and stale edits without losing saved content (0.723833ms)
+✔ serialized simultaneous editors produce one winner and one explicit conflict (1.075459ms)
+✔ soft delete retains document and requires explicit restore (1.830125ms)
+✔ collection IDs cannot collide and lists are collection-scoped (0.332792ms)
+✔ rejects invalid identifiers, mismatched IDs and lossy document values (5.238333ms)
+✔ storage failure surfaces rather than claiming save success (0.224792ms)
+✔ unavailable IndexedDB fails explicitly without falling back to cloud (0.228375ms)
+✔ rejects revision overflow and values that JSON would silently reshape (0.3025ms)
+✔ backup round trip preserves documents, revisions and recoverable deletions (15.937166ms)
+✔ restore never overwrites existing records, even when only tombstones remain (0.511416ms)
+✔ restore rejects bad format, newer schema, duplicate IDs and corrupt records before writing (1.821958ms)
+✔ restore storage failure rolls back the entire import (0.621417ms)
+✔ conflicting local edits can be recovered as a new song without touching the winner (0.965917ms)
+✔ near-limit backup stays single; beyond 16 MiB exports complete bounded parts and restores atomically (698.790292ms)
+✔ backup parser accepts exactly 16 MiB and refuses even one extra byte (18.254042ms)
+✔ save includes generated identity in the document byte limit used by restore (30.260584ms)
+✔ setlists and presentation snapshots back up together, keep conflicts and refuse overwrite (0.886583ms)
+✔ restore announces its committed contents so an already-open service builder can refresh (0.367916ms)
+✔ portable media SHA-256 matches Node for padding boundaries and chunk-size payloads (37.139125ms)
+✔ media limits accept exact boundaries and refuse unsupported formats or malformed references (0.808459ms)
+✔ song backgrounds and detached service snapshots retain immutable media identities (3.807625ms)
+✔ complete package inspection proves document/media closure and rejects missing, corrupt or unexpected files (13.137125ms)
+✔ hub media upload is chunked, resumable, durable and limited to the correct live display capability (54.878458ms)
+✔ HTTP LAN checksum fallback yields to live controls while hashing a larger file (181.250042ms)
+✔ older clients cannot silently strip media from a saved service or report a media frame ready (12.281959ms)
+✔ local preview and audience trailing slashes do not select the cloud application (1.070458ms)
+✔ unrelated routes retain existing app routing (0.172ms)
+✔ audience loader and black fallback share the normalized route decision (1.074292ms)
+✔ song insertion preserves arrangement and creates detached uniquely identified pages (6.644125ms)
+✔ setlist snapshots remain stable after source edits/archive and allow repeated sources (0.755125ms)
+✔ local presentation validation preserves metadata and refuses invalid/future structures without mutation (0.54425ms)
+✔ ordered service compilation uses detached snapshots, private notes and black initial output (1.012375ms)
+✔ slide and item movement is ordered, nonmutating and bounds-checked (0.2405ms)
+✔ audience rejects unsafe styling and intentional black strips all visible styling/content (0.328125ms)
+✔ setlist item limits, unsupported sources and duplicate identities are refused (0.484333ms)
+✔ legacy setlists retain editable snapshots but refuse live song cues without chords (0.976041ms)
+✔ importing song slides into a presentation retains the mandatory chord pairing (0.28475ms)
+✔ offline build follows only static entry and explicit local route graphs (30.511417ms)
+✔ installation is public static only; failures delete partial cache and reject (25.431917ms)
+✔ activation cleans only owned stale cache without forced skipWaiting (0.79725ms)
+✔ fetch handles local shell and exact assets only, never cloud/API/query/mutations (4.5455ms)
+✔ each lazy route has its own callback so Vite cannot preload cloud CSS locally (6.667042ms)
+✔ readiness checks actual cache contents and repairs only matching build bytes (17.656125ms)
+✔ new local song starts with an editable verse without backend state (2.309542ms)
+✔ editing preserves section order, custom metadata and original IDs (1.238875ms)
+✔ unsupported song structures are refused rather than silently rewritten (0.239333ms)
+✔ song save validates title and sections (0.204083ms)
+✔ local entry stays opt-in and has no Supabase or auth imports (1.605541ms)
+✔ explicit save-as-copy strips only root identity and preserves unsaved content (0.354125ms)
+✔ leaving via app link is blocked during work or while edits are unsaved (0.180083ms)
+✔ phone addresses prefer the physical LAN and identify VPN/VM alternatives (19.884459ms)
+✔ phone addresses exclude loopback, unusable IPv4, IPv6 and duplicates (5.846041ms)
+✔ all editable presentation content participates in dirty tracking (1.062958ms)
+✔ acknowledging a save snapshot cannot mark subsequent edits clean (0.149292ms)
+✔ explicit navigation is allowed only for clean idle drafts (0.207333ms)
+✔ unconfirmed writes block leaving even after manually reverting to the saved snapshot (0.1215ms)
+✔ two Save buttons cannot issue overlapping requests before React rerenders (2.127292ms)
+✔ rejection is uncertain, never auto-retried, and releases the save lock (0.309125ms)
+✔ synchronous validation/clone failure also releases the lock (0.209292ms)
+✔ pending-save leave guard tracks the synchronous lock and releases on rejection (0.334208ms)
+✔ invalid pagination budgets reject instead of looping or dropping lyrics (1.634042ms)
+✔ long Unicode words never split surrogate pairs or lose code points (2.074041ms)
+✔ line and word budgets consistently count code points (0.2185ms)
+✔ operator can inspect selected and upcoming lyrics without mutating slides (1.719ms)
+✔ invalid selection has no misleading cue (0.213458ms)
+✔ operator cues do not change the blanked audience message or enter audience rendering (1.419834ms)
+✔ direct chorus or page jump retains explicit blanking state (2.070917ms)
+✔ invalid jumps cannot select absent slides (0.460584ms)
+✔ local rehearsal exposes labelled direct page selection and restores keyboard focus (0.74ms)
+✔ local rehearsal order survives saving and reopening without replacing imported arrangement (4.003291ms)
+✔ invalid or stale section references prevent saving rather than losing the arrangement (4.420375ms)
+✔ blank order retains default section ordering and unsupported stored order is preserved (0.405958ms)
+✔ publisher Bible coverage, aliases, chapter and cross-chapter lookup preserve exact verse text (8.135709ms)
+✔ invalid, reversed, oversized and omitted references fail without fabricated verses (0.990958ms)
+✔ assistant resolves exact Scripture and original slide/countdown drafts into saved service shape (1.820292ms)
+✔ missing songs, duplicate matches, missing chords and invalid plans block completion (0.798917ms)
+✔ multi-delete removes each original once and restores full metadata/content (2.371ms)
+✔ later edits or another presentation cannot be silently overwritten by undo (0.435916ms)
+✔ delete-all leaves valid selection and supports undo; recovery copies are independent (1.247667ms)
+✔ stale, negative or empty deletion selection leaves source unchanged (0.3025ms)
+✔ single drag reaches both ends without mutation (1.4095ms)
+✔ multi drag reaches end and retains relative order, focus and all slides (0.980875ms)
+✔ unselected dragged slide does not move unrelated selection (0.90175ms)
+✔ changed document, stale identity or destination rejects without overwriting edits (0.535875ms)
+✔ no-op drag does not request a save (0.14525ms)
+✔ visual effects survive local snapshots and audience transport while arbitrary CSS is excluded (2.334416ms)
+✔ countdown slides retain validated duration in presentation and setlist snapshots (3.011958ms)
+✔ countdown formatting holds zero and does not wrap hours or drop labels (0.161458ms)
+✔ hub transports only supported offline effects and rejects malformed ones atomically (16.828458ms)
+✔ moving contiguous and disjoint selections preserves all slide identities and relative order (2.976791ms)
+✔ boundary selections are no-ops without a save-worthy change (0.237708ms)
+✔ invalid selection or direction cannot create undefined slides or mutate inputs (0.685458ms)
+✔ stale focus follows a selected slide rather than unrelated content (0.259958ms)
+✔ multiple duplicates retain original ordering and select their own unique identities (1.866833ms)
+✔ duplicate metadata is independent of the source slide (0.202709ms)
+✔ empty or stale selections cannot fabricate malformed slides (0.444792ms)
+✔ ID collisions fail without partially changing the original slides (0.358542ms)
+✔ autosave serializes writes and coalesces queued edits to the latest snapshot (5.230625ms)
+✔ queued snapshot is detached from subsequent caller edits (0.844333ms)
+✔ failure pauses all queued autosave until explicit save of latest draft (1.575416ms)
+✔ route disposal suppresses completion callbacks and never sends queued work (0.690083ms)
+✔ invalid snapshot cannot replace a valid queued draft (2.263166ms)
+✔ navigation protection remains active across failure until explicit recovery or disposal (0.965625ms)
+✔ explicit title preserves first lyric line (3.768875ms)
+✔ unnumbered verses receive distinct sequential labels (1.993917ms)
+✔ plain title and metadata remain supported (0.526083ms)
+✔ musician copy retains chords while audience lyrics omit them (0.266958ms)
+✔ text import does not need document conversion library (0.442208ms)
+✔ empty input falls back to filename without sections (0.4635ms)
+✔ implicit and explicit verses advance subsequent numbering (0.416708ms)
+✔ human section order supports repeats and defaults to listed sections (2.614334ms)
+✔ invalid and out-of-range section orders are refused (0.512042ms)
+✔ rehearsal keeps explicit repeat order with unique slide identities (0.610583ms)
+✔ long lyrics are paginated without dropping words (0.6875ms)
+✔ missing, empty or invalid selected sections do not produce misleading output (0.489083ms)
+✔ rehearsal movement clamps bounds and blanking retains slide position (0.260375ms)
+✔ navigating a blanked rehearsal never reveals output, including at boundaries (0.181292ms)
+✔ search finds literal words across title artist and lyrics regardless of case or accents (4.639292ms)
+✔ archive filter is independent from search and preserves original records (0.4805ms)
+✔ unsupported song fields do not crash search; invalid search inputs are explicit (1.263625ms)
+ℹ tests 220
+ℹ suites 0
+ℹ pass 220
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1202.044125
+
+=== Lint ===
+
+> Lucent Worship@0.0.0 lint
+> eslint . --quiet
+
+
+=== Typecheck ===
+
+> Lucent Worship@0.0.0 typecheck
+> tsc -p ./jsconfig.json
+
+
+=== Build ===
+
+> Lucent Worship@0.0.0 build
+> vite build && node scripts/check-built-shell.mjs
+
+vite v6.4.2 building for production...
+transforming...
+Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+✓ 2516 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.57 kB │ gzip:   0.34 kB
+dist/lucent-local-sw.js                        6.88 kB
+dist/assets/LucentWorship-C_XVpk_Z.png     1,569.07 kB
+dist/assets/App-CXXYP_aQ.css                   0.13 kB │ gzip:   0.13 kB
+dist/assets/LocalSlideOutput-Bnp9qZGF.css      2.72 kB │ gzip:   0.93 kB
+dist/assets/LocalLibrary-sGpryEQb.css         52.71 kB │ gzip:   9.48 kB
+dist/assets/index-Ctcwfmjh.css                77.39 kB │ gzip:  13.34 kB
+dist/assets/LocalAudience-CDZfg3US.js          2.02 kB │ gzip:   1.03 kB
+dist/assets/audience-protocol-Kb9tW9Qj.js      2.67 kB │ gzip:   1.19 kB
+dist/assets/LocalDisplay-CMMMAcVM.js           5.21 kB │ gzip:   2.27 kB
+dist/assets/live-controls-BsjSyxuu.js          7.84 kB │ gzip:   2.64 kB
+dist/assets/LocalSlideOutput-DW0WZtHJ.js      17.04 kB │ gzip:   7.05 kB
+dist/assets/index-BLaVgLLa.js                147.16 kB │ gzip:  47.56 kB
+dist/assets/LocalLibrary-B0hNfDsQ.js         175.08 kB │ gzip:  55.62 kB
+dist/assets/index-b0i4lT1H.js                500.97 kB │ gzip: 130.60 kB
+dist/assets/App-Ck-DOmPs.js                  609.63 kB │ gzip: 175.64 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.23s
+Verified final offline shell integrity and local manifest entry: 19 files
+
+=== Model/song inference rehearsal ===
+PASS Packaged Mac model generated and resolved a real four-item plan with a previously unsaved free hymn in 51 seconds; explicit review opens a draft before saving
+PASS Assistant-created saved service runs countdown, paired free catalog song and exact Scripture through three native displays, with chords only on display 3
+PASS Authenticated assistant requests are refused during live broadcast
+PASS Settings switches to two displays during live operation, closes output 3, removes both third-display panels and preserves the two audience outputs
+PASS A paired phone-sized browser uses the host model over the local hub and saves the reviewed service and syncs both service histories without cloud credentials (loopback rehearsal)
+PASS Generation cancellation retains existing saved services and creates no service
+PASS Quit/relaunch retains the generated service and audience playback; renderer made no external requests and reported no errors
+
+=== Final native UI regression ===
+PASS Packaged Mac starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open
+PASS A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3
+PASS Two-display setup still works with the new content libraries; shared blank/show retains the cue and no third screen is required
+PASS Mac quit/relaunch returns to saved history, retains countdown settings and can rehearse the service on a separate local audience
+
+=== Package integrity ===
+Verified current Mac runtime, 19 local launch files including Bible/free songs, and 45 assistant files, model and licenses.
+
+=== Packaging ===
+Collected 397 dependency license/notice files; 27 packages do not ship a standalone notice.
+Packaging app for platform darwin arm64 using electron v45.5.0
+WARNING: Could not find icon "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/desktop/assets/lucent.icns" with extension ".icon", skipping this app icon format
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64.zip
+created: /Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64.dmghdiutil: WARNING: 'hdiutil create -volname -format ...' is deprecated. Please use 'diskutil image create from/blank --volumeName --format ...' instead.
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64.dmg
+
+=== Final disk image verification ===
+Checksumming Protective Master Boot Record (MBR : 0)…
+Protective Master Boot Record (MBR :: verified   CRC32 $F5BF4493
+Checksumming GPT Header (Primary GPT Header : 1)…
+ GPT Header (Primary GPT Header : 1): verified   CRC32 $BA50B1F5
+Checksumming GPT Partition Data (Primary GPT Table : 2)…
+GPT Partition Data (Primary GPT Tabl: verified   CRC32 $BF14CAB0
+Checksumming  (Apple_Free : 3)…
+                    (Apple_Free : 3): verified   CRC32 $00000000
+Checksumming disk image (Apple_APFS : 4)…
+         disk image (Apple_APFS : 4): verified   CRC32 $4447B48E
+Checksumming  (Apple_Free : 5)…
+                    (Apple_Free : 5): verified   CRC32 $00000000
+Checksumming GPT Partition Data (Backup GPT Table : 6)…
+GPT Partition Data (Backup GPT Table: verified   CRC32 $BF14CAB0
+Checksumming GPT Header (Backup GPT Header : 7)…
+  GPT Header (Backup GPT Header : 7): verified   CRC32 $2F04C1DA
+verified   CRC32 $FE83A59D
+hdiutil: verify: checksum of "release/Lucent Worship Local-darwin-arm64.dmg" is VALID
+
+=== Final ZIP verification ===
+No errors detected in compressed data of release/Lucent Worship Local-darwin-arm64.zip.

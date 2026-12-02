@@ -1,0 +1,26 @@
+Unable to find image 'tonistiigi/binfmt:latest' locally
+latest: Pulling from tonistiigi/binfmt
+0f83986c7199: Pulling fs layer
+3491c3e68b66: Pulling fs layer
+44136fa355b3: Download complete
+4ce36ae801e2: Download complete
+44136fa355b3: Download complete
+79ae96f5419a: Download complete
+0f83986c7199: Download complete
+3491c3e68b66: Download complete
+0f83986c7199: Pull complete
+3491c3e68b66: Pull complete
+Digest: sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+Status: Downloaded newer image for tonistiigi/binfmt:latest
+installing: amd64 OK
+{
+  "supported": [
+    "linux/arm64",
+    "linux/amd64",
+    "linux/amd64/v2"
+  ],
+  "emulators": [
+    "python3.12",
+    "qemu-x86_64"
+  ]
+}

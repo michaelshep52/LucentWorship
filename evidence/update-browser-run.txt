@@ -1,0 +1,6 @@
+
+> Lucent Worship@0.0.0 test:update-browser
+> node scripts/update-browser.mjs
+
+PASS Old worker upgrade stays waiting during existing session; UI instructs finish rehearsal and close windows.
+PASS Closing old client activates new worker; reopening verifies complete files and readable local data.

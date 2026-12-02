@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {localId} from '../src/lib/local-id.js';
+test('LAN HTTP fallback uses secure random bytes and produces a version-4 UUID',()=>{let called=false;const result=localId({getRandomValues(bytes){called=true;bytes.fill(255);return bytes;}});assert.equal(called,true);assert.match(result,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);assert.throws(()=>localId({}),/current browser/);});

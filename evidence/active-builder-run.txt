@@ -1,0 +1,14 @@
+
+> Lucent Worship@0.0.0 test:active-builder
+> node scripts/active-builder-browser.mjs
+
+11:44:37 AM [vite] (client) Re-optimizing dependencies because lockfile has changed
+11:44:38 AM [vite] (client) page reload release/desktop-source/dist/index.html
+11:44:39 AM [vite] (client) page reload release/desktop-source/dist/index.html
+11:44:42 AM [vite] (client) page reload release/Lucent Worship Local-darwin-arm64/LICENSES.chromium.html
+Browserslist: browsers data (caniuse-lite) is 7 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+PASS Actual PresentationBuilder renders and serializes/coalesces overlapping autosaves into newest four-slide snapshot.
+PASS Failed autosave pauses later writes, retains draft and blocks navigation; explicit Save resumes with newest six-slide snapshot.
+11:44:52 AM [vite] (client) page reload release/Lucent Worship Local-darwin-arm64/LICENSES.chromium.html

@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-01T02:22:55.901Z",
+  "browserVersion": "158.0.8127.38",
+  "profile": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-pwa-test-fQFs3p",
+  "results": [
+    "Chrome installed app launched standalone at /local-library with server stopped; saved song and refresh passed. Launch used Chrome PWA protocol, not a physical OS icon click."
+  ]
+}

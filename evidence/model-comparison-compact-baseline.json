@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-02T03:08:05.560Z",
+  "variant": "compact",
+  "model": "Qwen3.5 2B Q4_K_M",
+  "modelBytes": 1280835840,
+  "modelSha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+  "systemMemoryBytes": 8589934592,
+  "settings": {
+    "runtime": "bundled llama.cpp b12909",
+    "threads": 2,
+    "gpuLayers": 0,
+    "context": 4096,
+    "batch": 128,
+    "ubatch": 64,
+    "temperature": 0.1,
+    "maxTokens": 1600,
+    "requestLimitMs": 180000,
+    "processRssLimitBytes": 4831838208
+  },
+  "results": [
+    {
+      "id": "song-motion",
+      "purpose": "song",
+      "prompt": "Find Amazing Grace with lyrics and chords and a blue moving waves background.",
+      "usage": {
+        "completion_tokens": 64,
+        "prompt_tokens": 666,
+        "total_tokens": 730,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Amazing Grace\",\n  \"items\": [\n    {\n      \"type\": \"song\",\n      \"title\": \"Amazing Grace\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 13256,
+      "peakRssBytes": 2204172288
+    },
+    {
+      "id": "scripture-picture",
+      "purpose": "scripture",
+      "prompt": "Create exact Scripture slides for John 3:16–18. I will add my own picture background.",
+      "usage": {
+        "completion_tokens": 270,
+        "prompt_tokens": 667,
+        "total_tokens": 937,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"John 3:16–18 - The Gospel of Grace\",\n  \"items\": [\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Love\",\n      \"reference\": \"John 3:16\",\n      \"content\": \"For God so loved the world that he gave his only Son, that whoever believes in him should not perish but have eternal life.\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Grace\",\n      \"reference\": \"John 3:17\",\n      \"content\": \"For God did not send his Son into the world to condemn the world, but that the world through him might be saved.\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"God's Mercy\",\n      \"reference\": \"John 3:18\",\n      \"content\": \"For God loved the world so much that he gave his Son, so that everyone who believes in him will not be judged for their sins but have eternal life.\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 36219,
+      "peakRssBytes": 2204172288,
+      "initialScoringError": "Wrong item order/types: scripture, scripture, scripture"
+    },
+    {
+      "id": "countdown-word",
+      "purpose": "animation",
+      "prompt": "Create a two-minute countdown followed by one welcome slide.",
+      "usage": {
+        "completion_tokens": 407,
+        "prompt_tokens": 666,
+        "total_tokens": 1073,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Two-Minute Countdown\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 120\n    },\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 60\n    },\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 30\n    },\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 10\n    },\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 5\n    },\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"Counting down to the start of the welcome slide...\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome Slide\",\n      \"reference\": \"\",\n      \"content\": \"Welcome to the service!\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": false,
+      "error": "Wrong item order/types: countdown, countdown, countdown, countdown, countdown, countdown, slide",
+      "elapsedMs": 48097,
+      "peakRssBytes": 2204172288
+    },
+    {
+      "id": "countdown-number-motion",
+      "purpose": "animation",
+      "prompt": "Create a 5 minute countdown then a welcome slide with a purple moving waves background.",
+      "usage": {
+        "completion_tokens": 126,
+        "prompt_tokens": 672,
+        "total_tokens": 798,
+        "prompt_tokens_details": {
+          "cached_tokens": 87
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"5-Minute Countdown & Welcome\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Countdown Timer\",\n      \"reference\": \"\",\n      \"content\": \"05:00\",\n      \"seconds\": 300\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome Slide\",\n      \"reference\": \"\",\n      \"content\": \"Purple moving waves background\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 26392,
+      "peakRssBytes": 2204172288
+    },
+    {
+      "id": "full-service",
+      "purpose": "service",
+      "prompt": "A 2 minute countdown, Amazing Grace, John 3:16–18, then a welcome slide.",
+      "usage": {
+        "completion_tokens": 208,
+        "prompt_tokens": 824,
+        "total_tokens": 1032,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "finishReason": "stop",
+      "raw": "{\n  \"title\": \"Worship Service\",\n  \"items\": [\n    {\n      \"type\": \"countdown\",\n      \"title\": \"Starting Soon\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 120\n    },\n    {\n      \"type\": \"song\",\n      \"title\": \"Amazing Grace\",\n      \"reference\": \"\",\n      \"content\": \"\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"scripture\",\n      \"title\": \"\",\n      \"reference\": \"John 3:16-18\",\n      \"content\": \"\",\n      \"seconds\": 0\n    },\n    {\n      \"type\": \"slide\",\n      \"title\": \"Welcome\",\n      \"reference\": \"\",\n      \"content\": \"Welcome to our worship service.\",\n      \"seconds\": 0\n    }\n  ]\n}",
+      "passed": true,
+      "elapsedMs": 39725,
+      "peakRssBytes": 2204172288
+    }
+  ],
+  "limits": [
+    "Disposable local inference, no user library or cloud requests.",
+    "Different model sizes AND quantizations; does not isolate model-generation quality.",
+    "27B uses the smallest published Unsloth quantization to test the requested low-memory use case.",
+    "An RSS limit protects the 8 GB host; a stopped attempt does not prove failure on stronger hardware."
+  ],
+  "startupMs": 7183,
+  "peakRssBytes": 2204172288,
+  "status": "failed",
+  "exit": {
+    "code": 0,
+    "signal": null
+  },
+  "totalMs": 171030,
+  "scoring": "Exact requested logical order, duration, song identity and Bible verse coverage; separate items for consecutive Scripture verses are accepted."
+}

@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-02T03:54:20.155Z",
+  "artifacts": [
+    {
+      "platform": "macOS • Apple Silicon",
+      "file": "Lucent Worship Local-darwin-arm64.dmg",
+      "verification": "Offline assistant, Scripture/free hymn catalog and remembered display layout; packaged rehearsal passed on this Mac.",
+      "bytes": 1261511206,
+      "sha256": "7deeea2167a28a716029116b599a422d6020f7867f533d1dfca1584a918683c5"
+    },
+    {
+      "platform": "macOS • Intel",
+      "file": "Lucent Worship Local-darwin-x64.dmg",
+      "verification": "Media checkpoint build; assistant/Scripture update currently built/tested on Apple Silicon only. Intel runtime verification required.",
+      "bytes": 141069848,
+      "sha256": "6f3ba6829e7abb639755c750e8164b8d81285b4dfaf748eedaf9657735f646c7"
+    },
+    {
+      "platform": "Windows • Intel/AMD",
+      "file": "Lucent Worship Local-win32-x64.zip",
+      "verification": "Media checkpoint build; assistant/Scripture update not packaged here yet. Windows runtime test required.",
+      "bytes": 160490524,
+      "sha256": "a6cc7af9ff7a012171a8a86bca576e2dc3105c1d95b93fc528277af98c53b717"
+    },
+    {
+      "platform": "Windows • ARM",
+      "file": "Lucent Worship Local-win32-arm64.zip",
+      "verification": "Media checkpoint build; assistant/Scripture update not packaged here yet. Windows ARM runtime test required.",
+      "bytes": 158184895,
+      "sha256": "6becd79e9c029266204412361e90d78a9e3639db7618aeccf3efb974834de646"
+    },
+    {
+      "platform": "Linux • Intel/AMD",
+      "file": "Lucent Worship Local-linux-x64.tar.gz",
+      "verification": "Media checkpoint build; assistant/Scripture update not packaged here yet. Desktop runtime test required.",
+      "bytes": 125730827,
+      "sha256": "c3c3bbf7c09bd6b9f98e5c8477c424bc117033aacede878f1a775807a8108537"
+    },
+    {
+      "platform": "Linux • ARM",
+      "file": "Lucent Worship Local-linux-arm64.tar.gz",
+      "verification": "Media checkpoint build; assistant/Scripture update not packaged here yet. Desktop runtime test required.",
+      "bytes": 126829291,
+      "sha256": "68d85cce39fa67bafeffdbb04af95fe832816c33240350e13ef9b84eaea33da2"
+    },
+    {
+      "platform": "Docker • both CPU families",
+      "file": "Lucent-Docker.zip",
+      "verification": "Verified media checkpoint images; latest assistant/Scripture source update not rebuilt into this bundle.",
+      "bytes": 128421247,
+      "sha256": "a4e9345ff0f4f5fe49b80e7dc69bdf8f843b7e4795ff203e37d1da84e64f50a3"
+    }
+  ]
+}

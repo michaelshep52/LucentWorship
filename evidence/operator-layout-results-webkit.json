@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01T01:58:23.647Z",
+  "engine": "webkit",
+  "browserVersion": "27.2",
+  "results": [
+    "Go Live automatically routes lyrics to displays 1+2 and matching lyrics with chords to display 3; monitors match real browser outputs",
+    "Browsing privately previews lyrics and chords together; shared Send changes all displays to the same cue",
+    "Exactly one Previous/Next/Blank transport and keyboard shortcuts keep every display linked, including navigation while blanked",
+    "Another paired operator sees lyrics and chord programs without owning or accidentally changing the broadcast",
+    "Theme dark, viewport 1440×900: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Theme dark, viewport 1024×768: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Theme dark, viewport 390×844: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Theme light, viewport 1440×900: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Theme light, viewport 1024×768: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Theme light, viewport 390×844: five complete thumbnails, working scroll/keyboard, pinned programs and shared transport, no horizontal overflow",
+    "Multiple saved songs/decks append to one live service without changing the current cue; crossing item boundaries automatically changes lyrics and chords together",
+    "Light/dark operator appearance persists and leaves all audience colors/content unchanged",
+    "Unsaved live additions are protected when leaving; cancel keeps the complete live queue and program",
+    "A failed full-queue save retains the live program and every item; explicit retry saves once without overwriting source content",
+    "Reload and reopen saved full service restores all queued items, original lyrics/chords, routing and remembered appearance",
+    "Lost hub confirmation is flagged and every output expires to black",
+    "Saved multi-item service can still use local audience mode when the paired hub is unavailable",
+    "No browser errors; chords stay off displays 1+2 and preview/operator notes stay off all displays"
+  ]
+}

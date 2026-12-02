@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02T03:29:37.489Z",
+  "selected": "Qwen2.5 1.5B Instruct Q4_K_M",
+  "reason": "The corrected small model completed 5/5 domain tasks with a smaller installer and lower measured request times/process RSS than the 2B candidate. The 27B low-memory attempt loaded but timed out before completing its first answer.",
+  "measurements": {
+    "small": {
+      "model": "Qwen2.5 1.5B Instruct Q4_K_M",
+      "modelBytes": 1117320736,
+      "attempted": 5,
+      "completedCorrect": 5,
+      "remainingNotAttempted": 0,
+      "requestTimesMs": [
+        14761,
+        15584,
+        18876,
+        16072,
+        25713
+      ],
+      "sampledPeakRssBytes": 1884012544,
+      "status": "passed"
+    },
+    "compact": {
+      "model": "Qwen3.5 2B Q4_K_M",
+      "modelBytes": 1280835840,
+      "attempted": 5,
+      "completedCorrect": 4,
+      "remainingNotAttempted": 0,
+      "requestTimesMs": [
+        20617,
+        41798,
+        29829,
+        23006,
+        34887
+      ],
+      "sampledPeakRssBytes": 2294218752,
+      "status": "failed"
+    },
+    "large": {
+      "model": "Qwen3.8 27B UD-IQ1_S (aggressive low-memory quantization)",
+      "modelBytes": 6192222208,
+      "attempted": 1,
+      "completedCorrect": 0,
+      "remainingNotAttempted": 4,
+      "requestTimesMs": [
+        180035
+      ],
+      "sampledPeakRssBytes": 2273804288,
+      "status": "failed"
+    }
+  },
+  "limits": [
+    "Five task smoke comparison, one trial per task; not a general intelligence ranking.",
+    "27B answer accuracy is unscored; its first request timed out and the other four were not attempted.",
+    "CPU-only, two threads, 8 GiB Mac; GPU acceleration and other computers were not compared.",
+    "Sampled RSS is not total model/host memory use.",
+    "App startup is aligned with the tested 128 batch/64 microbatch/no-warmup settings; integrity verification is shared between simultaneous calls."
+  ]
+}

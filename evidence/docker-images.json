@@ -1,0 +1,65 @@
+[
+  {
+    "id": "sha256:f81d58b4db6e7dead19a852ddf7608845477b0205fa0b5b959bc90c73b6b9a4c",
+    "tags": [
+      "lucent-worship:linux-arm64",
+      "lucent-worship:local"
+    ],
+    "os": "linux",
+    "architecture": "arm64",
+    "user": "node",
+    "command": [
+      "node",
+      "server/container.cjs"
+    ],
+    "environment": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NODE_VERSION=24.22.3",
+      "YARN_VERSION=1.22.22",
+      "NODE_ENV=production",
+      "PORT=8080"
+    ],
+    "healthcheck": {
+      "Test": [
+        "CMD",
+        "node",
+        "server/healthcheck.cjs"
+      ],
+      "Interval": 30000000000,
+      "Timeout": 5000000000,
+      "StartPeriod": 5000000000,
+      "Retries": 3
+    }
+  },
+  {
+    "id": "sha256:69b94d380912e1a7f8680e27a12494cc761af97b2ea21a53a5f0547dc8fc4e91",
+    "tags": [
+      "lucent-worship:linux-amd64"
+    ],
+    "os": "linux",
+    "architecture": "amd64",
+    "user": "node",
+    "command": [
+      "node",
+      "server/container.cjs"
+    ],
+    "environment": [
+      "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NODE_VERSION=24.22.3",
+      "YARN_VERSION=1.22.22",
+      "NODE_ENV=production",
+      "PORT=8080"
+    ],
+    "healthcheck": {
+      "Test": [
+        "CMD",
+        "node",
+        "server/healthcheck.cjs"
+      ],
+      "Interval": 30000000000,
+      "Timeout": 5000000000,
+      "StartPeriod": 5000000000,
+      "Retries": 3
+    }
+  }
+]

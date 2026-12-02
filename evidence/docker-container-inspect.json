@@ -1,0 +1,51 @@
+{
+  "id": "001f8a4992fb60a50a17811161cca68f23f31f34e380f6b4b1cbaeff077257fc",
+  "image": "sha256:d8e2a78ab9d9be86c3dc7337846d10e8c03b40e2887522dde65ccd853fea60d1",
+  "name": "/lucent-service-test",
+  "state": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 6092,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-11-29T17:05:02.971481636Z",
+    "FinishedAt": "0001-01-01T00:00:00Z",
+    "Health": {
+      "Status": "healthy",
+      "FailingStreak": 0,
+      "Log": [
+        {
+          "Start": "2026-11-29T12:05:08.12328116-05:00",
+          "End": "2026-11-29T12:05:08.346899379-05:00",
+          "ExitCode": 0,
+          "Output": ""
+        },
+        {
+          "Start": "2026-11-29T12:05:38.358285448-05:00",
+          "End": "2026-11-29T12:05:38.556075227-05:00",
+          "ExitCode": 0,
+          "Output": ""
+        }
+      ]
+    }
+  },
+  "readOnlyRootfs": true,
+  "capDrop": [
+    "ALL"
+  ],
+  "securityOpt": [
+    "no-new-privileges"
+  ],
+  "portBindings": {
+    "8080/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "8080"
+      }
+    ]
+  }
+}
