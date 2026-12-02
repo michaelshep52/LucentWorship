@@ -1,0 +1,5 @@
+
+> Lucent Worship@0.0.0 test:installed-entry
+> node scripts/installed-entry.mjs
+
+PASS Chrome installed app launched standalone at /local-library with server stopped; saved song and refresh passed. Launch used Chrome PWA protocol, not a physical OS icon click.

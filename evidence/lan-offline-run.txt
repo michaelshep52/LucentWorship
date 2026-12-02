@@ -1,0 +1,23 @@
+Preparation diagnostic: Prepare offline launch
+
+Offline files verified; 0 saved documents readable on this device. Library is empty; restore a backup if you expected saved content. Keep backups; browser eviction can remove files and data.
+
+Local launch entry { active: 'activated', installing: undefined, waiting: undefined }
+PASS Preparation verifies active cache and readable IndexedDB
+PASS Manifest launch entry selects local route without cloud credentials
+PASS Active local editor saves and reopens synthetic lyrics and arrangement
+PASS Two-tab stale save rejected; draft retained and recovered as new song
+PASS Audience first-ack timeout reports recovery action
+PASS Audience updates; blanked navigation retains operator cues without leaking them
+PASS Audience close, reopen and refresh recover current cue
+PASS Thrown send failure remains visible until a newly sent update is acknowledged
+PASS Lost transport reports stale status, blanks audience and recovers by fresh handshake
+PASS Cache eviction invalidates readiness; preparation repairs missing cache
+PASS Corrupted cached asset detected and repaired with build integrity
+Browser console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+PASS Server stopped: refresh, new-tab launch, saved song and separate audience rehearsal pass
+Browser console: Failed to load resource: net::ERR_CONNECTION_REFUSED
+PASS Removed IndexedDB invalidates data check; reopening reports empty library and backup recovery
+PASS Server stopped plus removed cache: recovery message, failed repair and explicit 503 on reopen
+PASS Missing entire shell recovers through the displayed link after local server restarts
+PASS Core browser rehearsal makes no external requests

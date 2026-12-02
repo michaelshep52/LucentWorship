@@ -1,0 +1,6 @@
+ Network workspace_default  Creating
+ Network workspace_default  Created
+ Container workspace-lucent-1  Creating
+ Container workspace-lucent-1  Created
+ Container workspace-lucent-1  Starting
+ Container workspace-lucent-1  Started

@@ -1,0 +1,3 @@
+80c827a5d7a77c5b5dca674fe93301f6583c1402afe17402d49403fd8fc13958  release/lucent-worship-linux-arm64.tar
+964094d82e3858202c049b1c0aafad766ecafe6beeb14c0eb1ccf6a6d034d58b  release/lucent-worship-linux-amd64.tar
+acd2368e00bda18cfe88d0bc1e6e0cf5b5c62226d1c02becfdf16c10b7abba6a  release/Lucent Worship Local-darwin-arm64.zip

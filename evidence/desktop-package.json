@@ -1,0 +1,8 @@
+{
+  "file": "release/Lucent Worship Local-darwin-arm64.zip",
+  "bytes": 121298111,
+  "sha256": "2c9313be01cf40ba04eb6fd1e6a5d6bb4986cc34459e28f3bfcb5c9da2535158",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v26.5.1"
+}

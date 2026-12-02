@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useParams, useNavigate, useOutletContext } from "react-router-dom";
 import { Presentation } from "@/api/entities";
-import { Plus, Radio, Save, ArrowLeft, Trash2, Copy, Eye } from "lucide-react";
+import { Radio, Save, ArrowLeft, Trash2, Copy, Eye } from "lucide-react";
 import { MAX_LYRICS_CHARS_PER_PAGE, PRESENTATION_FONT_PX, paginateLyrics } from "@/lib/presentation-slides";
 import { loadLivePresentation } from "@/lib/live-presentation";
 import { createSnapshotSaveQueue } from "@/lib/snapshot-save-queue";

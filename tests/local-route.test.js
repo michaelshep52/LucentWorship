@@ -6,6 +6,7 @@ test('local preview and audience trailing slashes do not select the cloud applic
   for (const suffix of ['', '/', '//']) {
     assert.equal(localRoute('/local-library'+suffix),'library');
     assert.equal(localRoute('/local-audience'+suffix),'audience');
+    assert.equal(localRoute('/local-display'+suffix),'display');
   }
 });
 test('unrelated routes retain existing app routing', () => {

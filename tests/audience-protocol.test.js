@@ -47,7 +47,7 @@ test('operator stop uses pagehide, not cancelable beforeunload navigation', () =
   const source = readFileSync(new URL('../src/components/LocalRehearsal.jsx',import.meta.url),'utf8');
   assert.match(source,/addEventListener\('pagehide', stop\)/);
   assert.doesNotMatch(source,/addEventListener\('beforeunload', stop\)/);
-  assert.match(source,/event\.data\.sequence > acknowledgedSequenceRef\.current/);
+  assert.match(source,/healthRef\.current\.acknowledge\(event\.data\.sequence\)/);
 });
 
 
@@ -90,7 +90,7 @@ test('request tokens and handshake token lengths are bounded', () => {
 });
 test('operator rotates back-cache sessions and publishes only committed React state', () => {
   const source=readFileSync(new URL('../src/components/LocalRehearsal.jsx',import.meta.url),'utf8');
-  assert.match(source,/event\.persisted/);assert.match(source,/setSession\(crypto\.randomUUID\(\)\)/);
+  assert.match(source,/event\.persisted/);assert.match(source,/setSession\(localId\(\)\)/);
   assert.match(source,/useLayoutEffect\(\(\) => \{ snapshotRef\.current/);
   const audience=readFileSync(new URL('../src/pages/LocalAudience.jsx',import.meta.url),'utf8');
   assert.match(audience,/if \(document\.hidden\) return/);
@@ -140,5 +140,5 @@ test('transport failure suspension rejects queued state until fresh challenge re
   const recovered=receiveFreshAudienceState(failed,{...message(3,'Recovered'),replyTo:'transport-recovery'},session,102,()=>assert.fail());
   assert.equal(recovered.content,'Recovered');
   const source=readFileSync(new URL('../src/pages/LocalAudience.jsx',import.meta.url),'utf8');
-  assert.match(source,/catch \{ current = suspendAudienceState\(current, crypto.randomUUID\(\)\); setDisplay\(current\); \}/);
+  assert.match(source,/catch \{ current = suspendAudienceState\(current, localId\(\)\); setDisplay\(current\); \}/);
 });

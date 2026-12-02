@@ -1,0 +1,32 @@
+{
+  "noticeFiles": 397,
+  "withoutStandaloneNotice": [
+    "@radix-ui/number",
+    "@radix-ui/react-compose-refs",
+    "@radix-ui/react-context",
+    "@radix-ui/react-direction",
+    "@radix-ui/react-id",
+    "@radix-ui/react-use-callback-ref",
+    "@radix-ui/react-use-escape-keydown",
+    "@radix-ui/react-use-layout-effect",
+    "@radix-ui/react-use-previous",
+    "@radix-ui/react-use-rect",
+    "@radix-ui/react-use-size",
+    "@radix-ui/rect",
+    "@supabase/functions-js",
+    "@supabase/postgrest-js",
+    "@supabase/realtime-js",
+    "@supabase/storage-js",
+    "@supabase/supabase-js",
+    "dingbat-to-unicode",
+    "dlv",
+    "embla-carousel",
+    "embla-carousel-react",
+    "embla-carousel-reactive-utils",
+    "fast-diff",
+    "input-otp",
+    "react-remove-scroll-bar",
+    "isarray",
+    "victory-vendor"
+  ]
+}

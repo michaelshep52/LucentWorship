@@ -1,0 +1,12 @@
+World English Bible — Protestant edition, 2020 stable text
+
+Publisher: eBible.org
+Source: https://ebible.org/details.php?id=engwebp
+VPL: https://ebible.org/Scriptures/engwebp_vpl.zip
+
+The World English Bible is in the Public Domain. World English Bible is a trademark of eBible.org. The publisher permits copying, redistribution, public reading and broadcast. If the actual text is changed, the changed result must not be called the World English Bible.
+
+Lucent preserves the publisher verse text; verse numbers, references and presentation page breaks are added separately. The publisher VPL omits formatting, paragraph breaks, notes, introductions and noncanonical section titles.
+
+Publisher archive SHA-256: 8970a1482027f9417305ed3a4ff5166548fb36ad2dcdad29c041de294c3ac506
+Publisher VPL SHA-256: a6df38da0fa7f92b7a5d249b14799dcfd583986db3fca0a3ab4c26857ca7d3f8

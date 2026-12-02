@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-02T23:10:29.863Z",
+  "status": "passed",
+  "results": [
+    "Services opens to saved history plus New service, with no builder or add options open",
+    "Songs opens to a saved list; New/Open explicitly opens the editor and preserves paired lyrics/chords",
+    "Two explicit Scripture editors reject a stale save, retain the competing draft and recover as a separate copy",
+    "Scriptures replaces Slide decks; its editor and slide-type options only open through explicit buttons, including Escape recovery",
+    "Animations is a separate saved library for countdowns and motion slides; new timers default to five minutes and keep their category after saving",
+    "Add content opens a dismissible picker for all three libraries; adding selections closes it and builds one ordered service",
+    "A failed service save retains every selected item and prevents accidental navigation; explicit retry recovers",
+    "Services history keeps multiple saved services, returns to a list after reload, and both history and editors fit desktop/tablet/phone layouts",
+    "The full service actually runs its countdown, moving background, paired song and scripture cues in order without exposing operator content",
+    "Live add options also open only by button, keyboard activity inside the dialog does not cue/blank output, and adding/saving an animation retains the full live service",
+    "Complete library export/restore retains service history and separate Scripture/Animation identities, including the saved countdown duration",
+    "With the server stopped, refresh reopens service history and the saved service runs its actual countdown and animated background offline",
+    "No cloud credentials, external requests or browser errors"
+  ],
+  "limits": [
+    "Original synthetic text; no Bible text or copyrighted song fixtures.",
+    "Isolated browser profiles; physical TVs/phones/casting not tested."
+  ]
+}

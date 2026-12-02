@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02T00:14:28.040Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Packaged Mac imports one complete service with its picture/video bytes and shows all five song/presentation slides",
+    "Three real native receiver windows obtain local hub media and play the muted video; operator program monitor plays it too, and receiver storage remains isolated",
+    "Mac quit/relaunch retains the full saved service and its owned media; a separate local audience plays the saved video after restart",
+    "Packaged Mac also imports and plays a generated MP4 background on an actual separate audience window"
+  ],
+  "limits": [
+    "One physical Mac screen; three native windows, not three physical TVs.",
+    "Synthetic PNG, VP8 WebM and generated MP4 only; physical phone/casting and device restart unverified."
+  ]
+}

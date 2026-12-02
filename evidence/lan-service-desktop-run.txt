@@ -1,0 +1,10 @@
+PASS Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save
+PASS Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally
+PASS Saved song arrangement imports into editable presentation pages without changing the source song
+PASS Saved song-derived presentation also goes live directly and stops cleanly without a setlist
+PASS Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally
+PASS Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private
+PASS Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private
+PASS Packaged macOS app quit/relaunch preserves presentation edits, explicit snapshot updates and the entire saved service
+PASS Packaged recovery entry is allowed and preserves the saved service
+PASS Packaged backup includes all service documents and the full flow makes no external requests

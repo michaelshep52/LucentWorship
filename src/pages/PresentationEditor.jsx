@@ -4,7 +4,6 @@ import { Presentation } from "@/api/entities";
 import { ArrowLeft, Plus, Play, Save, Trash2, Image, Type, BookOpen, Music } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MAX_LYRICS_CHARS_PER_PAGE, PRESENTATION_FONT_PX, paginateLyrics } from "@/lib/presentation-slides";
 import { createPresentationSaveGuard, protectPendingSave } from "@/lib/presentation-save";

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-01T03:12:29.215Z",
+  "status": "passed",
+  "engine": "chromium",
+  "version": "158.0.8127.38",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Canvas editing, look presets, offline moving backgrounds, transitions and a one-minute countdown save as a complete presentation",
+    "Presentation canvas, source browser and design controls fit desktop, tablet and phone widths",
+    "Searchable one-click content cards build a setlist; visual item preview browses every saved slide on desktop/tablet/phone",
+    "All three live browser outputs render the saved motion/transition; built-in background animates and private notes stay off screen",
+    "One operator clock drives identical countdown frames; private browsing does not reset it, blackout preserves it, receiver refresh recovers it, and reduced-motion preference is honored",
+    "Saved animated/countdown service reopens with its full settings; rehearsal timer state is not written into the saved service",
+    "No browser errors or cloud requests during the visual prepare-to-live rehearsal"
+  ]
+}

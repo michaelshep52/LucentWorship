@@ -1,0 +1,25 @@
+
+> Lucent Worship@0.0.0 lint
+> eslint . --quiet
+
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/src/components/Layout.jsx
+  6:24  error  'Cross' is defined but never used  unused-imports/no-unused-imports
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/src/components/presentation/ContentPickerModal.jsx
+  5:3   error  'Play' is defined but never used      unused-imports/no-unused-imports
+  5:9   error  'Hash' is defined but never used      unused-imports/no-unused-imports
+  5:15  error  'FileText' is defined but never used  unused-imports/no-unused-imports
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/src/pages/Presentation.jsx
+  4:46  error  'Edit2' is defined but never used  unused-imports/no-unused-imports
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/src/pages/PresentationBuilder.jsx
+  1:31  error  'useCallback' is defined but never used  unused-imports/no-unused-imports
+  4:10  error  'Plus' is defined but never used         unused-imports/no-unused-imports
+
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/src/pages/PresentationEditor.jsx
+  7:10  error  'Label' is defined but never used  unused-imports/no-unused-imports
+
+✖ 8 problems (8 errors, 0 warnings)
+  8 errors and 0 warnings potentially fixable with the `--fix` option.

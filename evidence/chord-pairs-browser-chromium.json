@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01T23:43:48.546Z",
+  "status": "passed",
+  "results": [
+    "An incomplete song remains saveable as a draft, clearly shows missing chords, and cannot enter the service or rehearsal",
+    "Every arranged song cue shows audience and chord slides side by side, including repeated sections",
+    "Adding a song to a presentation preserves both parallel versions on the same cue",
+    "Repeated songs keep six paired cues in one service; polished light/dark overview has no horizontal overflow at desktop, tablet or phone widths",
+    "Three isolated receivers show matching plain lyrics on 1/2 and chords on 3; one Next/Previous/Blank stays aligned across repeated verses and receiver reload",
+    "Prepared service reopens with server stopped, retains every chord partner, and keeps chords out of the separate audience output",
+    "No browser errors or cloud/external requests"
+  ],
+  "limits": [
+    "Synthetic song and isolated browser profiles.",
+    "Physical TVs/casting and hardware display timing unverified."
+  ]
+}

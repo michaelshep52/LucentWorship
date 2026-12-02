@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29T19:59:10.440Z",
+  "readOnlyRoot": true,
+  "capDrop": [
+    "ALL"
+  ],
+  "securityOptions": [
+    "no-new-privileges:true"
+  ],
+  "bindings": {
+    "8080/tcp": [
+      {
+        "HostIp": "0.0.0.0",
+        "HostPort": "8080"
+      }
+    ]
+  },
+  "mounts": [
+    "lucentverify_lucent-data:/data:rw"
+  ],
+  "health": "healthy"
+}

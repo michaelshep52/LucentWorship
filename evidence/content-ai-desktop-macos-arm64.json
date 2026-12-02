@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-02T03:41:28.773Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Real bundled model finds and saves a song through Songs → Build song with AI, including a blue moving background described in the request",
+    "Scriptures → Build Scripture with AI creates an editable exact-verse document with an uploaded local picture",
+    "Animations → Build animation with AI creates a saved countdown/welcome sequence with an uploaded looping video",
+    "A service assembled from all three focused builders runs its video, moving song background, chord partner and exact Scripture picture on three native output windows",
+    "Moon/sun toggling leaves audience content unchanged; two-display settings still close output 3 and remove its panels without disturbing the audience cue",
+    "Paired phone-sized UI exposes the focused builders and refuses generation during a live service (loopback rehearsal)",
+    "Quit/relaunch retains the focused AI documents, complete service/media, two-display choice and light theme; video playback still works without cloud requests"
+  ],
+  "errors": [],
+  "external": [],
+  "diagnostics": [],
+  "limits": [
+    "Disposable native profile and generated media fixtures; public-domain hymn.",
+    "Native output windows on one physical screen; physical TV, casting, phone Wi-Fi and device restart are not proved.",
+    "Phone-sized browser used loopback."
+  ],
+  "appAsarSha256": "94f26b8b1af18c0c2181ada16f43419d75452fb0f95bdf4ce3407ff69d4993b0",
+  "checkpoint": "Full native AI rehearsal before final WebKit storage-probe adjustment; final package media regression is recorded in content-media-desktop-final.json.",
+  "profile": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-content-ai-TbS886"
+}

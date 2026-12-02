@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {execFileSync,spawn} from 'node:child_process';
+import {createReadStream} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
+import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';
+const base=resolve('release/Lucent Worship Local-darwin-arm64'),relative='Lucent Worship Local.app/Contents/Resources',resources=base+'/'+relative;
+async function hash(path){const digest=createHash('sha256');for await(const bytes of createReadStream(path))digest.update(bytes);return digest.digest('hex');}
+execFileSync('/usr/bin/unzip',['-tq',base+'.zip']);execFileSync('/usr/bin/hdiutil',['verify',base+'.dmg'],{stdio:'ignore'});
+const expected=await hash(resources+'/app.asar');const child=spawn('/usr/bin/unzip',['-p',base+'.zip',relative+'/app.asar'],{stdio:['ignore','pipe','pipe']});const closed=new Promise(resolve=>child.on('close',resolve));const digest=createHash('sha256');for await(const bytes of child.stdout)digest.update(bytes);const status=await closed;assert.equal(status,0);assert.equal(digest.digest('hex'),expected);
+const mount=await mkdtemp(join(tmpdir(),'lucent-image-verify-'));let attached=false;
+try{execFileSync('/usr/bin/hdiutil',['attach','-readonly','-nobrowse','-mountpoint',mount,base+'.dmg'],{stdio:'ignore'});attached=true;const imageResources=mount+'/'+relative;assert.equal(await hash(imageResources+'/app.asar'),expected);const manifest=JSON.parse(await readFile(resources+'/local-assistant/manifest.json','utf8'));assert.deepEqual(await readFile(imageResources+'/local-assistant/manifest.json'),await readFile(resources+'/local-assistant/manifest.json'));for(const [file,sha]of Object.entries(manifest.files))assert.equal(await hash(imageResources+'/local-assistant/'+file),sha,file);await writeFile('evidence/mac-download-integrity.json',JSON.stringify({date:new Date().toISOString(),status:'passed',zipCrc:true,dmgChecksum:true,zipAndDmgRuntimeMatchRehearsedApp:true,verifiedDmgAssistantFiles:Object.keys(manifest.files).length,limits:['Apple Silicon local unsigned artifacts only.','Native-window rehearsal is recorded separately; physical displays/device restart are not proved.']},null,2)+'\n');console.log('ZIP CRC, DMG checksum, runtime identity and all DMG assistant files verified.');}finally{if(attached)execFileSync('/usr/bin/hdiutil',['detach',mount],{stdio:'ignore'});await rm(mount,{recursive:true,force:true});}

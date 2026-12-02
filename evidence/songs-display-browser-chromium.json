@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-02T02:02:50.622Z",
+  "status": "passed",
+  "results": [
+    "First launch chooses two displays once; refresh remembers the layout without asking again",
+    "Free catalog search imports a real public-domain hymn with full editable lyrics and publisher chords, no account or typing required",
+    "Importing the same song again refuses to overwrite the saved version",
+    "Two-display presenter removes both third-display panels and Send is a compact button, not a full-width bottom strip",
+    "Only Settings changes the layout; switching to three restores both panels, switching back removes them, and light/mobile layout fits",
+    "With server stopped, refresh retains display setup; saved imported song runs on a separate audience and a different free song can still be found and saved offline"
+  ],
+  "errors": [],
+  "external": []
+}

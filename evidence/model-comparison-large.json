@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-02T03:16:14.850Z",
+  "variant": "large",
+  "model": "Qwen3.8 27B UD-IQ1_S (aggressive low-memory quantization)",
+  "modelBytes": 6192222208,
+  "modelSha256": "3895b6eaa91e705c06ad1938d16c22e86f073c6a67df86260a1da79be3d1f887",
+  "systemMemoryBytes": 8589934592,
+  "settings": {
+    "runtime": "bundled llama.cpp b12909",
+    "threads": 2,
+    "gpuLayers": 0,
+    "context": 4096,
+    "batch": 128,
+    "ubatch": 64,
+    "temperature": 0.1,
+    "maxTokens": 1600,
+    "requestLimitMs": 180000,
+    "processRssLimitBytes": 4831838208
+  },
+  "results": [
+    {
+      "id": "song-motion",
+      "purpose": "song",
+      "prompt": "Find Amazing Grace with lyrics and chords and a blue moving waves background.",
+      "passed": false,
+      "error": "The operation was aborted due to timeout",
+      "elapsedMs": 180035,
+      "peakRssBytes": 2273804288
+    }
+  ],
+  "limits": [
+    "Disposable local inference, no user library or cloud requests.",
+    "Different model sizes AND quantizations; does not isolate model-generation quality.",
+    "27B uses the smallest published Unsloth quantization to test the requested low-memory use case.",
+    "An RSS limit protects the 8 GB host; a stopped attempt does not prove failure on stronger hardware."
+  ],
+  "startupMs": 27947,
+  "peakRssBytes": 2273804288,
+  "status": "failed",
+  "totalMs": 211012,
+  "scoring": "Exact requested logical order, duration, song identity and Bible verse coverage; separate items for consecutive Scripture verses are accepted."
+}

@@ -1,0 +1,20 @@
+{
+  "date": "2026-11-29T17:31:50.587Z",
+  "browserVersion": "158.0.8127.38",
+  "origin": "http://127.0.0.1:4185",
+  "results": [
+    "Container serves local entry and health; unexpected hosts and write requests are refused",
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Saved song-derived presentation also goes live directly and stops cleanly without a setlist",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private",
+    "Editing the source presentation leaves the saved setlist snapshot unchanged",
+    "Competing setlist editors reject stale live/save, retain the draft and save a recovery copy",
+    "Archived sources refuse refresh without losing the saved service snapshots",
+    "Real backup inspection/restore preserves songs, presentations, service snapshots and recovery copies",
+    "Full saved service starts black, applies styling, crosses text/blank/song cues, preserves blanking on jumps, refreshes audience, and keeps notes private",
+    "Prepare, server unavailable, refresh, saved setlist editing and full live service work without external requests"
+  ]
+}

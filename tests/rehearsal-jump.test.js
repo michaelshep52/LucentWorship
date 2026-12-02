@@ -18,7 +18,7 @@ test('invalid jumps cannot select absent slides',()=>{
 });
 test('local rehearsal exposes labelled direct page selection and restores keyboard focus',()=>{
  const source=readFileSync(new URL('../src/components/LocalRehearsal.jsx',import.meta.url),'utf8');
- assert.match(source,/aria-label="Jump to lyric page" value=\{state.index\} onChange=\{jumpToSlide\}/);
+ assert.match(source,/aria-label=\{rehearsal.scope === 'local-service' \? 'Jump to slide' : 'Jump to lyric page'\} value=\{mainIndex\} onChange=\{jumpToSlide\}/);
  assert.match(source,/jumpRehearsalSlide\(previous, index, rehearsal.slides.length\)/);
  assert.match(source,/slideRef.current\?\.focus\(\)/);
 });

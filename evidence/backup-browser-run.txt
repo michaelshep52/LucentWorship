@@ -1,0 +1,8 @@
+
+> Lucent Worship@0.0.0 test:backup-browser
+> node scripts/backup-browser.mjs
+
+PASS Actual UI downloads complete >16 MiB synthetic library as two bounded files
+PASS Incomplete multipart selection refused before restore
+PASS Real IndexedDB restore preserves all large documents, revisions and archive state
+PASS Repeated restore refuses overwrite of populated library

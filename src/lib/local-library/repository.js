@@ -1,8 +1,9 @@
+import { localId } from '../local-id.js';
 /** Local-first document repository. No account, network, or Supabase dependency.
  * Driver transactions must serialize read/write work and roll back on failure.
  * Media bytes are deliberately outside this document-only foundation.
  */
-const COLLECTIONS = new Set(['songs', 'presentations', 'scripture']);
+const COLLECTIONS = new Set(['songs', 'presentations', 'scripture', 'setlists']);
 export class RevisionConflictError extends Error {
   constructor() { super('This item changed. Reload it before saving.'); this.name = 'RevisionConflictError'; }
 }
@@ -35,12 +36,13 @@ function requireRevision(revision) {
 }
 const BACKUP_FORMAT = 'lucent-local-library';
 const BACKUP_VERSION = 1;
-const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
+export const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
 function parseBackup(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) throw new Error('Backup must be JSON text no larger than 16 MiB.');
   let backup;
   try { backup = JSON.parse(text); } catch { throw new Error('Backup is not valid JSON.'); }
-  if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== BACKUP_VERSION || backup.scope !== 'documents-only') throw new Error('Unsupported Lucent backup format, version, or scope.');
+  if (!backup || backup.format !== BACKUP_FORMAT || ![1, 2].includes(backup.version) || backup.scope !== 'documents-only') throw new Error('Unsupported Lucent backup format, version, or scope.');
+  if (backup.version === 2 && (typeof backup.backupId !== 'string' || !backup.backupId || !Number.isSafeInteger(backup.partCount) || backup.partCount < 2 || backup.partCount > 1024 || !Number.isSafeInteger(backup.partIndex) || backup.partIndex < 1 || backup.partIndex > backup.partCount)) throw new Error('Invalid multipart backup metadata.');
   if (!Array.isArray(backup.records) || backup.records.length > 10000) throw new Error('Backup must contain at most 10,000 document records.');
   const keys = new Set();
   for (const record of backup.records) {
@@ -55,31 +57,90 @@ function parseBackup(text) {
   }
   return backup;
 }
+function parseBackupFiles(input) {
+  const texts = typeof input === 'string' ? [input] : input;
+  if (!Array.isArray(texts) || !texts.length || texts.length > 1024) throw new Error('Select one complete backup, including all of its parts.');
+  const parts = texts.map(parseBackup);
+  const first = parts[0];
+  if (first.version === 1) {
+    if (parts.length !== 1) throw new Error('Select only one backup set at a time.');
+    return first;
+  }
+  const indices = new Set(), keys = new Set(), records = [];
+  for (const part of parts) {
+    if (part.version !== 2 || part.backupId !== first.backupId || part.partCount !== first.partCount || part.exportedAt !== first.exportedAt || indices.has(part.partIndex)) throw new Error('Backup parts are mixed or duplicated. Select all files from one backup set.');
+    indices.add(part.partIndex);
+    for (const record of part.records) {
+      if (keys.has(record.key)) throw new Error('Backup contains duplicate document identities across parts.');
+      keys.add(record.key); records.push(record);
+    }
+  }
+  if (indices.size !== first.partCount) throw new Error(`Backup is incomplete: select all ${first.partCount} parts before restoring.`);
+  return { ...first, records };
+}
 export function inspectLocalLibraryBackup(text) {
-  const { records } = parseBackup(text);
+  const { records, version } = parseBackupFiles(text);
   const collections = Object.fromEntries([...COLLECTIONS].map(collection => [collection, { active: 0, deleted: 0 }]));
   for (const record of records) collections[record.collection][record.deleted ? 'deleted' : 'active']++;
-  return { version: BACKUP_VERSION, scope: 'documents-only', includesMediaBytes: false, totalRecords: records.length, collections };
+  return { version, scope: 'documents-only', includesMediaBytes: false, totalRecords: records.length, collections };
 }
 
-export function createLocalLibrary(driver, { now = () => new Date().toISOString() } = {}) {
+export function createLocalLibrary(driver, { now = () => new Date().toISOString(), onCommit = (_detail) => {} } = {}) {
+  const commit = async (work, reason = 'local') => { const result = await driver.transaction('readwrite', work); try { onCommit({ reason }); } catch {} return result; };
+  const remoteCopy = remote => {
+    const key = keyFor(remote?.collection, remote?.id);
+    if (!Number.isSafeInteger(remote.version) || remote.version < 1 || typeof remote.deleted !== 'boolean' || typeof remote.updatedAt !== 'string' || !Number.isFinite(Date.parse(remote.updatedAt))) throw new Error('Invalid hub document metadata.');
+    const document = documentCopy(remote.document); if (document.id !== remote.id) throw new Error('Hub document identity does not match.'); return { key, document };
+  };
   return {
+    async snapshot() { return driver.transaction('readonly', async tx => structuredClone(await tx.getAll())); },
+    async applyRemote(remote, { expectedRevision, copyId = null }) {
+      requireRevision(expectedRevision); const { key, document } = remoteCopy(remote);
+      return commit(async tx => {
+        const previous = await tx.get(key); if ((previous?.revision ?? 0) !== expectedRevision) throw new RevisionConflictError();
+        if (copyId) {
+          if (!previous) throw new Error('There is no local copy to preserve.');
+          const copyKey = keyFor(remote.collection, copyId); if (copyKey === key || await tx.get(copyKey)) throw new RevisionConflictError();
+          const copyDocument = documentCopy({ ...previous.document, id: copyId, ...(typeof previous.document.title === 'string' ? { title: previous.document.title.slice(0, 180) + ' (device copy)' } : {}) });
+          await tx.put({ ...structuredClone(previous), key: copyKey, id: copyId, revision: 1, updatedAt: now(), document: copyDocument });
+        }
+        const record = { key, collection: remote.collection, id: remote.id, revision: expectedRevision + 1, deleted: remote.deleted, updatedAt: remote.updatedAt, document }; await tx.put(record); return structuredClone(record);
+      }, 'sync');
+    },
     async exportBackup() {
       const records = await driver.transaction('readonly', async tx => structuredClone(await tx.getAll()));
       records.sort((a, b) => a.key.localeCompare(b.key));
       const text = JSON.stringify({ format: BACKUP_FORMAT, version: BACKUP_VERSION, scope: 'documents-only', exportedAt: now(), records });
       // Validate our own export before returning a purported backup.
-      parseBackup(text);
+      try { parseBackup(text); }
+      catch (error) { throw new Error(error.message + ' Use Download document backup to export a complete multipart backup.'); }
       return text;
     },
+    async exportBackupFiles() {
+      // One transaction gives every file the same consistent library snapshot.
+      const records = await driver.transaction('readonly', async tx => structuredClone(await tx.getAll()));
+      records.sort((a, b) => a.key.localeCompare(b.key));
+      const exportedAt = now(), backupId = localId();
+      const groups = [[]]; let bytes = 1024;
+      for (const record of records) {
+        const size = new TextEncoder().encode(JSON.stringify(record)).byteLength + 1;
+        if (size + 1024 > MAX_BACKUP_BYTES) throw new Error('A backup record exceeds 16 MiB; it was not exported.');
+        if (bytes + size > MAX_BACKUP_BYTES || groups.at(-1).length === 10000) { groups.push([]); bytes = 1024; }
+        groups.at(-1).push(record); bytes += size;
+      }
+      if (groups.length > 1024) throw new Error('Backup exceeds 1024 files. Nothing was exported.');
+      const texts = groups.map((group, index) => JSON.stringify({ format: BACKUP_FORMAT, version: groups.length === 1 ? 1 : 2, scope: 'documents-only', exportedAt, ...(groups.length > 1 ? { backupId, partIndex: index + 1, partCount: groups.length } : {}), records: group }));
+      parseBackupFiles(texts);
+      return texts;
+    },
     async restoreIntoEmptyLibrary(text) {
-      const backup = parseBackup(text);
+      const backup = parseBackupFiles(text);
       const summary = inspectLocalLibraryBackup(text);
-      return driver.transaction('readwrite', async tx => {
+      return commit(async tx => {
         if ((await tx.getAll()).length) throw new Error('Restore requires an empty local library. Existing records, including deleted items, will not be overwritten.');
         for (const record of backup.records) await tx.put(structuredClone(record));
         return summary;
-      });
+      }, 'restore');
     },
     async get(collection, id) {
       const key = keyFor(collection, id);
@@ -105,11 +166,14 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
       requireRevision(expectedRevision);
       const data = documentCopy(document);
       if (data.id !== undefined && data.id !== id) throw new Error('Document ID does not match its local ID.');
-      return driver.transaction('readwrite', async tx => {
+      // The durable document includes its identity. Enforce the same byte limit
+      // here that backup inspection/restore uses, including that added field.
+      const storedDocument = documentCopy({ ...data, id });
+      return commit(async tx => {
         const previous = await tx.get(key);
         if ((previous?.revision ?? 0) !== expectedRevision) throw new RevisionConflictError();
         if (previous?.deleted) throw new Error('This item is deleted. Restore it explicitly before editing.');
-        const record = { key, collection, id, revision: expectedRevision + 1, deleted: false, updatedAt: now(), document: { ...data, id } };
+        const record = { key, collection, id, revision: expectedRevision + 1, deleted: false, updatedAt: now(), document: storedDocument };
         await tx.put(record);
         return structuredClone(record);
       });
@@ -124,7 +188,7 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
       const key = keyFor(collection, id);
       requireRevision(expectedRevision);
       if (typeof deleted !== 'boolean') throw new Error('Deletion state must be boolean.');
-      return driver.transaction('readwrite', async tx => {
+      return commit(async tx => {
         const previous = await tx.get(key);
         if (!previous) throw new Error('Local item was not found.');
         if (previous.revision !== expectedRevision) throw new RevisionConflictError();

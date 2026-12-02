@@ -1,0 +1,11 @@
+Baseline checked out from forge/local-first-reliability-20261115
+SHA b80421304a1e172941b25025a656c7765cf68686
+Observed in isolated real Chrome against the original production build, 2026-11-29:
+
+Before eviction: Offline app files installed. Verify by reopening this local library without the server. Songs still need separate backups; media and the cloud app are not included.
+After deleting all Cache Storage and preparing again: the same installed-files status remained.
+Cache keys: []
+Manifest start_url: /
+Opening the manifest entry showed zero instances of the local-library heading.
+
+The baseline-only diagnostic is scripts/reproduce-offline.mjs. It expects a dist built from the base SHA, not the fixed output.

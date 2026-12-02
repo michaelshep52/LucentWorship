@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-01T23:48:59.821Z",
+  "browserVersion": "158.0.8127.91",
+  "results": [
+    "Preparation verifies active cache and readable IndexedDB",
+    "Manifest launch entry selects local route without cloud credentials",
+    "Active local editor saves and reopens synthetic lyrics and arrangement",
+    "Two-tab stale save rejected; draft retained and recovered as new song",
+    "Audience first-ack timeout reports recovery action",
+    "Audience updates; blanked navigation retains operator cues without leaking them",
+    "Audience close, reopen and refresh recover current cue",
+    "Thrown send failure remains visible until a newly sent update is acknowledged",
+    "Lost transport reports stale status, blanks audience and recovers by fresh handshake",
+    "Cache eviction invalidates readiness; preparation repairs missing cache",
+    "Corrupted cached asset detected and repaired with build integrity",
+    "Server stopped: refresh, new-tab launch, saved song and separate audience rehearsal pass",
+    "Removed IndexedDB invalidates data check; reopening reports empty library and backup recovery",
+    "Server stopped plus removed cache: recovery message, failed repair and explicit 503 on reopen",
+    "Missing entire shell recovers through the displayed link after local server restarts",
+    "Core browser rehearsal makes no external requests"
+  ]
+}

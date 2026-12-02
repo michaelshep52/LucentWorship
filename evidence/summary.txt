@@ -1,0 +1,14 @@
+Final source verification, 2026-11-29:
+- 152 Node tests passed; zero failures.
+- Full existing typecheck passed.
+- Production build and independent final emitted offline-shell integrity verification passed.
+- Real Chrome browser rehearsal passed, including first ACK timeout, thrown send failure persistence, silent transport loss and handshake recovery, close/reopen/refresh, cache corruption and eviction, server stopped, removed data, and bootstrap recovery after reconnect.
+- Real browser >16 MiB multipart backup download/restore passed; incomplete parts and populated restore refused.
+- Actual PresentationBuilder component's serialized, coalesced and failed autosave behavior passed with test-only persistence.
+- Old worker upgrade passed without forced activation during an open client.
+- Temporary installed Chrome app launch at local entry with server stopped passed; installation removed.
+- Final packaged macOS arm64 executable launch, save, quit/relaunch, audience blank/show and backup download passed.
+- Changed UI files focused lint passed. Full lint has eight pre-existing errors in unchanged files.
+- No deployment, push, merge, backend change or SQL application.
+Full report: OFFLINE-VERIFICATION-2026-11-29.md
+Final macOS ZIP identity: evidence/desktop-package.json

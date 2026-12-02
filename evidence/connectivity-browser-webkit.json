@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-01T01:58:04.031Z",
+  "engine": "webkit",
+  "version": "27.2",
+  "results": [
+    "Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save",
+    "Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally",
+    "Saved song arrangement imports into editable presentation pages without changing the source song",
+    "Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally",
+    "Polling an unstarted receiver does not report a ready display; Start plus a committed frame is acknowledged",
+    "Read-only short codes join two matching lyric displays and a chord display without additional Start clicks",
+    "Joined receiver refresh retains its credential and recovers the current linked lyric/chord cue",
+    "Display codes have bounded reuse, and joined receivers cannot read saved content or control the operator",
+    "Live setup can replace/revoke receiver access and recover output without leaving or stopping the running service",
+    "A setlist saved from direct song rehearsal syncs to the local hub while the operator stays in rehearsal",
+    "No browser errors while joining, reporting readiness, refreshing, revoking and reconnecting"
+  ]
+}

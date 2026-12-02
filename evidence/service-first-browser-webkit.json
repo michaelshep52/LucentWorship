@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-01T23:49:59.771Z",
+  "status": "passed",
+  "results": [
+    "Launch starts in Services with a clearly labelled live running order; source content is grouped separately under Content library",
+    "Songs and slide decks have distinct reusable-library roles; a deck offers Rehearse instead of a competing main Go Live action",
+    "The saved service contains the complete ordered song/deck snapshots and explicitly shows its audience/chord routing before opening the presenter",
+    "Service-first navigation, running order and paired previews fit light/dark desktop, tablet and phone layouts without horizontal overflow",
+    "Open presenter runs exactly the selected saved service, starts black, keeps browsing private, and sends its song/deck cues in the planned order",
+    "Reopening starts with a saved service selected, while explicit New service and later refresh keep the new draft intact",
+    "With multiple saved services, reopening remembers the explicitly selected service instead of choosing a random library item",
+    "With the server stopped, refresh still opens the saved service and its actual presenter/audience plays the planned running order",
+    "No cloud credentials, external requests or browser errors"
+  ],
+  "limits": [
+    "Synthetic original fixtures and isolated browser profiles.",
+    "Physical display/phone/casting not tested."
+  ]
+}

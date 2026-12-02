@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02T03:59:57.164Z",
+  "method": "Native UI through CUA; no direct access to normal profile files",
+  "readableDocuments": 11,
+  "availableMediaFiles": 4,
+  "savedServices": 6,
+  "displayMode": 2,
+  "appearance": "light",
+  "pairedIndicator": true,
+  "phoneAccessEnabled": true,
+  "rememberPhoneAccess": false,
+  "phoneURL": "http://192.168.1.51:47832/local-library",
+  "outputWindowsOpened": 2,
+  "observedProgramTextEmpty": true,
+  "leftOn": "Songs saved list with Build song with AI",
+  "testContentAddedToNormalProfile": false,
+  "limits": [
+    "Paired indicator and listening address do not prove a physical phone Wi-Fi connection.",
+    "Physical TV placement/casting and device restart remain unverified."
+  ]
+}

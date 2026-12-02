@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-02T01:53:27.145Z",
+  "status": "passed",
+  "results": [
+    "Explicit New Scripture editors copy actual own picture/video files; both remain saved after their original files are deleted",
+    "The modal service builder saves its two media snapshots and exports both original assets inside a complete service ZIP",
+    "An imported service opens from saved history in a fresh profile and plays its picture/video without the original library or files",
+    "After preparation and actual server stop, refresh opens saved history and its media service plays both backgrounds on a separate audience",
+    "Evicted media invalidates readiness with the server stopped while the saved service remains listed for recovery",
+    "No browser errors, cloud credentials or external requests"
+  ],
+  "limits": [
+    "Original synthetic PNG and small generated silent clip.",
+    "Physical device codecs/casting and large files not re-proven."
+  ]
+}

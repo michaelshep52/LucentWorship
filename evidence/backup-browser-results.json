@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-01T11:57:13.672Z",
+  "browserVersion": "158.0.8127.38",
+  "results": [
+    "Actual UI downloads complete >16 MiB synthetic library as two bounded files",
+    "Incomplete multipart selection refused before restore",
+    "Real IndexedDB restore preserves all large documents, revisions and archive state",
+    "Repeated restore refuses overwrite of populated library"
+  ]
+}

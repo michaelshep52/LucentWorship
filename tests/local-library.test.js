@@ -169,3 +169,62 @@ test('conflicting local edits can be recovered as a new song without touching th
   assert.equal((await library.get('songs', 'original')).document.sections[0].lyrics, 'Other editor');
   assert.equal((await library.get('songs', 'recovery-copy')).document.sections[0].lyrics, 'My unsaved work');
 });
+
+test('near-limit backup stays single; beyond 16 MiB exports complete bounded parts and restores atomically', async () => {
+  const source=create();
+  // UTF-8 multibyte bytes exercise the boundary independently of JS string length.
+  for(let i=0;i<7;i++) await source.save('songs','s'+i,{title:'Synthetic '+i,lyrics:'é'.repeat(1024*1024-256)},{expectedRevision:0});
+  let files=await source.exportBackupFiles();
+  assert.equal(files.length,1); assert.equal(JSON.parse(files[0]).version,1);
+  await source.save('songs','s7',{lyrics:'é'.repeat(1024*1024-256)},{expectedRevision:0});
+  assert.equal((await source.exportBackupFiles()).length,1);
+  await source.save('songs','s8',{lyrics:'é'.repeat(1024*1024-256)},{expectedRevision:0});
+  await source.setDeleted('songs','s8',true,{expectedRevision:1});
+  files=await source.exportBackupFiles(); assert.equal(files.length,2);
+  for(const file of files) assert.ok(new TextEncoder().encode(file).byteLength<=16*1024*1024);
+  await assert.rejects(source.exportBackup(),/multipart/);
+  const restored=create();
+  await assert.rejects(restored.restoreIntoEmptyLibrary(files.slice(0,1)),/incomplete/);
+  await assert.rejects(restored.restoreIntoEmptyLibrary([files[0],files[0]]),/duplicated/);
+  const other=await source.exportBackupFiles();
+  await assert.rejects(restored.restoreIntoEmptyLibrary([files[0],other[1]]),/mixed/);
+  const corrupt=JSON.parse(files[1]); corrupt.records[0]=JSON.parse(files[0]).records[0];
+  await assert.rejects(restored.restoreIntoEmptyLibrary([files[0],JSON.stringify(corrupt)]),/duplicate/);
+  assert.equal((await restored.list('songs')).length,0);
+  await restored.restoreIntoEmptyLibrary(files.toReversed());
+  assert.deepEqual(await restored.list('songs',{includeDeleted:true}),await source.list('songs',{includeDeleted:true}));
+  await assert.rejects(restored.restoreIntoEmptyLibrary(files),/empty local library/);
+});
+
+test('backup parser accepts exactly 16 MiB and refuses even one extra byte', async()=>{
+  const source=create();await source.save('songs','one',{title:'Synthetic'},{expectedRevision:0});
+  const text=await source.exportBackup(),limit=16*1024*1024;
+  const exact=text+' '.repeat(limit-new TextEncoder().encode(text).byteLength);
+  assert.equal(inspectLocalLibraryBackup(exact).totalRecords,1);
+  assert.throws(()=>inspectLocalLibraryBackup(exact+' '),/16 MiB/);
+});
+
+test('save includes generated identity in the document byte limit used by restore',async()=>{
+  const source=create(),limit=2*1024*1024;
+  const doc={text:'x'.repeat(limit-JSON.stringify({text:''}).length)};
+  await assert.rejects(source.save('songs','synthetic-identity',doc,{expectedRevision:0}),/2 MiB/);
+  assert.equal((await source.list('songs')).length,0);
+  doc.text=doc.text.slice(0,-200);
+  await source.save('songs','synthetic-identity',doc,{expectedRevision:0});
+  await create().restoreIntoEmptyLibrary(await source.exportBackupFiles());
+});
+
+test('setlists and presentation snapshots back up together, keep conflicts and refuse overwrite',async()=>{
+ const source=create();await source.save('presentations','p',{kind:'local-presentation',schemaVersion:1,title:'Synthetic',slides:[]},{expectedRevision:0});
+ await source.save('setlists','s',{kind:'local-setlist',schemaVersion:1,title:'Synthetic service',items:[{sourceId:'p',sourceRevision:1,slides:[{content:'Detached'}]}]},{expectedRevision:0});
+ await assert.rejects(source.save('setlists','s',{title:'Stale'},{expectedRevision:0}),RevisionConflictError);
+ const files=await source.exportBackupFiles(),restored=create();const summary=inspectLocalLibraryBackup(files);assert.equal(summary.collections.setlists.active,1);
+ await restored.restoreIntoEmptyLibrary(files);assert.deepEqual(await restored.list('setlists'),await source.list('setlists'));assert.equal((await restored.list('presentations')).length,1);
+ await assert.rejects(restored.restoreIntoEmptyLibrary(files),/empty local library/);
+});
+
+test('restore announces its committed contents so an already-open service builder can refresh',async()=>{
+ const source=create();await source.save('setlists','restored-service',{title:'Original saved service',kind:'local-setlist',schemaVersion:1,items:[]},{expectedRevision:0});
+ const events=[],target=createLocalLibrary(memoryDriver(),{onCommit:detail=>events.push(detail)});const backup=await source.exportBackup();await target.restoreIntoEmptyLibrary(backup);
+ assert.deepEqual(events,[{reason:'restore'}]);assert.equal((await target.list('setlists'))[0].document.title,'Original saved service');await assert.rejects(target.restoreIntoEmptyLibrary(backup),/empty local library/);assert.equal(events.length,1);
+});

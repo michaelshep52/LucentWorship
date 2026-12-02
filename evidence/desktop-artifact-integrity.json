@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01T11:56:13.150Z",
+  "results": [
+    {
+      "platform": "darwin",
+      "arch": "arm64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    },
+    {
+      "platform": "darwin",
+      "arch": "x64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    },
+    {
+      "platform": "win32",
+      "arch": "arm64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    },
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    },
+    {
+      "platform": "linux",
+      "arch": "arm64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    },
+    {
+      "platform": "linux",
+      "arch": "x64",
+      "verifiedLaunchFiles": 15,
+      "runtimeFilesMatchSource": true,
+      "licenseNoticesIncluded": true,
+      "localManifestEntry": true
+    }
+  ],
+  "limits": [
+    "Byte integrity does not prove an operating system can run the artifact."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-02T03:53:52.158Z",
+  "status": "passed",
+  "zipCrc": true,
+  "dmgChecksum": true,
+  "zipAndDmgRuntimeMatchRehearsedApp": true,
+  "verifiedDmgAssistantFiles": 45,
+  "limits": [
+    "Apple Silicon local unsigned artifacts only.",
+    "Native-window rehearsal is recorded separately; physical displays/device restart are not proved."
+  ]
+}

@@ -12,29 +12,31 @@ test('offline build follows only static entry and explicit local route graphs', 
     'react.js':chunk('react.js'),
     'local.js':chunk('local.js',{facadeModuleId:'/src/pages/LocalLibrary.jsx',imports:['repo.js']}),
     'audience.js':chunk('audience.js',{facadeModuleId:'/src/pages/LocalAudience.jsx'}),
+    'display.js':chunk('display.js',{facadeModuleId:'/src/pages/LocalDisplay.jsx'}),
     'repo.js':chunk('repo.js'), 'cloud.js':chunk('cloud.js'),
   };
   let output;
-  localShellPlugin().generateBundle.call({emitFile(value){output=value;}}, {}, bundle);
+  localShellPlugin().generateBundle.handler.call({emitFile(value){output=value;}}, {}, bundle);
   assert.equal(output.fileName,'lucent-local-sw.js');
   assert.ok(output.source.includes('/repo.js')); assert.ok(output.source.includes('/style.css'));
   assert.ok(!output.source.includes('cloud.js'));
   const firstSource=output.source;
   bundle['index.html'].source='<html>second</html>';
-  localShellPlugin().generateBundle.call({emitFile(value){output=value;}}, {}, bundle);
+  localShellPlugin().generateBundle.handler.call({emitFile(value){output=value;}}, {}, bundle);
   assert.notEqual(output.source.split('\n')[0],firstSource.split('\n')[0], 'HTML-only edits must create a distinct cache');
   delete bundle['style.css'];
-  assert.throws(() => localShellPlugin().generateBundle.call({emitFile(){}},{},bundle),/Missing offline shell asset/);
+  assert.throws(() => localShellPlugin().generateBundle.handler.call({emitFile(){}},{},bundle),/Missing offline shell asset/);
   delete bundle['audience.js'];
-  assert.throws(() => localShellPlugin().generateBundle.call({emitFile(){}},{},bundle),/incomplete/);
+  assert.throws(() => localShellPlugin().generateBundle.handler.call({emitFile(){}},{},bundle),/incomplete/);
 });
 
 function worker(fail=false) {
   const handlers={}, deleted=[], requests=[];
   let claimed=false;
-  const cache={async addAll(items){requests.push(...items);if(fail)throw Error('network');},async match(path){return path==='/missing.js'?undefined:{path};}};
+  let installed = false;
+  const cache={async addAll(items){requests.push(...items);if(fail)throw Error('network');installed=true;},async match(path){return path==='/missing.js' && !installed?undefined:{path,ok:true};}};
   const self={location:{origin:'https://local.test'},clients:{async claim(){claimed=true;}},addEventListener(name,fn){handlers[name]=fn;}};
-  vm.runInNewContext(localShellWorker(['/index.html','/entry.js','/missing.js'],'test'),{self,URL,Request:class{constructor(path,opts){this.path=path;this.options=opts;}},Response,caches:{async open(){return cache;},async delete(name){deleted.push(name);},async keys(){return ['unrelated','lucent-local-shell-old','lucent-local-shell-test'];}}});
+  vm.runInNewContext(localShellWorker(['/index.html','/entry.js','/missing.js'],'test'),{self,URL,Request:class{constructor(path,opts){this.path=path;this.options=opts;}},Response,fetch:async()=>{throw Error('offline');},caches:{async open(){return cache;},async delete(name){deleted.push(name);},async keys(){return ['unrelated','lucent-local-shell-old','lucent-local-shell-test'];}}});
   return {handlers,deleted,requests,get claimed(){return claimed;}};
 }
 test('installation is public static only; failures delete partial cache and reject',async()=>{
@@ -65,4 +67,23 @@ test('each lazy route has its own callback so Vite cannot preload cloud CSS loca
   assert.match(main,/React\.lazy\(\(\) => import\('\.\/pages\/LocalLibrary\.jsx'\)\)/);
   assert.match(main,/React\.lazy\(\(\) => import\('\.\/pages\/LocalAudience\.jsx'\)\)/);
   assert.match(main,/React\.lazy\(\(\) => import\('\.\/App\.jsx'\)\)/);
+});
+
+test('readiness checks actual cache contents and repairs only matching build bytes',async()=>{
+  const {createHash,webcrypto}=await import('node:crypto');
+  const contents={'/index.html':'synthetic html','/entry.js':'synthetic js'};
+  const integrity=Object.fromEntries(Object.entries(contents).map(([path,text])=>[path,createHash('sha256').update(text).digest('hex')]));
+  const records=new Map();const handlers={};let online=true, changed=false;
+  const cache={async match(path){return records.get(path)?.clone();},async put(path,response){records.set(path,response.clone());}};
+  const self={location:{origin:'https://local.test'},addEventListener(name,fn){handlers[name]=fn;}};
+  vm.runInNewContext(localShellWorker(Object.keys(contents),'integrity-test',integrity),{self,URL,Response,Uint8Array,crypto:webcrypto,Request:class{constructor(path){this.path=path;}},fetch:async request=>{if(!online)throw Error('offline');return new Response(changed?'wrong version':contents[request.path]);},caches:{open:async()=>cache}});
+  async function message(type){let pending,result;handlers.message({data:{type},ports:[{postMessage(data){result=data;}}],waitUntil(p){pending=p;}});await pending;return result;}
+  assert.equal((await message('lucent-check')).missing.length,2);
+  assert.equal((await message('lucent-repair')).missing.length,0);
+  records.set('/entry.js',new Response('corruption'));
+  assert.deepEqual(Array.from((await message('lucent-check')).missing),['/entry.js']);
+  online=false;assert.match((await message('lucent-repair')).error,/offline/);
+  online=true;changed=true;assert.match((await message('lucent-repair')).error,/version changed/);
+  assert.equal((await message('lucent-check')).missing.length,1);
+  changed=false;assert.equal((await message('lucent-repair')).missing.length,0);
 });

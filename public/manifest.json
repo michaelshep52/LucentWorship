@@ -1,10 +1,25 @@
 {
-  "name": "Lucent Worship",
+  "name": "Lucent Worship Local",
   "short_name": "Lucent",
-  "description": "Worship presentation software for songs, scripture, and media.",
-  "start_url": "/",
+  "description": "Prepare songs, build services and present lyrics and chords on local displays.",
+  "start_url": "/local-library",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0b0f",
-  "theme_color": "#0b0b0f"
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "id": "/local-library",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
 }

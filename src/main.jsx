@@ -9,11 +9,13 @@ const App = route === 'library'
   ? React.lazy(() => import('./pages/LocalLibrary.jsx'))
   : route === 'audience'
     ? React.lazy(() => import('./pages/LocalAudience.jsx'))
-    : React.lazy(() => import('./App.jsx'));
+    : route === 'display'
+      ? React.lazy(() => import('./pages/LocalDisplay.jsx'))
+      : React.lazy(() => import('./App.jsx'));
 import '@/index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.Suspense fallback={route === 'audience'
+  <React.Suspense fallback={route === 'audience' || route === 'display'
     ? <div style={{ position: 'fixed', inset: 0, background: 'black' }} />
     : <p role="status">Opening Lucent…</p>}>
     <App />

@@ -1,0 +1,30 @@
+Lint
+> Lucent Worship@0.0.0 lint
+> eslint . --quiet
+
+Typecheck
+> Lucent Worship@0.0.0 typecheck
+> tsc -p ./jsconfig.json
+
+Unit tests
+ℹ tests 176
+ℹ suites 0
+ℹ pass 176
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2944.525708
+
+Production build
+✓ built in 4.78s
+Verified final offline shell integrity and local manifest entry: 14 files
+Packaging app for platform darwin arm64 using electron v45.5.0
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64
+/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64.zip
+
+Docker ARM archive reload
+Loaded image: lucent-worship:linux-arm64
+
+Docker AMD archive reload
+Loaded image: lucent-worship:linux-amd64

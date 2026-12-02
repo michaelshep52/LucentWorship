@@ -1,0 +1,18 @@
+{
+  "dateLocal": "2026-11-30",
+  "surface": "Normal macOS ARM64 app via computer-use accessibility inspection",
+  "results": [
+    "Desktop readiness reported four saved documents readable without cloud credentials.",
+    "Existing Lucent Demo Service opened with six slides and three queue items.",
+    "Lyric preview and separate chord preview matched the selected synthetic song cue.",
+    "Save live service as setlist control was available.",
+    "One action opened three native output windows and returned focus to the operator.",
+    "Phone access enabled; current address http://192.168.1.51:47832/local-library.",
+    "Chrome opened that LAN address and displayed the local library; no new pairing or document change was made there."
+  ],
+  "limits": [
+    "Displays left off air, ready for the user's test.",
+    "Physical phone and three physical displays are not available to this verification.",
+    "New startup preference was left opt-in and unchecked."
+  ]
+}

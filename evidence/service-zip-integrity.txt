@@ -1,0 +1,2 @@
+Full ZIP integrity check passed.
+No errors detected in compressed data of release/Lucent Worship Local-darwin-arm64.zip.

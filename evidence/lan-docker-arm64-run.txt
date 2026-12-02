@@ -1,0 +1,15 @@
+PASS Failed local presentation save retains edits, blocks live/navigation and recovers by explicit save
+PASS Presentation editor creates styled text and blank slides, orders/duplicates/removes/undoes and saves locally
+PASS Saved song arrangement imports into editable presentation pages without changing the source song
+PASS Setlist creates ordered song/presentation snapshots, supports repeats and removal recovery, and saves locally
+PASS Independent phone-sized browser pairs and receives saved songs, presentations and setlists without cloud credentials
+PASS Offline edits remain local; reconnection detects competing saved versions, keeps both by explicit choice and retains an unsaved draft with stale-save protection
+PASS Delayed broadcast claim keeps cue buttons and shortcuts locked, starts black and unlocks only after readiness
+PASS Two main TVs match; third runs independent saved lyrics; main cue changes and blackouts preserve third output; operator notes stay private
+PASS TV refresh reconnects read-only output without losing independent routing
+PASS TV capability cannot read library or control outputs; cross-origin hub requests are refused
+PASS Lost controller updates expire to black and require explicit broadcast recovery
+PASS Leaving the live screen during a delayed claim releases the late claim instead of retaining TV ownership
+PASS Hub restart preserves paired library sync and leaves live outputs black
+PASS TV links can be revoked and cannot reconnect with an old credential
+PASS No external network requests or browser errors during multi-device prepare-to-live rehearsal

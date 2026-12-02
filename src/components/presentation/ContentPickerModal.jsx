@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Song, ScriptureBookmark } from "@/api/entities";
 import {
-  Music, BookOpen, Type, Timer, Search, X, ChevronRight,
-  Play, Hash, FileText, Plus, Check
+  Music, BookOpen, Type, Timer, Search, X, ChevronRight, Plus, Check
 } from "lucide-react";
 
 // ─── Slide mini-preview ──────────────────────────────────────────────────────

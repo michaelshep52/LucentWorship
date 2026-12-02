@@ -1,0 +1,4 @@
+Free song catalog — 72 supported English hymns
+Source: https://worshipcommons.org/hymns/ and public ChurchApps Commons song records.
+Only charts whose publisher marks text, tune, arrangement and any translation public domain are included. Publisher uses US copyright status; other countries may differ. Each song retains its source URL, rights and attribution. No recordings, images, modern copyrighted songs or model-generated chords are included. All imported songs and complete service snapshots are stored locally for offline operation.
+Catalog selection is a bounded collection, not every worship song. Songs missing from this collection need another permitted source.

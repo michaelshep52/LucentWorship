@@ -3,7 +3,7 @@ import { createEditorNavigationGuard } from "@/lib/editor-navigation";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { 
   LayoutDashboard, Music, BookOpen, Presentation, Image, 
-  Radio, ChevronRight, Cross
+  Radio, ChevronRight
 } from "lucide-react";
 import myLogo from "@/assets/LucentWorship.png";
 

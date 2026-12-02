@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-01T12:13:31.171Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "runtimeMatchesSource": true,
+  "verifiedLaunchFiles": 15,
+  "limits": [
+    "Other platform bundles retain the earlier media checkpoint; no native runtime proof on those systems."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-29T22:18:43.410Z",
+  "browserVersion": "158.0.8127.38",
+  "results": [
+    "Actual PresentationBuilder renders and serializes/coalesces overlapping autosaves into newest four-slide snapshot.",
+    "Failed autosave pauses later writes, retains draft and blocks navigation; explicit Save resumes with newest six-slide snapshot."
+  ],
+  "scope": "Actual routed component with synthetic persistence adapter; no cloud-auth or backend integration claim."
+}

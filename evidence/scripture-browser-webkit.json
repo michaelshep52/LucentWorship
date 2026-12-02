@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02T00:52:44.458Z",
+  "status": "passed",
+  "results": [
+    "Browser without a model host shows a clear assistant availability message",
+    "Exact bundled John 3:16–18 previews and creates editable, saveable Scripture slides",
+    "Services insert full passages directly; invalid references cannot add invented text",
+    "After offline prepare, server stopped and refresh, an uncached passage lookup and new Scripture save work with no network",
+    "Separate audience runs the looked-up saved passage offline",
+    "Removed Bible cache invalidates offline readiness and exposes repair action",
+    "Restoring the local server and preparing again repairs the removed Bible cache"
+  ],
+  "errors": [],
+  "external": []
+}
