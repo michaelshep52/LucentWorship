@@ -39,7 +39,8 @@
         "test:songs-displays": "node scripts/songs-display-browser.mjs",
         "test:content-ai": "node scripts/purple-assistant-browser.mjs",
         "test:content-ai-desktop": "node scripts/content-ai-desktop.mjs",
-        "test:updates": "node scripts/updates-browser.mjs"
+        "test:updates": "node scripts/updates-browser.mjs",
+        "test:network-displays": "node scripts/network-displays-browser.mjs"
     },
     "dependencies": {
         "@hello-pangea/dnd": "^17.0.0",

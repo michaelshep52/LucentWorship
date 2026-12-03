@@ -1,4 +1,5 @@
 import './third-party-notices.mjs';
+import {makePortableBundle,assertPortableBundle} from './portable-bundle.mjs';
 import { packager } from '@electron/packager';
 import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
 import { resolve, basename, dirname } from 'node:path';
@@ -21,8 +22,9 @@ const paths=await packager({dir:stage,out:resolve('release'),name:'Lucent Worshi
 for(const path of paths){
  console.log(path);
  if(platform==='darwin'&&process.platform==='darwin'){
+  const appBundle=path+'/Lucent Worship Local.app';await makePortableBundle(appBundle,arch==='arm64'?[{source:resolve('release/local-assistant'),target:appBundle+'/Contents/Resources/local-assistant'}]:[]);
   const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',path+'/Lucent Worship Local.app',zip]);console.log(zip);
-  const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true});await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
+  const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
  }else if(platform==='linux'){
   const archive=path+'.tar.gz';execFileSync('tar',['-czf',archive,'-C',dirname(path),basename(path)],{env:{...process.env,COPYFILE_DISABLE:'1'}});console.log(archive);
  }else if(platform==='win32'){

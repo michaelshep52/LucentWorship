@@ -36,6 +36,14 @@ Changing to two displays closes the third native window and removes its presente
 
 A browser output receiver uses the hub’s `/local-display` page and a **read-only display code**, not an operator code. Assign its audience/chord feed during pairing. Do not share operator credentials with an audience receiver.
 
+## Network displays without extra video outputs
+
+In **Connections**, choose **Connect network displays**. On a native host this starts local network access and creates read-only receiver codes without opening extra output windows. Keep the host and receivers on the same trusted Wi-Fi/Ethernet network.
+
+Open the displayed `/local-display` address in each TV’s compatible browser, or in a browser on a device connected to that TV. Enter the lyrics code on the two matching screens and the chord code on the optional third. Make each receiver fullscreen, then operate Go Live/Show/Next/Blank from the presenter or paired controller. The host sends presentation state and local media; each receiver renders its feed, so additional independent host video ports are unnecessary.
+
+A TV without a suitable browser needs an attached receiver device with a browser/video output. Merely being a smart TV does not prove browser/media compatibility. This feature does not add AirPlay/Google Cast support to incompatible hardware. Keep the hub running and test video codecs and network reliability on the actual receivers before a service. Remote here means your trusted local network; no internet relay or public port forwarding is required.
+
 ## Docker and casting
 
 A Docker host provides the local hub and saved library. Follow the [README Docker instructions](README.md#run-a-local-docker-hub), then open the operator route `/local-library` and receiver route `/local-display` in browsers. Docker does not create or position native Mac/Windows output windows: position receiver browser windows on the display computer yourself.

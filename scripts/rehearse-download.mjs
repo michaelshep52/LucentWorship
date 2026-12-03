@@ -1,6 +1,9 @@
+import assert from 'node:assert/strict';
+import {assertPortableBundle} from './portable-bundle.mjs';
+import {createAssistant} from '../server/assistant.cjs';
 /** Run the native rehearsal from the actual extracted download, not its packaging folder. */
 import {execFileSync,spawn} from 'node:child_process';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 const platform=process.platform,arch=process.arch;
@@ -15,6 +18,7 @@ try{
   execFileSync('/usr/bin/hdiutil',['attach','-readonly','-nobrowse','-mountpoint',temporary,archive],{stdio:'inherit'});mounted=true;
   const installed=await mkdtemp(join(tmpdir(),'lucent-installed-rehearsal-'));installedDirectory=installed;
   execFileSync('/usr/bin/ditto',[join(temporary,'Lucent Worship Local.app'),join(installed,'Lucent Worship Local.app')],{stdio:'inherit'});
+  await assertPortableBundle(join(installed,'Lucent Worship Local.app'));
   executablePath=join(installed,'Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local');
   execFileSync('/usr/bin/hdiutil',['detach',temporary],{stdio:'inherit'});mounted=false;
  }else{
@@ -25,6 +29,7 @@ try{
  const child=spawn(process.execPath,['scripts/library-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
  const status=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>resolve(code));});
  if(status!==0)throw Error('The extracted download failed its native service rehearsal.');
+ if(platform==='darwin'&&arch==='arm64'){const assistant=createAssistant({directory:join(installedDirectory,'Lucent Worship Local.app/Contents/Resources/local-assistant'),isLive:()=>false});try{assert.equal((await assistant.status()).available,true);const plan=await assistant.plan({prompt:'A 10 second countdown.',purpose:'animation',catalog:[]});assert.equal(plan.items.length,1);assert.equal(plan.items[0].type,'countdown');assert.equal(plan.items[0].seconds,10);await writeFile('evidence/assistant-download-smoke.json',JSON.stringify({status:'passed',sourceCommit:process.env.GITHUB_SHA||null,checks:['All bundled model/runtime/license hashes verified.','Real 10-second countdown plan generated using the installed bundle after copying from the DMG.'],limits:['One synthetic inference request; not a general model quality benchmark.']},null,2)+'\n');}finally{assistant.stop();}}
 }finally{
  if(mounted)execFileSync('/usr/bin/hdiutil',['detach',temporary],{stdio:'inherit'});
  await rm(temporary,{recursive:true,force:true});

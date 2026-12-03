@@ -10,7 +10,8 @@ const source=`release/Lucent Worship Local-${platform}-${arch}.${extension}`;
 const file=`Lucent-${version}-${label}.${extension}`;
 const results=JSON.parse(await readFile(`evidence/library-desktop-${platform}-${arch}.json`,'utf8'));
 if(results.status!=='passed'||results.results.length!==4)throw Error('The native service rehearsal must pass before staging a download.');
+let modelSmoke=null;if(platform==='darwin'&&arch==='arm64'){modelSmoke=JSON.parse(await readFile('evidence/assistant-download-smoke.json','utf8'));if(modelSmoke.status!=='passed')throw Error('The installed model must pass before publishing.');}
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);
