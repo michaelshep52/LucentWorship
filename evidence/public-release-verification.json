@@ -1,0 +1,105 @@
+{
+  "verifiedAt": "2026-12-03T00:56:27.034Z",
+  "status": "passed",
+  "release": "https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.1",
+  "sourceCommit": "ad2e29c1b5bea8b8bd7cd9c704b1481f443ef2fb",
+  "assetCount": 16,
+  "archives": [
+    {
+      "file": "Lucent-0.1.0-preview.1-macOS-Apple-Silicon.dmg",
+      "bytes": 1261384563,
+      "sha256": "41f362d6b871e0eb40c51dd45620294ac7e7bf243460c9f94de46f8fb3498e78",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-macOS-Intel.dmg",
+      "bytes": 143164329,
+      "sha256": "032dd2f53d660f6a12656f786f2c9b33070173faec8edf96f3adc28ea1bc5fae",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-Docker.zip",
+      "bytes": 128129921,
+      "sha256": "3360cb751a1732da70e3678be27cda323320511396c00cfa173d68586078f59f",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-Windows-ARM64.zip",
+      "bytes": 159277388,
+      "sha256": "ee53bedeeba8eb4c6a3c4d2fdbcdc5875c02dce00404c4ca5cb1b9f2a4ab37ff",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-Windows-x64.zip",
+      "bytes": 161641930,
+      "sha256": "2be83a2c091068086bffb1e6db441e496745680fc6b87eedb678d11876f875d6",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-Linux-ARM64.tar.gz",
+      "bytes": 128212910,
+      "sha256": "2cf9c55895d8e04b68f18ee09718b49d54fdd576e44e2c73e9f9cd0ccd0fdfae",
+      "providerDigestMatches": true
+    },
+    {
+      "file": "Lucent-0.1.0-preview.1-Linux-x64.tar.gz",
+      "bytes": 127086261,
+      "sha256": "0f82974dec022073fa0e434302da7e4b1c44bcd5c92ff738b035e10ae91c6c87",
+      "providerDigestMatches": true
+    }
+  ],
+  "platforms": [
+    {
+      "file": "verification-Linux-ARM64.json",
+      "platform": "linux",
+      "arch": "arm64",
+      "osVersion": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:19:17 UTC 2026",
+      "nativeChecks": 4,
+      "assistantIncluded": false
+    },
+    {
+      "file": "verification-Linux-x64.json",
+      "platform": "linux",
+      "arch": "x64",
+      "osVersion": "#21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026",
+      "nativeChecks": 4,
+      "assistantIncluded": false
+    },
+    {
+      "file": "verification-macOS-Apple-Silicon.json",
+      "platform": "darwin",
+      "arch": "arm64",
+      "osVersion": "Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE",
+      "nativeChecks": 4,
+      "assistantIncluded": true
+    },
+    {
+      "file": "verification-macOS-Intel.json",
+      "platform": "darwin",
+      "arch": "x64",
+      "osVersion": "Darwin Kernel Version 24.6.0: Tue Jul 21 20:50:07 PDT 2026; root:xnu-11417.140.69.711.44~1/RELEASE_X86_64",
+      "nativeChecks": 4,
+      "assistantIncluded": false
+    },
+    {
+      "file": "verification-Windows-ARM64.json",
+      "platform": "win32",
+      "arch": "arm64",
+      "osVersion": "Windows 11 Enterprise",
+      "nativeChecks": 4,
+      "assistantIncluded": false
+    },
+    {
+      "file": "verification-Windows-x64.json",
+      "platform": "win32",
+      "arch": "x64",
+      "osVersion": "Windows Server 2022 Datacenter",
+      "nativeChecks": 4,
+      "assistantIncluded": false
+    }
+  ],
+  "limits": [
+    "Provider digests matched published archive checksums; complete archive/native/model tests ran before publication.",
+    "Physical displays, casting, reboot and every OS version remain unverified."
+  ]
+}

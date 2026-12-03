@@ -1,3 +1,4 @@
+import LocalUpdates from '../components/LocalUpdates';
 import ServiceAssistant from '../components/ServiceAssistant';
 import FreeSongPicker from '../components/FreeSongPicker';
 import ContentPickerDialog from '../components/ContentPickerDialog';
@@ -151,7 +152,7 @@ export default function LocalLibrary() {
 
   return <main data-theme={theme} className={workspaceState.live ? 'local-app min-h-screen' : 'local-app local-preparation min-h-screen'}>
     <div className={workspaceState.live ? '' : 'local-preparation-shell'}>{songAiOpen&&<ContentPickerDialog title="Build song with AI" locked={songAiBusy} onClose={()=>setSongAiOpen(false)}><ServiceAssistant purpose="song" library={library} onBusy={setSongAiBusy} actionLabel="Open song" onAdd={async row=>{await refresh();setSongAiOpen(false);choose(row);}}/></ContentPickerDialog>}{freeSongsOpen&&<ContentPickerDialog title="Find free songs" busy={freeSongBusy} onClose={()=>setFreeSongsOpen(false)}><FreeSongPicker library={library} onBusy={setFreeSongBusy} onSaved={async row=>{await refresh();setFreeSongsOpen(false);choose(row);}}/></ContentPickerDialog>}
-      <div hidden={workspaceState.live}><header className="local-preparation-header"><div className="local-app-heading"><div className="local-brand"><img className="local-brand-mark" src="/lucent-mark.svg" alt=""/><div><h1 aria-label="Lucent local library" className="text-2xl font-semibold">Lucent Worship</h1><p>Your service. Ready when you are.</p></div></div><div className="local-heading-actions"><DisplaySetup firstLaunch disabled={dirty||busy||workspaceState.dirty||workspaceState.busy}/><LocalAppearance theme={theme} onChange={changeTheme} /></div></div>
+      <div hidden={workspaceState.live}><header className="local-preparation-header"><div className="local-app-heading"><div className="local-brand"><img className="local-brand-mark" src="/lucent-mark.svg" alt=""/><div><h1 aria-label="Lucent local library" className="text-2xl font-semibold">Lucent Worship</h1><p>Your service. Ready when you are.</p></div></div><div className="local-heading-actions"><DisplaySetup firstLaunch disabled={dirty||busy||workspaceState.dirty||workspaceState.busy}/><LocalAppearance theme={theme} onChange={changeTheme} /><LocalUpdates live={workspaceState.live||Boolean(rehearsal)} busy={dirty||busy||workspaceState.dirty||workspaceState.busy}/></div></div>
         <LocalOfflineSetup library={library} dirty={dirty || workspaceState.dirty} />
         <LocalHubPanel library={library} />
 

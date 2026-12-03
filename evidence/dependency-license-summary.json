@@ -1,5 +1,5 @@
 {
-  "noticeFiles": 397,
+  "noticeFiles": 365,
   "withoutStandaloneNotice": [
     "@radix-ui/number",
     "@radix-ui/react-compose-refs",
@@ -23,7 +23,6 @@
     "embla-carousel",
     "embla-carousel-react",
     "embla-carousel-reactive-utils",
-    "fast-diff",
     "input-otp",
     "react-remove-scroll-bar",
     "isarray",

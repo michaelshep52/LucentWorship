@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-03T00:33:13.876Z",
+  "status": "passed",
+  "results": [
+    "Network display setup creates read-only codes for two lyric receivers and one chord receiver without native output windows or host display hardware",
+    "The operator presenter keeps its Lucent logo while independent browser receivers show matching lyrics and separate chords with no operator branding",
+    "One shared blank/show controls all receivers; a disconnected receiver fails black and recovers the current chord cue after reconnect/reload",
+    "Ending the service blacks every network feed; no browser errors"
+  ],
+  "errors": [],
+  "limits": [
+    "Independent disposable browser contexts through the host’s LAN IPv4 address, not physical TVs or separate Wi-Fi devices.",
+    "Receivers require a compatible browser; no universal casting protocol is added."
+  ]
+}

@@ -1,8 +1,11 @@
 import './third-party-notices.mjs';
+import {makePortableBundle,assertPortableBundle} from './portable-bundle.mjs';
 import { packager } from '@electron/packager';
 import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
 import { resolve, basename, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+const {version:appVersion}=JSON.parse(await readFile('distribution/version.json','utf8'));
+if(!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(appVersion))throw Error('Invalid release version.');
 const argument=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.slice(name.length+3);
 const platform=argument('platform')||process.platform,arch=argument('arch')||process.arch;
 if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch))throw Error('Choose darwin/win32/linux and arm64/x64.');
@@ -10,17 +13,18 @@ if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistan
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
 await cp('dist',stage+'/dist',{recursive:true});
-for(const file of ['main','server','preload','network','settings','integrity'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
+for(const file of ['main','server','preload','network','settings','integrity','updates'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
 await cp('server/hub.cjs',stage+'/hub.cjs');await cp('server/assistant.cjs',stage+'/assistant.cjs');await cp('public/icon-512.png',stage+'/icon.png');
 for(const file of ['LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])try{await access(file);await cp(file,stage+'/'+file);}catch{/* License selection may still be pending in a private working copy. */}
-await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:'0.1.0',license:'MIT',main:'main.cjs',private:true}));
+await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:appVersion,license:'MIT',main:'main.cjs',private:true}));
 const electron=JSON.parse(await readFile('node_modules/electron/package.json','utf8'));
 const paths=await packager({dir:stage,out:resolve('release'),name:'Lucent Worship Local',platform,arch,electronVersion:electron.version,...(platform==='darwin'?{icon:resolve('desktop/assets/lucent.icns')}:platform==='win32'?{icon:resolve('desktop/assets/lucent.ico')}:{ }),asar:true,overwrite:true,...(platform==='darwin'&&arch==='arm64'?{extraResource:[resolve('release/local-assistant')]}:{}),appBundleId:'org.lucentworship.local',appCategoryType:'public.app-category.music',...(platform==='darwin'?{extendInfo:{NSLocalNetworkUsageDescription:'Lucent connects your phone, tablet and displays on your local network to share saved services and control lyrics without internet access.'}}:{})});
 for(const path of paths){
  console.log(path);
  if(platform==='darwin'&&process.platform==='darwin'){
+  const appBundle=path+'/Lucent Worship Local.app';await makePortableBundle(appBundle,arch==='arm64'?[{source:resolve('release/local-assistant'),target:appBundle+'/Contents/Resources/local-assistant'}]:[]);
   const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',path+'/Lucent Worship Local.app',zip]);console.log(zip);
-  const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true});await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
+  const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
  }else if(platform==='linux'){
   const archive=path+'.tar.gz';execFileSync('tar',['-czf',archive,'-C',dirname(path),basename(path)],{env:{...process.env,COPYFILE_DISABLE:'1'}});console.log(archive);
  }else if(platform==='win32'){

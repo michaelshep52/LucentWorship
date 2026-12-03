@@ -1,0 +1,208 @@
+name: Build and verify downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, codex/downloads-20261202]
+    paths:
+      - distribution/version.json
+      - .github/workflows/downloads.yml
+      - desktop/**
+      - src/**
+      - scripts/**
+      - package*.json
+      - tests/**
+permissions:
+  contents: read
+concurrency:
+  group: lucent-downloads-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  release-plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -e "const v=require('./distribution/version.json').version;if(!/^[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z.-]+)?$/.test(v))process.exit(1);console.log(v)")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            echo 'This version is already published; its downloads will not be replaced.'
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+  source:
+    needs: release-plan
+    if: needs.release-plan.outputs.needed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:library
+      - run: npm run test:updates
+      - run: npm run test:network-displays
+      - run: npm run test:content-ai
+      - uses: actions/upload-artifact@v4
+        with:
+          name: service-fixture
+          path: release/library-fixtures-chromium.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-evidence
+          path: evidence/library-browser-chromium.json
+          retention-days: 7
+  desktop:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26
+            platform: darwin
+            arch: arm64
+          - os: macos-15-intel
+            platform: darwin
+            arch: x64
+          - os: windows-2022
+            platform: win32
+            arch: x64
+          - os: windows-11-arm
+            platform: win32
+            arch: arm64
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: node -e "if(process.platform !== '${{ matrix.platform }}' || process.arch !== '${{ matrix.arch }}') process.exit(1)"
+      - run: npm ci
+      - name: Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libgbm1 libasound2t64
+      - name: Bundle the verified offline assistant on Apple Silicon
+        if: matrix.platform == 'darwin' && matrix.arch == 'arm64'
+        run: npm run assistant:fetch
+      - run: npm run desktop:package
+      - uses: actions/download-artifact@v4
+        with:
+          name: service-fixture
+          path: release
+      - name: Rehearse the packaged service and outputs
+        run: |
+          if [ '${{ runner.os }}' = Linux ]; then
+            xvfb-run -a node scripts/rehearse-download.mjs
+          else
+            node scripts/rehearse-download.mjs
+          fi
+      - run: node scripts/stage-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: download-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release/public/*
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.platform }}-${{ matrix.arch }}
+          path: evidence/library-desktop-*.json
+          retention-days: 7
+  docker:
+    needs: [source, release-plan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - run: mkdir -p release
+      - name: Build and smoke-test both container architectures
+        run: |
+          for arch in amd64 arm64; do
+            docker buildx build --platform linux/$arch --load -t lucent-worship:local .
+            docker run -d --name lucent-smoke -p 127.0.0.1:8080:8080 -e LUCENT_ALLOWED_HOSTS=127.0.0.1:8080 lucent-worship:local
+            ready=0
+            for attempt in $(seq 1 60); do
+              if curl --fail --silent http://127.0.0.1:8080/healthz >/dev/null; then ready=1; break; fi
+              sleep 2
+            done
+            if [ "$ready" != 1 ]; then docker logs lucent-smoke; exit 1; fi
+            curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
+            docker stop lucent-smoke
+            docker rm lucent-smoke
+            docker tag lucent-worship:local lucent-worship:linux-$arch
+            docker save -o release/lucent-worship-linux-$arch.tar lucent-worship:linux-$arch
+          done
+      - run: node scripts/package-docker-bundle.mjs
+      - name: Test the actual bundled Docker launchers and persistence
+        run: |
+          if ! sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-start.log 2>&1; then sed '/Initial setup code:/d' /tmp/lucent-start.log; exit 1; fi
+          curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
+          docker volume inspect lucent_lucent-data >/dev/null
+          sh release/Lucent-Docker/Stop-Lucent.command
+          if ! sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-restart.log 2>&1; then sed '/Initial setup code:/d' /tmp/lucent-restart.log; exit 1; fi
+          curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
+          docker volume inspect lucent_lucent-data >/dev/null
+          sh release/Lucent-Docker/Stop-Lucent.command
+      - run: mkdir -p release/public && cp release/Lucent-Docker.zip release/public/Lucent-${{ needs.release-plan.outputs.version }}-Docker.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: download-docker
+          path: release/public/*
+          compression-level: 0
+          retention-days: 7
+  publish:
+    needs: [source, desktop, docker, release-plan]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: download-*
+          path: downloads
+          merge-multiple: true
+      - run: cp docs/DOWNLOADS.md downloads/START-HERE.md && cp DISPLAY-SETUP.md downloads/DISPLAY-SETUP.md
+      - name: Checksums and publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LUCENT_RELEASE_VERSION: ${{ needs.release-plan.outputs.version }}
+        run: |
+          cd downloads
+          sha256sum *.dmg *.zip *.tar.gz > SHA256SUMS.txt
+          cd ..
+          gh release create "v$LUCENT_RELEASE_VERSION" downloads/* --target "$GITHUB_SHA" --title "Lucent $LUCENT_RELEASE_VERSION — Preview downloads" --notes-file docs/RELEASE-NOTES.md --prerelease

@@ -18,4 +18,4 @@ done
 echo 'Lucent is ready: http://127.0.0.1:8080/local-library'
 if LUCENT_CODE=$(docker compose -p lucent -f compose.yaml -f compose.lan.yaml exec -T lucent node server/setup-code.cjs 2>/dev/null); then printf 'Initial setup code: %s\n' "$LUCENT_CODE"; else echo 'Already paired. Use your paired controller or Pair another device in Lucent.'; fi
 echo 'For a phone, open the host computer network address on port 8080. Keep the host awake and use the same local network.'
-if command -v open >/dev/null 2>&1; then open 'http://127.0.0.1:8080/local-library'; elif command -v xdg-open >/dev/null 2>&1; then xdg-open 'http://127.0.0.1:8080/local-library' >/dev/null 2>&1 || true; fi
+if command -v open >/dev/null 2>&1; then open 'http://127.0.0.1:8080/local-library' || echo 'Open the address above in your browser.'; elif command -v xdg-open >/dev/null 2>&1; then xdg-open 'http://127.0.0.1:8080/local-library' >/dev/null 2>&1 || echo 'Open the address above in your browser.'; fi

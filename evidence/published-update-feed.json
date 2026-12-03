@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03T00:56:47.790Z",
+  "status": "passed",
+  "checks": [
+    "Real public release feed returned a compatible newer preview.",
+    "Explicit download selection matched the published Apple Silicon asset URL; browser opening was captured, not executed.",
+    "Keep current version suppressed the same offer."
+  ],
+  "limits": [
+    "A synthetic older version is used; no installed application or user preferences were modified."
+  ]
+}

@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('lucentDesktop',{
+  updates:(operation,args)=>ipcRenderer.invoke('lucent:updates',{operation,args}),
   displaySetup:(operation,args)=>ipcRenderer.invoke('lucent:display-setup',{operation,args}),
   assistantRequest:(operation,args)=>ipcRenderer.invoke('lucent:assistant',{operation,args}),
   hubRequest:(url,token,operation,args)=>ipcRenderer.invoke('lucent:hub-request',{url,token,operation,args}),
