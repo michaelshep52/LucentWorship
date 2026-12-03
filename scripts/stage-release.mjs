@@ -1,5 +1,6 @@
 import {copyFile,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import os from 'node:os';
 const version='0.1.0-preview.1';
 const platform=process.platform,arch=process.arch;
 const names={darwin:{arm64:'macOS-Apple-Silicon',x64:'macOS-Intel'},win32:{arm64:'Windows-ARM64',x64:'Windows-x64'},linux:{arm64:'Linux-ARM64',x64:'Linux-x64'}};
@@ -11,5 +12,5 @@ const results=JSON.parse(await readFile(`evidence/library-desktop-${platform}-${
 if(results.status!=='passed'||results.results.length!==4)throw Error('The native service rehearsal must pass before staging a download.');
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,nativeServiceRehearsal:results,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);

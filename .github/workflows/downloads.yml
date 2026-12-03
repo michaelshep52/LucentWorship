@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: lucent-downloads-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   source:
     runs-on: ubuntu-24.04
@@ -131,9 +131,20 @@ jobs:
             curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
             docker stop lucent-smoke
             docker rm lucent-smoke
-            docker save -o release/lucent-worship-linux-$arch.tar lucent-worship:local
+            docker tag lucent-worship:local lucent-worship:linux-$arch
+            docker save -o release/lucent-worship-linux-$arch.tar lucent-worship:linux-$arch
           done
       - run: node scripts/package-docker-bundle.mjs
+      - name: Test the actual bundled Docker launchers and persistence
+        run: |
+          sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-start.log 2>&1
+          curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
+          docker volume inspect lucent_lucent-data >/dev/null
+          sh release/Lucent-Docker/Stop-Lucent.command
+          sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-restart.log 2>&1
+          curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
+          docker volume inspect lucent_lucent-data >/dev/null
+          sh release/Lucent-Docker/Stop-Lucent.command
       - run: mkdir -p release/public && cp release/Lucent-Docker.zip release/public/Lucent-0.1.0-preview.1-Docker.zip
       - uses: actions/upload-artifact@v4
         with:
