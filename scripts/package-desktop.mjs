@@ -3,6 +3,8 @@ import { packager } from '@electron/packager';
 import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
 import { resolve, basename, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
+const {version:appVersion}=JSON.parse(await readFile('distribution/version.json','utf8'));
+if(!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(appVersion))throw Error('Invalid release version.');
 const argument=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.slice(name.length+3);
 const platform=argument('platform')||process.platform,arch=argument('arch')||process.arch;
 if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch))throw Error('Choose darwin/win32/linux and arm64/x64.');
@@ -10,10 +12,10 @@ if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistan
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
 await cp('dist',stage+'/dist',{recursive:true});
-for(const file of ['main','server','preload','network','settings','integrity'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
+for(const file of ['main','server','preload','network','settings','integrity','updates'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
 await cp('server/hub.cjs',stage+'/hub.cjs');await cp('server/assistant.cjs',stage+'/assistant.cjs');await cp('public/icon-512.png',stage+'/icon.png');
 for(const file of ['LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])try{await access(file);await cp(file,stage+'/'+file);}catch{/* License selection may still be pending in a private working copy. */}
-await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:'0.1.0',license:'MIT',main:'main.cjs',private:true}));
+await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:appVersion,license:'MIT',main:'main.cjs',private:true}));
 const electron=JSON.parse(await readFile('node_modules/electron/package.json','utf8'));
 const paths=await packager({dir:stage,out:resolve('release'),name:'Lucent Worship Local',platform,arch,electronVersion:electron.version,...(platform==='darwin'?{icon:resolve('desktop/assets/lucent.icns')}:platform==='win32'?{icon:resolve('desktop/assets/lucent.ico')}:{ }),asar:true,overwrite:true,...(platform==='darwin'&&arch==='arm64'?{extraResource:[resolve('release/local-assistant')]}:{}),appBundleId:'org.lucentworship.local',appCategoryType:'public.app-category.music',...(platform==='darwin'?{extendInfo:{NSLocalNetworkUsageDescription:'Lucent connects your phone, tablet and displays on your local network to share saved services and control lyrics without internet access.'}}:{})});
 for(const path of paths){

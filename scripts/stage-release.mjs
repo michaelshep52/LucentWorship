@@ -1,7 +1,7 @@
 import {copyFile,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import os from 'node:os';
-const version='0.1.0-preview.1';
+const {version}=JSON.parse(await readFile('distribution/version.json','utf8'));
 const platform=process.platform,arch=process.arch;
 const names={darwin:{arm64:'macOS-Apple-Silicon',x64:'macOS-Intel'},win32:{arm64:'Windows-ARM64',x64:'Windows-x64'},linux:{arm64:'Linux-ARM64',x64:'Linux-x64'}};
 const label=names[platform]?.[arch];if(!label)throw Error('Unsupported package target.');

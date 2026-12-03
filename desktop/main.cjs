@@ -8,6 +8,7 @@ const {readHubSettings,writeHubSettings}=require('./settings.cjs');
 const {createAssistant}=require('./assistant.cjs');
 const {existsSync}=require('node:fs');
 const {verifyBundledShell}=require('./integrity.cjs');
+const {createUpdateChecker}=require('./updates.cjs');
 // Test runs use an isolated profile, never the operator's real library.
 if (process.env.LUCENT_TEST_PROFILE) app.setPath('userData', process.env.LUCENT_TEST_PROFILE);
 let operator, server, lanServer, hub, createOperator, assistant; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
@@ -52,6 +53,8 @@ else {
        const chunks=[];let bytes=0;for await(const chunk of response.body){bytes+=chunk.length;if(bytes>8*1024*1024)throw new Error('Hub response is too large.');chunks.push(chunk);}const result=JSON.parse(Buffer.concat(chunks).toString());return {...result,status:response.status};
       }catch{return {error:'Hub connection failed. Check the address, pairing and network.',status:503};}
     });
+    const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:()=>Boolean(hub?.isLive()),openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
+    ipcMain.handle('lucent:updates',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return updates.status();if(operation==='check')return updates.check({automatic:args.automatic===true});if(operation==='settings')return updates.settings(args.enabled);if(operation==='dismiss')return updates.dismiss();if(operation==='download')return updates.open();if(operation==='notes')return updates.open(true);throw Error('Unknown update action.');});
     ipcMain.handle('lucent:display-setup',async(event,{operation,args})=>{trusted(event);if(operation==='get')return hub.getDisplaySetup();if(operation==='set')return hub.setDisplaySetup(args);throw Error('Unknown display setup action.');});
     ipcMain.handle('lucent:assistant',async(event,{operation,args})=>{trusted(event);if(operation==='status')return assistant.status();if(operation==='cancel')return assistant.cancel();if(operation==='plan')return assistant.plan(args);throw Error('Unknown assistant action.');});
     ipcMain.handle('lucent:enable-hub',async(event,options={})=>{trusted(event);await startPhoneAccess();rememberPhoneAccess=options.rememberPhoneAccess===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});const networks=networkAddresses(os.networkInterfaces(),47832);return {url:origin,code:hub.createPairCode(),addresses:networks.map(network=>network.url),networks,rememberPhoneAccess};});

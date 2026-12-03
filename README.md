@@ -12,7 +12,7 @@ Lucent is a free, open-source worship presentation app for songs with chords, Sc
 
 ## Download Lucent
 
-**[Get the preview downloads →](https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.1)**
+**[Get the preview downloads →](https://github.com/michaelshep52/LucentWorship/releases)**
 
 No building or coding required. Open the release’s **Assets** list and choose your computer:
 
@@ -41,6 +41,10 @@ Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linu
 For a phone/iPad, enable phone access in **Connections**, open the displayed link on the same Wi-Fi and enter the pairing code. Keep the host awake and running; no internet is needed. **[Connect monitors, TVs and phones →](DISPLAY-SETUP.md)**
 
 Use **Export service with media** or **Back up library with media** to include your uploaded files. Keep a backup before a service. AI drafts always need review; the bundled model is currently included only in the Apple Silicon Mac download. The rest of the local workflow works without AI.
+
+## Updates
+
+Desktop Lucent checks GitHub for newer downloads when online. Choose **Download update**, **Keep current version**, or **Not now**. You can turn checks off under **Updates**. Nothing installs automatically or interrupts a live service; back up, quit the old app and install the new download when ready. Phones use the version running on their host.
 
 ## More information
 

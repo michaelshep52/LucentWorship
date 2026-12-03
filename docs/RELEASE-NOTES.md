@@ -14,4 +14,6 @@ Mac: drag the app from the DMG to Applications. Windows/Linux: extract the entir
 
 Songs include paired lyrics/chords; Scripture lookup, moving backgrounds, countdowns and uploaded media work offline. Displays 1+2 match; optional display 3 carries chords. One set of navigation/blank controls operates the service. The AI model is included only on Apple Silicon; other packages work without AI.
 
+Desktop update notifications offer newer downloads when online, with Keep current version/Not now and an option to disable checks. Installation is manual and never interrupts live output.
+
 **Read START-HERE.md for installation and DISPLAY-SETUP.md for monitors and phone pairing.** Download verification JSON files for native runner results. The source tests, offline browser rehearsal, all six packaged desktop rehearsals and both Docker architecture health checks must pass before this automated preview is published. Physical displays, casting, real phone Wi-Fi, reboot and every OS revision remain unverified. Rehearse before production use. No live backend changes or cloud deployment.

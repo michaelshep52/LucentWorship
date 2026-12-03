@@ -2,14 +2,43 @@ name: Build and verify downloads
 on:
   workflow_dispatch:
   push:
-    branches: [codex/downloads-20261202]
+    branches: [main, codex/downloads-20261202]
+    paths:
+      - distribution/version.json
+      - .github/workflows/downloads.yml
+      - desktop/**
+      - src/**
+      - scripts/**
+      - package*.json
+      - tests/**
 permissions:
   contents: read
 concurrency:
   group: lucent-downloads-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  release-plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      needed: ${{ steps.plan.outputs.needed }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -e "const v=require('./distribution/version.json').version;if(!/^[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z.-]+)?$/.test(v))process.exit(1);console.log(v)")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'needed=false' >> "$GITHUB_OUTPUT"
+            echo 'This version is already published; its downloads will not be replaced.'
+          else
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
   source:
+    needs: release-plan
+    if: needs.release-plan.outputs.needed == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -26,6 +55,7 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:library
+      - run: npm run test:updates
       - uses: actions/upload-artifact@v4
         with:
           name: service-fixture
@@ -106,7 +136,7 @@ jobs:
           path: evidence/library-desktop-*.json
           retention-days: 7
   docker:
-    needs: source
+    needs: [source, release-plan]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -145,7 +175,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
           docker volume inspect lucent_lucent-data >/dev/null
           sh release/Lucent-Docker/Stop-Lucent.command
-      - run: mkdir -p release/public && cp release/Lucent-Docker.zip release/public/Lucent-0.1.0-preview.1-Docker.zip
+      - run: mkdir -p release/public && cp release/Lucent-Docker.zip release/public/Lucent-${{ needs.release-plan.outputs.version }}-Docker.zip
       - uses: actions/upload-artifact@v4
         with:
           name: download-docker
@@ -153,7 +183,7 @@ jobs:
           compression-level: 0
           retention-days: 7
   publish:
-    needs: [source, desktop, docker]
+    needs: [source, desktop, docker, release-plan]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -168,8 +198,9 @@ jobs:
       - name: Checksums and publish preview
         env:
           GH_TOKEN: ${{ github.token }}
+          LUCENT_RELEASE_VERSION: ${{ needs.release-plan.outputs.version }}
         run: |
           cd downloads
           sha256sum *.dmg *.zip *.tar.gz > SHA256SUMS.txt
           cd ..
-          gh release create v0.1.0-preview.1 downloads/* --target "$GITHUB_SHA" --title "Lucent 0.1 — Preview downloads" --notes-file docs/RELEASE-NOTES.md --prerelease
+          gh release create "v$LUCENT_RELEASE_VERSION" downloads/* --target "$GITHUB_SHA" --title "Lucent $LUCENT_RELEASE_VERSION — Preview downloads" --notes-file docs/RELEASE-NOTES.md --prerelease

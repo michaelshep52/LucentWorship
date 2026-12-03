@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-03T00:07:40.039Z",
+  "status": "passed",
+  "results": [
+    "An available desktop update shows a quiet badge without interrupting editing; Keep current dismisses it",
+    "Download requires a deliberate click and keeps the app open; disabling online checks persists across reload",
+    "Offline update checks offer a retry while service creation remains usable, with no browser errors"
+  ],
+  "errors": [],
+  "limits": [
+    "Controlled desktop bridge responses; real release selection, live guards, persistence and network failure are separately unit tested.",
+    "Browser checks do not install a native update."
+  ]
+}

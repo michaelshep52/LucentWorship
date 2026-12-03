@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-02",
+  "command": "npm audit --json",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "changes": [
+    "Compatible patched dependencies, including fflate ZIP parsing and Windows cross-spawn.",
+    "Removed unused react-quill and zod packages.",
+    "Updated react-router-dom to patched 7.18.7; active builder and local workflows rehearsed."
+  ],
+  "limits": [
+    "Registry advisory results are time-sensitive, not a complete security audit."
+  ]
+}

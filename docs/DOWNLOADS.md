@@ -1,6 +1,6 @@
 # Download and start Lucent
 
-Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.1). Expand **Assets**. Do not choose GitHub’s automatically generated **Source code** archives unless you want to build it yourself.
+Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/LucentWorship/releases). Expand **Assets**. Do not choose GitHub’s automatically generated **Source code** archives unless you want to build it yourself.
 
 ## Choose your download
 
@@ -51,4 +51,4 @@ Release automation is designed to publish only after source tests, production bu
 
 The Apple Silicon local model also has prior actual-model rehearsals. Current cross-platform package checks do not test inference on platforms without a model. Physical TVs/projectors, multiple adapters, real casting, physical phone Wi-Fi, device restart and every older supported OS version still need tests. Docker start/stop launchers also need manual Windows testing. Rehearse on the actual setup before a live service.
 
-`SHA256SUMS.txt` contains checksums for the app archives. Compare with `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE -Algorithm SHA256` in Windows PowerShell. Checksums detect incomplete/corrupt downloads; they do not substitute for OS code signing. No automatic updater is included; back up, quit the old app and install/extract a newer preview manually.
+`SHA256SUMS.txt` contains checksums for the app archives. Compare with `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE -Algorithm SHA256` in Windows PowerShell. Checksums detect incomplete/corrupt downloads; they do not substitute for OS code signing. Desktop update notifications check GitHub when online and offer the correct OS/processor download. Choose Download update, Keep current version or Not now; disable online checks in Updates if preferred. Checks fail quietly offline and are blocked during live presentation. Downloads and installation require your action: back up, quit the old app and install/extract the new version manually. No automatic binary replacement is included. Docker users download the new bundle and retain their existing data volume. Phone/tablet clients use their host’s version; refresh after the host is upgraded.
