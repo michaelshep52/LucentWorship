@@ -14,16 +14,16 @@ Lucent is a free, open-source worship presentation app for songs with chords, Sc
 
 **[Get the preview downloads →](https://github.com/michaelshep52/LucentWorship/releases)**
 
-No building or coding required. Open the release’s **Assets** list and choose your computer:
+No building or coding required. Choose your computer below; each link downloads the packaged app:
 
 | Your device | Download |
 | --- | --- |
-| Mac with an M-series chip | **macOS-Apple-Silicon.dmg** |
-| Mac with an Intel processor | **macOS-Intel.dmg** |
-| Most Windows PCs with Intel/AMD processors | **Windows-x64.zip** |
-| Windows PC with an ARM/Snapdragon processor | **Windows-ARM64.zip** |
-| Linux computer | **Linux-x64.tar.gz** or **Linux-ARM64.tar.gz**, matching its processor |
-| Local server with Docker | **Docker.zip**; requires a Docker-compatible runtime |
+| Mac with an M-series chip | [**macOS-Apple-Silicon.dmg**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-macOS-Apple-Silicon.dmg) |
+| Mac with an Intel processor | [**macOS-Intel.dmg**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-macOS-Intel.dmg) |
+| Most Windows PCs with Intel/AMD processors | [**Windows-x64.zip**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Windows-x64.zip) |
+| Windows PC with an ARM/Snapdragon processor | [**Windows-ARM64.zip**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Windows-ARM64.zip) |
+| Linux computer | [**Linux-x64.tar.gz**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Linux-x64.tar.gz) or [**Linux-ARM64.tar.gz**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Linux-ARM64.tar.gz), matching its processor |
+| Local server with Docker | [**Docker.zip**](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Docker.zip); requires a Docker-compatible runtime |
 | iPhone, iPad, Android or Chromebook | Open the host’s link in your browser; no separate installer |
 
 Names include the Lucent version. **Source code** ZIP/tar files are for developers, not the app download. On a Mac, check **About This Mac** for its chip. On Windows, check **Settings → System → About → System type**.

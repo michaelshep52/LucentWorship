@@ -6,13 +6,13 @@ Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/Luc
 
 | Computer | File ending | Minimum/notes |
 | --- | --- | --- |
-| Apple Silicon Mac: M1, M2, M3 or later M-series | macOS-Apple-Silicon.dmg | macOS 13+; includes the offline AI model |
-| Intel Mac | macOS-Intel.dmg | macOS 13+; local service workflow, no bundled AI model |
-| Intel/AMD Windows PC | Windows-x64.zip | 64-bit Windows 10+; Windows 11 recommended |
-| ARM/Snapdragon Windows PC | Windows-ARM64.zip | 64-bit Windows on ARM; Windows 11 recommended |
-| Intel/AMD Linux PC | Linux-x64.tar.gz | Supported 64-bit desktop distribution with Electron runtime libraries |
-| ARM64 Linux computer | Linux-ARM64.tar.gz | Supported 64-bit ARM Linux desktop; not 32-bit ARM |
-| Docker host | Docker.zip | Docker-compatible local runtime and Compose 2.24.4+; includes both CPU image families |
+| Apple Silicon Mac: M1, M2, M3 or later M-series | [macOS-Apple-Silicon.dmg](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-macOS-Apple-Silicon.dmg) | macOS 13+; includes the offline AI model |
+| Intel Mac | [macOS-Intel.dmg](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-macOS-Intel.dmg) | macOS 13+; local service workflow, no bundled AI model |
+| Intel/AMD Windows PC | [Windows-x64.zip](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Windows-x64.zip) | 64-bit Windows 10+; Windows 11 recommended |
+| ARM/Snapdragon Windows PC | [Windows-ARM64.zip](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Windows-ARM64.zip) | 64-bit Windows on ARM; Windows 11 recommended |
+| Intel/AMD Linux PC | [Linux-x64.tar.gz](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Linux-x64.tar.gz) | Supported 64-bit desktop distribution with Electron runtime libraries |
+| ARM64 Linux computer | [Linux-ARM64.tar.gz](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Linux-ARM64.tar.gz) | Supported 64-bit ARM Linux desktop; not 32-bit ARM |
+| Docker host | [Docker.zip](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.1/Lucent-0.1.0-preview.1-Docker.zip) | Docker-compatible local runtime and Compose 2.24.4+; includes both CPU image families |
 | iPhone, iPad, Android, Chromebook | Browser connection | Recent browser, local network access and a running computer/Docker host |
 
 On Mac, **Apple menu → About This Mac** shows Chip or Processor. On Windows, **Settings → System → About → System type** identifies x64 or ARM64. Choose the native processor version.
