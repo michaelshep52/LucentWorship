@@ -48,6 +48,6 @@ Desktop Lucent checks GitHub for newer downloads when online. Choose **Download 
 
 ## More information
 
-[Download help](docs/DOWNLOADS.md) · [Display setup](DISPLAY-SETUP.md) · [Developer/build notes](docs/TECHNICAL-NOTES.md) · [Verification evidence](MAIN-MIGRATION-2026-12-02.md) · [MIT license](LICENSE)
+[Download help](docs/DOWNLOADS.md) · [Display setup](DISPLAY-SETUP.md) · [Developer/build notes](docs/TECHNICAL-NOTES.md) · [Verification evidence](RELEASE-VERIFICATION-2026-12-02.md) · [MIT license](LICENSE)
 
 Contributions and reproducible bug reports are welcome. Dependencies and bundled content retain their own licenses; see [third-party notices](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-03T00:53:06.097Z",
+  "status": "passed",
+  "sourceCommit": "ad2e29c1b5bea8b8bd7cd9c704b1481f443ef2fb",
+  "portability": {
+    "verified": true,
+    "symlinks": 32
+  },
+  "electronVersion": "45.5.0",
+  "checks": [
+    "DMG checksum verified; app copied from mounted image, then image detached.",
+    "Copied Electron binary ran in Node mode independently.",
+    "All model/runtime/license hashes passed and installed model generated the requested 10-second countdown."
+  ],
+  "limits": [
+    "GUI not launched locally because the normal Lucent app remains open. CI tests the native GUI separately."
+  ]
+}
