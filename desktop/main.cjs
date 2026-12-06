@@ -1,3 +1,4 @@
+const {createNativeChromecast}=require('./native-chromecast.cjs');
 const {createNativeAirPlay}=require('./native-airplay.cjs');
 const {ensurePhoneIdentity,trustDownloadHandler,privateIP}=require('./secure-phone.cjs');
 const {systemDisplayURL,chromeLaunch,browserCastURL}=require('./display-connections.cjs');
@@ -15,7 +16,9 @@ const {verifyBundledShell}=require('./integrity.cjs');
 const {createUpdateChecker}=require('./updates.cjs');
 // Test runs use an isolated profile, never the operator's real library.
 if (process.env.LUCENT_TEST_PROFILE) app.setPath('userData', process.env.LUCENT_TEST_PROFILE);
-let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
+const requestedTestOffset=Number(process.env.LUCENT_TEST_PORT_OFFSET||0),testOffset=process.env.LUCENT_TEST_PROFILE&&Number.isInteger(requestedTestOffset)&&requestedTestOffset>=0&&requestedTestOffset<=1000?requestedTestOffset:0;
+const appPort=47831+testOffset,phonePort=47833+testOffset,setupPort=47832+testOffset,castPort=47835+testOffset;
+let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay, chromecast; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (operator) { operator.restore(); operator.focus(); } else if(createOperator) createOperator(); });
@@ -24,19 +27,19 @@ else {
     const localFiles=verifyBundledShell(path.join(__dirname,'dist'));
     const assistantDirectory=app.isPackaged?path.join(process.resourcesPath,'local-assistant'):path.join(__dirname,'../release/local-assistant');
     assistant=createAssistant({directory:existsSync(path.join(assistantDirectory,'manifest.json'))?assistantDirectory:null,isLive:()=>hub?.isLive()});
-    try { hub=createHub({assistant,onDisplayCountChange:async count=>{if(airplay?.status().outputs.length&&airplay.status().outputs.length!==count)await airplay.stop();for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}},directory:path.join(app.getPath('userData'),'hub'),openDisplays:async(links,{count=3}={})=>{for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}for(const[name,key]of [['tv1',links.audience],...(count>=2?[['tv2',links.audience]]:[]),...(count===3?[['tv3',links.aux]]:[])])await openDisplayWindow(origin+'/local-display#'+new URLSearchParams({key,screen:name,hub:origin}),name);if(operator){operator.restore();operator.focus();}}}); } catch {}
-    server = await startLocalServer(path.join(__dirname, 'dist'),47831,{allowedHosts:['*'],localPeersOnly:true,requestHandler:hub?hubHttpHandler(hub):null});
-    const origin = 'http://127.0.0.1:47831';
+    try { hub=createHub({assistant,onDisplayCountChange:async count=>{if(airplay?.status().outputs.length&&airplay.status().outputs.length!==count)await airplay.stop();if(chromecast?.status().outputs.length&&chromecast.status().outputs.length!==count)await chromecast.stop();for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}},directory:path.join(app.getPath('userData'),'hub'),openDisplays:async(links,{count=3}={})=>{for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}for(const[name,key]of [['tv1',links.audience],...(count>=2?[['tv2',links.audience]]:[]),...(count===3?[['tv3',links.aux]]:[])])await openDisplayWindow(origin+'/local-display#'+new URLSearchParams({key,screen:name,hub:origin}),name);if(operator){operator.restore();operator.focus();}}}); } catch {}
+    server = await startLocalServer(path.join(__dirname, 'dist'),appPort,{allowedHosts:['*'],localPeersOnly:true,requestHandler:hub?hubHttpHandler(hub):null});
+    const origin = `http://127.0.0.1:${appPort}`;
     // The packaged app owns this profile/origin and its bundled launch files.
     // Retire browser launch caches without touching IndexedDB, localStorage or pairing.
     await session.defaultSession.clearStorageData({origin,storages:['serviceworkers','cachestorage']});
-    const secureNetworks=()=>networkAddresses(os.networkInterfaces(),47833).filter(network=>privateIP(new URL(network.url).hostname)).map(network=>({...network,url:network.url.replace('http:','https:')}));
+    const secureNetworks=()=>networkAddresses(os.networkInterfaces(),phonePort).filter(network=>privateIP(new URL(network.url).hostname)).map(network=>({...network,url:network.url.replace('http:','https:')}));
     const startPhoneAccess=async()=>{if(!hub)throw new Error('Hub storage is unavailable. Local library data is still available.');
       const networks=secureNetworks(),nextIdentity=ensurePhoneIdentity(app.getPath('userData'),networks.map(network=>new URL(network.url).hostname));
-      if(!lanServer){lanServer=await startLocalServer(path.join(__dirname,'dist'),47833,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,tlsOptions:nextIdentity.tlsOptions,requestHandler:hubHttpHandler(hub,{minimumCredentialGeneration:2})});}
+      if(!lanServer){lanServer=await startLocalServer(path.join(__dirname,'dist'),phonePort,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,tlsOptions:nextIdentity.tlsOptions,requestHandler:hubHttpHandler(hub,{minimumCredentialGeneration:2})});}
       else lanServer.setSecureContext(nextIdentity.tlsOptions);
       phoneIdentity=nextIdentity;
-      if(!trustServer)try{trustServer=await startLocalServer(path.join(__dirname,'dist'),47832,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:trustDownloadHandler(phoneIdentity)});}catch(error){lanServer.close();lanServer=null;throw error;}
+      if(!trustServer)try{trustServer=await startLocalServer(path.join(__dirname,'dist'),setupPort,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:trustDownloadHandler(phoneIdentity)});}catch(error){lanServer.close();lanServer=null;throw error;}
       lanEnabled=true;lanError='';};
     const refreshPhoneAccess=async()=>{
       let networks=lanServer?.listening?secureNetworks():[];
@@ -46,7 +49,7 @@ else {
       return networks;
     };
     const phoneRefreshTimer=setInterval(()=>{void refreshPhoneAccess().catch(()=>{});},30000);phoneRefreshTimer.unref();app.once('will-quit',()=>clearInterval(phoneRefreshTimer));
-    const securePhoneInfo=()=>phoneIdentity?{label:phoneIdentity.label,fingerprint:phoneIdentity.fingerprint,expires:phoneIdentity.expires,setupPort:47832,securePort:47833}:null;
+    const securePhoneInfo=()=>phoneIdentity?{label:phoneIdentity.label,fingerprint:phoneIdentity.fingerprint,expires:phoneIdentity.expires,setupPort,securePort:phonePort}:null;
     rememberPhoneAccess=readHubSettings(app.getPath('userData')).rememberPhoneAccess;
     if(rememberPhoneAccess)try{await startPhoneAccess();}catch(error){lanError='Phone access could not start. Check port 47832 and retry in Connection setup. '+error.message;}
 
@@ -105,6 +108,27 @@ else {
         };
       },
     });
+    const castPackets=new Map();
+    ipcMain.on('lucent:cast-packet',(event,packet)=>{const entry=castPackets.get(event.sender.id);if(entry&&event.senderFrame===event.sender.mainFrame)entry(packet);});
+    const castHelper=path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,`../release/cast-resources/${process.platform}-${process.arch}`),'native-cast',process.platform==='win32'?'LucentCast.exe':'LucentCast');
+    const createCastRenderer=async(role,key,onPacket,onCrash)=>{
+        const renderer=new BrowserWindow({show:false,width:1280,height:720,webPreferences:{session:tvSession,nodeIntegration:false,contextIsolation:true,sandbox:true,backgroundThrottling:false,offscreen:true,additionalArguments:['--lucent-video-encoder','--lucent-cast-encoder'],preload:path.join(__dirname,'preload.cjs')}});
+        const web=renderer.webContents,senderId=web.id;web.setFrameRate(10);const began=performance.now();let latest=Buffer.alloc(1280*720*4),lastSent=-1;
+        let packetWindow=Date.now(),packetCount=0;castPackets.set(web.id,packet=>{const now=Date.now();if(now-packetWindow>=1000){packetWindow=now;packetCount=0;}if(++packetCount>40){onCrash();return;}onPacket(packet);});
+        web.on('paint',(_event,_dirty,image)=>{try{latest=image.resize({width:1280,height:720}).toBitmap({scaleFactor:1});}catch{onCrash();}});
+        // Static lyrics must remain a continuous stream even when Chromium has no new paint.
+        const frameTimer=setInterval(()=>{try{const timestamp=Math.round((performance.now()-began)*1000);if(timestamp<=lastSent)return;lastSent=timestamp;web.send('lucent:cast-frame',latest,timestamp);}catch{onCrash();}},100);
+        web.on('render-process-gone',onCrash);renderer.on('unresponsive',onCrash);
+        const close=()=>{clearInterval(frameTimer);castPackets.delete(senderId);if(!renderer.isDestroyed())renderer.destroy();};
+        try{await renderer.loadURL(origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'}));}catch(error){close();throw error;}
+        return {close,probe:()=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Renderer unresponsive.')),1500);web.executeJavaScript(`Boolean(window.lucentDesktop?.castEncoder && document.querySelector('[aria-label="display program"]'))`).then(value=>{clearTimeout(timer);resolve(value===true);},reason=>{clearTimeout(timer);reject(reason);});})};
+      };
+    chromecast=createNativeChromecast({helper:castHelper,root:path.join(__dirname,'dist'),directory:app.getPath('userData'),port:castPort,networks:()=>networkAddresses(os.networkInterfaces(),castPort),createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys),
+      onDiagnostic:process.env.LUCENT_TEST_PROFILE?value=>{globalThis.nativeChromecastTestDiagnostic=value;}:null,
+      createRenderer:createCastRenderer,
+    });
+    if(process.env.LUCENT_TEST_PROFILE)globalThis.lucentNativeCastTest={port:castPort,origin,manager:chromecast,helper:castHelper,replaceManager:manager=>{chromecast=manager;},createRenderer:createCastRenderer,createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys)};
+    ipcMain.handle('lucent:native-cast',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return chromecast.status();if(operation==='scan')return chromecast.scan();if(operation==='stop'){await chromecast.stop();return chromecast.status();}if(operation==='forget')return chromecast.forget();if(operation==='reconnect')return chromecast.reconnect(args.display);if(operation==='start'){if(hub.getDisplaySetup().count!==args.count)throw Error('Save your display layout before connecting receivers.');return chromecast.start(args);}throw Error('Unknown native Cast action.');});
     ipcMain.handle('lucent:native-airplay',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return airplay.status();if(operation==='stop'){await airplay.stop();return airplay.status();}if(operation==='start'){if(hub.getDisplaySetup().count!==args.count)throw Error('Save your display layout before starting wireless outputs.');return airplay.start(args);}throw Error('Unknown wireless display action.');});
     ipcMain.handle('lucent:save-phone-certificate',async(event,kind)=>{trusted(event);if(!phoneIdentity)throw Error('Start secure phone access first.');if(!['ios','certificate'].includes(kind))throw Error('Choose a certificate format.');const result=await dialog.showSaveDialog(operator,{title:'Save public phone setup certificate',defaultPath:path.join(app.getPath('downloads'),kind==='ios'?'Lucent-phone.mobileconfig':'Lucent-phone.cer')});if(result.canceled)return false;require('node:fs').writeFileSync(result.filePath,kind==='ios'?phoneIdentity.profile:phoneIdentity.certificate,{mode:0o600});return true;});
     ipcMain.handle('lucent:offline-status' ,event=>{trusted(event);return localFiles;});
@@ -123,12 +147,12 @@ else {
     ipcMain.handle('lucent:displays',event=>{trusted(event);return screen.getAllDisplays().map(display=>({id:display.id,label:display.label||'Display '+display.id,width:display.bounds.width,height:display.bounds.height,primary:display.id===screen.getPrimaryDisplay().id}));});
     ipcMain.handle('lucent:place-display',(event,{name,id})=>{trusted(event);const display=screen.getAllDisplays().find(item=>item.id===id),window=outputWindows.get(name);if(!display||!window)throw new Error('Open that display window and choose a connected display.');window.setFullScreen(false);window.setBounds(display.bounds);window.setFullScreen(true);return true;});
     createOperator=()=>{ operator = new BrowserWindow({ width:1280, height:900, icon:path.join(__dirname,'icon.png'), backgroundColor:'#000000', autoHideMenuBar:true, webPreferences: { nodeIntegration:false, contextIsolation:true, sandbox:true, backgroundThrottling:false, preload:path.join(__dirname,'preload.cjs') } });
-    operator.on('closed', () => { operator = null; if(!lanEnabled&&!outputWindows.size)app.quit(); });
+    operator.on('closed', () => { operator = null; if(!lanEnabled&&!outputWindows.size&&chromecast?.status().state!=='ready')app.quit(); });
     operator.loadURL(origin + '/local-library'); };
     createOperator();
   }).catch(error => { dialog.showErrorBox('Lucent could not start', `${error.message}\nClose any other program using local port 47831 and reopen Lucent. Local library data was not changed.`); app.exit(1); });
   app.on('window-all-closed', () => {if(!lanEnabled)app.quit();});
   app.on('activate',()=>{if(!operator&&createOperator)createOperator();});
-  let finishingQuit=false;app.on('before-quit',event=>{if(!finishingQuit&&airplay){event.preventDefault();finishingQuit=true;airplay.stop().finally(()=>app.quit());}});
+  let finishingQuit=false;app.on('before-quit',event=>{if(!finishingQuit&&(airplay||chromecast)){event.preventDefault();finishingQuit=true;Promise.all([airplay?.stop(),chromecast?.stop()]).finally(()=>app.quit());}});
   app.on('will-quit', () => {assistant?.stop();server?.close();lanServer?.close();trustServer?.close();hub?.close();});
 }

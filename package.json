@@ -78,6 +78,7 @@
         "@stripe/stripe-js": "^5.2.0",
         "@supabase/supabase-js": "^2.103.2",
         "@tanstack/react-query": "^5.84.1",
+        "bonjour-service": "1.4.4",
         "canvas-confetti": "^1.9.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",

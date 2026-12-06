@@ -1,3 +1,4 @@
+import NativeChromecast from './NativeChromecast';
 import NativeWirelessDisplays from './NativeWirelessDisplays';
 import SecurePhoneSetup from './SecurePhoneSetup';
 import PairedDevices from './PairedDevices';
@@ -18,12 +19,13 @@ export default function LocalHubPanel({library, syncEnabled=true, expanded=false
   const [status,setStatus]=useState('Pair with a local hub to sync saved libraries and control display links.'),[syncStatus,setSyncStatus]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [conflicts,setConflicts]=useState([]),[pairCode,setPairCode]=useState(''),[links,setLinks]=useState(null);
   const [displays,setDisplays]=useState([]),[targets,setTargets]=useState({});
-  const [securePhone,setSecurePhone]=useState(null),[nativeAvailable,setNativeAvailable]=useState(false);
+  const [securePhone,setSecurePhone]=useState(null),[nativeAvailable,setNativeAvailable]=useState(false),[castAvailable,setCastAvailable]=useState(false);
   const chromeSession=useRef(null);
   const [networks,setNetworks]=useState([]),[phoneURL,setPhoneURL]=useState(''),[hostDisplays,setHostDisplays]=useState(false),[,setTwoDisplaySupport]=useState(false),[networkEnabled,setNetworkEnabled]=useState(false),[remember,setRemember]=useState(false);
   const [automaticAddress,setAutomaticAddress]=useState(()=>localStorage.getItem('lucent-manual-display-address')!=='yes');
   const addressRef=useRef({phone:'',automatic:automaticAddress});addressRef.current.automatic=automaticAddress;
   const syncRef=useRef(null);const desktop=/** @type {any} */(window).lucentDesktop;
+  useEffect(()=>{let active=true;if(desktop?.nativeCast)desktop.nativeCast('status').then(value=>{if(active)setCastAvailable(value.supported===true);}).catch(()=>{});return()=>{active=false;};},[desktop]);
   useEffect(()=>{let active=true;if(desktop?.nativeAirPlay)desktop.nativeAirPlay('status').then(value=>{if(active)setNativeAvailable(value.supported===true);}).catch(()=>{});return()=>{active=false;};},[desktop]);
   useEffect(()=>{
     if(!desktop?.networkStatus)return;
@@ -61,7 +63,7 @@ export default function LocalHubPanel({library, syncEnabled=true, expanded=false
     setLinks({audience:tvLink(base,keys.audience),aux:tvLink(base,keys.aux),musician:tvLink(base,keys.musician),joinCodes:keys.joinCodes,expiresInSeconds:keys.expiresInSeconds});
     setStatus('Network display codes are ready. Open the receiver address on each display device; no extra video outputs are needed on this computer.');
   });
-  const openChromeOutput=screen=>work(async()=>{
+  async function ensureLocalConnection(localOnly=false){
     let active=connection;
     if(!active){
       const local=await desktop.enableHub({rememberPhoneAccess:remember});
@@ -69,6 +71,11 @@ export default function LocalHubPanel({library, syncEnabled=true, expanded=false
       const reply=await hubRequest({url:local.url,token:''},'pair',{code:local.code,label:'Host computer'});
       active={url:local.url,token:reply.token,hubId:reply.hubId,publicURL:local.addresses?.[0]||local.url};saveHubConnection(active);
     }
+    if(localOnly&&active.url!==window.location.origin)throw Error('Use this computer as the local hub before casting its live service.');
+    return active;
+  }
+  const openChromeOutput=screen=>work(async()=>{
+    const active=await ensureLocalConnection();
     let session=chromeSession.current;
     if(!session||session.url!==active.url||session.token!==active.token){session={url:active.url,token:active.token,keys:await hubRequest(active,'viewers.create')};chromeSession.current=session;}
     const role=screen===3?'aux':'audience';
@@ -81,8 +88,9 @@ export default function LocalHubPanel({library, syncEnabled=true, expanded=false
     <summary className="cursor-pointer font-semibold">Connect devices{connection?' • paired':''}</summary>
     <div className="space-y-3 mt-3">
       <p>Choose a connection for this venue. One shared cue keeps your lyrics and chord displays together.</p>
+      {castAvailable&&<NativeChromecast desktop={desktop} count={displaySetup.count} ensureConnection={ensureLocalConnection} phoneURL={phoneURL}/>}
       {nativeAvailable&&<NativeWirelessDisplays desktop={desktop} connection={connection} count={displaySetup.count} phoneURL={phoneURL}/>}
-      {desktop&&<details className="other-display-connections" open={!nativeAvailable||undefined}><summary>{nativeAvailable?'Other receiver types and wired displays':'Chromecast and connected displays'}</summary><section className="display-connect-options" aria-label="Wireless receiver options">
+      {desktop&&<details className="other-display-connections" open={!(nativeAvailable||castAvailable)||undefined}><summary>{nativeAvailable||castAvailable?'Other receiver types and wired displays':'Chromecast and connected displays'}</summary><section className="display-connect-options" aria-label="Wireless receiver options">
         <div className="display-connect-option"><h3>AirPlay or wireless display</h3><p>Connect a receiver using this computer’s display controls, then place a Lucent output on the extended display.</p>{desktop.systemDisplays&&<button className="composer-button" disabled={busy} onClick={()=>work(()=>desktop.systemDisplays())}>Open system display settings</button>}<small>Receiver support and the number of independent displays depend on your computer.</small></div>
         <div className="display-connect-option"><h3>Chromecast / Google Cast</h3><p>Open each read-only output here, then select its TV in Chrome’s Cast menu. This beta requires Google Chrome on the host; the native AirPlay picker does not connect Chromecast.</p><div className="native-wireless-actions">{Array.from({length:displaySetup.count||0},(_,index)=><button key={index} className="composer-button" disabled={busy} onClick={()=>openChromeOutput(index+1)}>Open display {index+1} in Chrome</button>)}</div><small>Displays 1 and 2 use matching lyrics; display 3 uses lyrics + chords. Start with one TV. Three simultaneous Cast sessions, timing and disconnect recovery must be checked on your receivers; Lucent cannot confirm their physical playback. Cast the output tab, never the operator screen.</small></div>
       </section></details>}

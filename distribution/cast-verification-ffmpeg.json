@@ -1,0 +1,17 @@
+{
+  "purpose": "Developer-only independent video verification; never included in Lucent downloads.",
+  "upstream": "https://github.com/FFmpeg-Builds/FFmpeg-Builds",
+  "tag": "autobuild-2026-12-06-12-40",
+  "assets": {
+    "x64": {
+      "name": "ffmpeg-n9.1-12-g79619c55e3-win64-lgpl-9.1.zip",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-06-12-40/ffmpeg-n9.1-12-g79619c55e3-win64-lgpl-9.1.zip",
+      "sha256": "e63f2f13411715e135e0d2c54c244d836f3bec2541f578c89fa6c6312c89e03e"
+    },
+    "arm64": {
+      "name": "ffmpeg-n9.1-12-g79619c55e3-winarm64-lgpl-9.1.zip",
+      "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-06-12-40/ffmpeg-n9.1-12-g79619c55e3-winarm64-lgpl-9.1.zip",
+      "sha256": "16981125974eee5a961328b9fc239146757b3a93c5acc8816371546ae141ff55"
+    }
+  }
+}

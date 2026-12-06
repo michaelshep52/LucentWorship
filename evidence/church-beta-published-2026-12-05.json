@@ -1,0 +1,86 @@
+{
+  "version": "0.1.0-preview.3",
+  "status": "passed",
+  "sourceCommit": "ec96566e8430b512b3d9ee90c2a0c064b21a0efe",
+  "releaseURL": "https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.3",
+  "workflow": "https://github.com/michaelshep52/LucentWorship/actions/runs/47605058901",
+  "publicDownloadChecksumsVerified": true,
+  "assets": [
+    {
+      "name": "Church-Beta-Demo.lucent.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/Church-Beta-Demo.lucent.zip",
+      "bytes": 4394,
+      "sha256": "96d698e1038283f6b943ffe32990f47ef278d981980a05abee8af1a5a97b7535"
+    },
+    {
+      "name": "CHURCH-BETA.md",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/CHURCH-BETA.md",
+      "bytes": 5472,
+      "sha256": "9066dff9fba191611bbfa8db90fdf095ff8c6fb5934e7ecf09741c7f8ca5abf5"
+    },
+    {
+      "name": "Lucent-0.1.0-preview.3-Windows-ARM64.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/Lucent-0.1.0-preview.3-Windows-ARM64.zip",
+      "bytes": 159318113,
+      "sha256": "1e5d7f53e983b15f90884641e40c6ed1a42daf6de54eca29fa8fe64a54de11df"
+    },
+    {
+      "name": "Lucent-0.1.0-preview.3-Windows-x64.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/Lucent-0.1.0-preview.3-Windows-x64.zip",
+      "bytes": 161682645,
+      "sha256": "06c9b663d285168fb9b6c1b763bfe60d4f1f614150b952e941686f69a211af36"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/SHA256SUMS.txt",
+      "bytes": 663,
+      "sha256": "4ae25d1214e7e035ba69048feaba810002be9a9fff80b9c6c9c4b35be8c332ec"
+    },
+    {
+      "name": "START-HERE.html",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/START-HERE.html",
+      "bytes": 7352,
+      "sha256": "e4f2d2555d258d63ac5ab011bcf6ae98fd9f27120610c4443570fe505e14bfc0"
+    },
+    {
+      "name": "verification-Windows-ARM64.json",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/verification-Windows-ARM64.json",
+      "bytes": 2710,
+      "sha256": "bd98058cc041f9d10ae6dba71a41b5d42d3bb320b688a386a73bec3b47954fd3"
+    },
+    {
+      "name": "verification-Windows-x64.json",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/verification-Windows-x64.json",
+      "bytes": 2715,
+      "sha256": "68cd9d74092b61cd68583513e036d5cff11ae56db76efbc5a6c53132665ad6c4"
+    }
+  ],
+  "windows": [
+    {
+      "arch": "x64",
+      "status": "passed",
+      "sourceCommit": "ec96566e8430b512b3d9ee90c2a0c064b21a0efe",
+      "os": "Windows Server 2022 Datacenter",
+      "appAsarSha256": "fe8f909e3864220ea704e9c7344ab5f7b9a4deafa0c13892f63397f69032832c",
+      "serviceChecks": 4,
+      "securePhoneChecks": 9,
+      "correctExecutableArchitecture": true,
+      "guideAndDemoContentMatchesPublishedAssets": true
+    },
+    {
+      "arch": "ARM64",
+      "status": "passed",
+      "sourceCommit": "ec96566e8430b512b3d9ee90c2a0c064b21a0efe",
+      "os": "Windows 11 Enterprise",
+      "appAsarSha256": "fe8f909e3864220ea704e9c7344ab5f7b9a4deafa0c13892f63397f69032832c",
+      "serviceChecks": 4,
+      "securePhoneChecks": 9,
+      "correctExecutableArchitecture": true,
+      "guideAndDemoContentMatchesPublishedAssets": true
+    }
+  ],
+  "limits": [
+    "Physical Chromecast sessions, venue Wi-Fi, physical phone trust and Windows device restart remain unverified.",
+    "Chromecast requires Chrome in this Windows beta; native Chromecast support is not implemented."
+  ]
+}

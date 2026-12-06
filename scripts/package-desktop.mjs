@@ -1,4 +1,5 @@
 import './third-party-notices.mjs';
+import {build as bundle} from 'esbuild';
 import {makePortableBundle,assertPortableBundle} from './portable-bundle.mjs';
 import { packager } from '@electron/packager';
 import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
@@ -13,19 +14,21 @@ if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistan
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
 await cp('dist',stage+'/dist',{recursive:true});
-for(const file of ['main','server','preload','network','settings','integrity','updates','display-connections','http-security','secure-phone','native-airplay'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
+for(const file of ['main','server','preload','network','settings','integrity','updates','display-connections','http-security','secure-phone','native-airplay','native-chromecast','cast-client','cast-media','cast-mp4'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
 await cp('server/hub.cjs',stage+'/hub.cjs');await cp('server/assistant.cjs',stage+'/assistant.cjs');await cp('public/icon-512.png',stage+'/icon.png');
 for(const file of ['LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])try{await access(file);await cp(file,stage+'/'+file);}catch{/* License selection may still be pending in a private working copy. */}
 await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:appVersion,license:'MIT',main:'main.cjs',private:true}));
+await bundle({entryPoints:['desktop/cast-discovery.cjs'],bundle:true,platform:'node',format:'cjs',target:'node24',outfile:stage+'/cast-discovery.cjs',external:['./secure-phone.cjs'],legalComments:'eof'});
 const electron=JSON.parse(await readFile('node_modules/electron/package.json','utf8'));
 let nativeResource=[];
+if(['win32','darwin'].includes(platform)){execFileSync(process.execPath,['scripts/build-cast-helper.mjs','--platform='+platform,'--arch='+arch],{stdio:'inherit'});nativeResource.push(resolve(`release/cast-resources/${platform}-${arch}/native-cast`));}
 if(platform==='darwin'&&process.platform==='darwin'){
- const helper=resolve('release/native/Lucent Native.app');await mkdir(helper+'/Contents/MacOS',{recursive:true});await cp('desktop/native/Info.plist',helper+'/Contents/Info.plist');execFileSync('xcrun',['swiftc','-O','-module-cache-path',resolve('release/native/module-cache'),'-target',(arch==='x64'?'x86_64':arch)+'-apple-macosx13.0','desktop/native/LucentCast.swift','-o',helper+'/Contents/MacOS/LucentNative'],{stdio:'inherit'});nativeResource=[helper];
+ const helper=resolve('release/native/Lucent Native.app');await mkdir(helper+'/Contents/MacOS',{recursive:true});await cp('desktop/native/Info.plist',helper+'/Contents/Info.plist');execFileSync('xcrun',['swiftc','-O','-module-cache-path',resolve('release/native/module-cache'),'-target',(arch==='x64'?'x86_64':arch)+'-apple-macosx13.0','desktop/native/LucentCast.swift','-o',helper+'/Contents/MacOS/LucentNative'],{stdio:'inherit'});nativeResource.push(helper);
 }
 const paths=await packager({dir:stage,out:resolve('release'),name:'Lucent Worship Local',platform,arch,electronVersion:electron.version,...(platform==='darwin'?{icon:resolve('desktop/assets/lucent.icns')}:platform==='win32'?{icon:resolve('desktop/assets/lucent.ico')}:{ }),asar:true,overwrite:true,...((platform==='darwin'&&arch==='arm64')||nativeResource.length?{extraResource:[...(platform==='darwin'&&arch==='arm64'?[resolve('release/local-assistant')]:[]),...nativeResource]}:{}),appBundleId:'org.lucentworship.local',appCategoryType:'public.app-category.music',...(platform==='darwin'?{extendInfo:{NSLocalNetworkUsageDescription:'Lucent connects your phone, tablet and displays on your local network to share saved services and control lyrics without internet access.'}}:{})});
 for(const path of paths){
  console.log(path);
- if(platform==='win32'&&appVersion==='0.1.0-preview.3'){
+ if(platform==='win32'){
   for(const [source,name]of [['release/START-HERE.html','START-HERE.html'],['docs/CHURCH-BETA.md','CHURCH-BETA.md'],['release/Church-Beta-Demo.lucent.zip','Church-Beta-Demo.lucent.zip']])await cp(source,path+'/'+name);
  }
  if(platform==='darwin'&&process.platform==='darwin'){

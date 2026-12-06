@@ -1,0 +1,10 @@
+import {mkdir,writeFile,readFile} from 'node:fs/promises';import{resolve,join}from'node:path';import{execFileSync}from'node:child_process';import{createHash}from'node:crypto';
+const platform=process.argv.find(x=>x.startsWith('--platform='))?.split('=')[1]||process.platform,arch=process.argv.find(x=>x.startsWith('--arch='))?.split('=')[1]||process.arch;
+if(!['win32','darwin'].includes(platform)||!['x64','arm64'].includes(arch))throw Error('Native Cast helper target must be Windows/macOS x64/ARM64.');
+const root=process.cwd(),output=resolve(`release/cast-resources/${platform}-${arch}/native-cast`);await mkdir(output,{recursive:true});await mkdir('release/tools/go-cache',{recursive:true});
+const go=process.env.LUCENT_GO||'go',filename=platform==='win32'?'LucentCast.exe':'LucentCast';
+execFileSync(go,['build','-trimpath','-ldflags=-s -w -buildid=','-o',join(output,filename),'.'],{cwd:resolve('desktop/cast-helper'),env:{...process.env,CGO_ENABLED:'0',GOOS:platform==='win32'?'windows':'darwin',GOARCH:arch==='x64'?'amd64':'arm64',GOCACHE:resolve('release/tools/go-cache'),GOPATH:resolve('release/tools/go-path'),GOTOOLCHAIN:'local'},stdio:'inherit'});
+await writeFile(join(output,'LICENSE-Go.txt'),await readFile('distribution/licenses/go-runtime.txt'));
+await writeFile(join(output,'LICENSE-Chromium.txt'),await readFile('desktop/cast-helper/roots/LICENSE-Chromium.txt'));
+await writeFile(join(output,'TRUST-SOURCES.json'),await readFile('desktop/cast-helper/roots/sources.json'));
+console.log('Built native Cast helper:',output,createHash('sha256').update(await readFile(join(output,filename))).digest('hex'));console.log('Source:',root);

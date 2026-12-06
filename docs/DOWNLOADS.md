@@ -1,6 +1,6 @@
 # Download and start Lucent
 
-**Windows church rehearsal:** use the newer [preview.3 Windows beta](https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.3) and its [short setup guide](CHURCH-BETA.md). It includes secure phone setup and a demo service. Chromecast needs Chrome; native Windows casting and three physical wireless outputs remain unverified. The platform table below is the older preview.1 release.
+**Windows church rehearsal:** use the newer [preview.4 Windows beta](https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.4) and its [short setup guide](CHURCH-BETA.md). It includes secure phone setup and a demo service. Preview.4 includes the native Chromecast picker, with lyrics on 1 + 2 and chords on 3. Real receiver compatibility, buffered timing and phone-in-hand use still need venue verification. The platform table below is the older preview.1 release.
 
 Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/LucentWorship/releases). Expand **Assets**. Do not choose GitHub’s automatically generated **Source code** archives unless you want to build it yourself.
 

@@ -1,6 +1,8 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('lucentDesktop',{
   isVideoEncoder:process.argv.includes('--lucent-video-encoder'),
+  nativeCast:(operation,args)=>ipcRenderer.invoke('lucent:native-cast',{operation,args}),
+  castEncoder:process.argv.includes('--lucent-cast-encoder')?{frames:callback=>{const listener=(_event,bytes,timestamp)=>callback(new Uint8Array(bytes),timestamp);ipcRenderer.on('lucent:cast-frame',listener);return()=>ipcRenderer.removeListener('lucent:cast-frame',listener);},packet:value=>ipcRenderer.send('lucent:cast-packet',value)}:null,
   nativeAirPlay:(operation,args)=>ipcRenderer.invoke('lucent:native-airplay',{operation,args}),
   savePhoneCertificate:kind=>ipcRenderer.invoke('lucent:save-phone-certificate',kind),
   deviceAccess:(operation,args)=>ipcRenderer.invoke('lucent:device-access',{operation,args}),

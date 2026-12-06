@@ -1,0 +1,52 @@
+{
+  "version": "0.1.0-preview.3",
+  "sourceCommit": "ec96566e8430b512b3d9ee90c2a0c064b21a0efe",
+  "platform": "win32",
+  "arch": "arm64",
+  "node": "v24.22.3",
+  "os": "Windows",
+  "osRelease": "10.0.26200",
+  "osVersion": "Windows 11 Enterprise",
+  "nativeServiceRehearsal": {
+    "date": "2026-12-06T03:51:46.448Z",
+    "status": "passed",
+    "executablePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\lucent-download-rehearsal-gVhb4X\\Lucent Worship Local-win32-arm64\\Lucent Worship Local.exe",
+    "results": [
+      "Packaged app starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open",
+      "A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3",
+      "Two-display setup still works with the new content libraries; shared blank/show retains the cue and no third screen is required",
+      "App quit/relaunch returns to saved history, retains countdown settings and can rehearse the service on a separate local audience"
+    ],
+    "limits": [
+      "Disposable profile and original synthetic fixtures.",
+      "Automated native windows only; physical displays/casting/phone/OS reboot unverified."
+    ]
+  },
+  "secureNative": null,
+  "securePhone": {
+    "date": "2026-12-06T03:51:56.482Z",
+    "validationVersion": 1,
+    "status": "passed",
+    "appVersion": "0.1.0-preview.3",
+    "appAsarSha256": "fe8f909e3864220ea704e9c7344ab5f7b9a4deafa0c13892f63397f69032832c",
+    "sourceCommit": "ec96566e8430b512b3d9ee90c2a0c064b21a0efe",
+    "results": [
+      "Extracted app serves verified HTTPS and rejects an untrusted certificate chain",
+      "Plain HTTP setup cannot serve the operator library or accept control requests",
+      "HTTPS refuses legacy HTTP-era credentials while retaining the host pairing",
+      "New HTTPS phone pairs successfully; read-only display keys cannot access the library",
+      "HTTPS controller drives two matching lyric tabs and one separate chord tab with local moving backgrounds",
+      "One shared blank/show affects all three read-only browser outputs",
+      "Host revocation immediately removes the paired phone’s control access",
+      "Turning off phone access closes incomplete active TLS requests promptly",
+      "Quit/relaunch retains the trust root and host pairing; revoked phones remain revoked"
+    ],
+    "errors": [],
+    "limits": [
+      "Disposable synthetic profile and automated Chromium receivers, not physical Chromecast playback.",
+      "No physical phone trust enrollment, venue firewall or Wi-Fi verification."
+    ]
+  },
+  "modelSmoke": null,
+  "assistantIncluded": false
+}

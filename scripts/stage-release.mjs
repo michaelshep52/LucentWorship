@@ -18,13 +18,17 @@ if(platform==='darwin'){
  const asarHash=createHash('sha256').update(await readFile(resources+'/app.asar')).digest('hex'),helperHash=createHash('sha256').update(await readFile(resources+'/Lucent Native.app/Contents/MacOS/LucentNative')).digest('hex');
  if(secureNative.status!=='passed'||secureNative.validationVersion!==2||!Array.isArray(secureNative.results)||secureNative.results.length<13||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
 }
-let phone=null;
+let phone=null,nativeCast=null;
 if(platform==='win32'){
  phone=JSON.parse(await readFile(`evidence/phone-desktop-${platform}-${arch}.json`,'utf8'));
  const asarHash=createHash('sha256').update(await readFile(`release/Lucent Worship Local-${platform}-${arch}/resources/app.asar`)).digest('hex');
  if(phone.status!=='passed'||phone.validationVersion!==1||phone.appVersion!==version||phone.appAsarSha256!==asarHash||!Array.isArray(phone.results)||phone.results.length<9)throw Error('This exact Windows build must pass the secure phone and three-output checks.');
+ nativeCast=JSON.parse(await readFile(`evidence/native-cast-desktop-${platform}-${arch}.json`,'utf8'));
+ const helperHash=createHash('sha256').update(await readFile(`release/Lucent Worship Local-${platform}-${arch}/resources/native-cast/LucentCast.exe`)).digest('hex');
+ if(nativeCast.status!=='passed'||nativeCast.validationVersion!==1||nativeCast.appVersion!==version||nativeCast.appAsarSha256!==asarHash||nativeCast.helperSha256!==helperHash||!nativeCast.encodedPixelsVerified||nativeCast.results.length<7)throw Error('This exact Windows native Cast renderer/helper build must pass before publication.');
+
 }
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,secureNative,securePhone:phone,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);

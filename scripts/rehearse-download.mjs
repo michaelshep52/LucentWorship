@@ -32,6 +32,8 @@ try{
  if(platform==='win32'){
   const phone=spawn(process.execPath,['scripts/phone-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
   const phoneStatus=await new Promise((resolve,reject)=>{phone.once('error',reject);phone.once('exit',resolve);});if(phoneStatus!==0)throw Error('The extracted download failed secure phone checks.');
+  const cast=spawn(process.execPath,['scripts/native-cast-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
+  const castStatus=await new Promise((resolve,reject)=>{cast.once('error',reject);cast.once('exit',resolve);});if(castStatus!==0)throw Error('The extracted download failed native Cast video/recovery checks.');
  }
  if(platform==='darwin'){
   const native=spawn(process.execPath,['scripts/secure-native-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});

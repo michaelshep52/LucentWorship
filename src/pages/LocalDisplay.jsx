@@ -1,3 +1,4 @@
+import {startNativeCastEncoder} from '../lib/native-cast-encoder';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { hubRequest, normalizeHubURL } from '../lib/hub-client';
 import { localId } from '../lib/local-id';
@@ -11,6 +12,7 @@ export default function LocalDisplay(){
  const [key,setKey]=useState(()=>hash.get('key')||''),[code,setCode]=useState(''),[joining,setJoining]=useState(false);
  const [display,setDisplay]=useState({content:'',blank:true,style:normalizeAudienceStyle(),sequence:-1,epoch:null,runId:null}),[status,setStatus]=useState('Waiting for the local hub.'),[armed,setArmed]=useState(()=>readSession('lucent-tv-armed')==='yes'||hash.get('start')==='1');
  const [mediaState,setMediaState]=useState({id:null,ready:true,error:''});const mediaChanged=useCallback(state=>setMediaState(previous=>previous.id===state.id&&previous.ready===state.ready&&previous.error===state.error?previous:state),[]);
+ useEffect(()=>{const bridge=/** @type {any} */(window).lucentDesktop?.castEncoder;const controller=new AbortController();let close,active=true;if(bridge)startNativeCastEncoder(bridge,controller.signal).then(stop=>{if(active)close=stop;else stop();});return()=>{active=false;controller.abort();close?.();};},[]);
  const validKey=/^[a-f0-9]{64}$/.test(key);
  const mediaError=useRef('');useLayoutEffect(()=>{mediaError.current=mediaState.error;},[mediaState.error]);
  const root=useRef(null),rendered=useRef(null),ready=useRef(armed),active=useRef(true);

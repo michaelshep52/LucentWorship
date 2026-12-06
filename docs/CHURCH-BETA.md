@@ -1,34 +1,38 @@
-# Lucent church beta · Windows + Chromecast
+# Lucent Windows beta · Built-in Chromecast
 
-This is a **rehearsal beta**, not a production casting release. The Windows app works locally without cloud credentials. **Chromecast currently needs Google Chrome on the Windows host. Native receiver selection inside Lucent is not implemented for Chromecast.** Three simultaneous Cast sessions have not been verified. Keep your existing church presentation system available while testing.
+**Use preview.4 or newer for the built-in Cast picker.** Preview.3 and earlier require Chrome. This remains a rehearsal beta: real TV timing, receiver compatibility and church Wi-Fi still need checking. Keep your established presentation system available during the test.
 
 ## Download and open
 
-Use **Windows-x64.zip** for most Intel/AMD PCs, or **Windows-ARM64.zip** for a Snapdragon/ARM PC (Settings → System → About → System type). Windows 11 is recommended; 64-bit Windows 10 is the runtime minimum, not a promise that every older configuration is tested. No Node.js or developer tools are needed.
+Download **Windows-x64.zip** for most Intel/AMD PCs, or **Windows-ARM64.zip** for a Snapdragon/ARM PC. Check Settings → System → About → System type if unsure. Use a supported 64-bit Windows installation; Windows 11 is recommended. No Chrome, Node.js, Go compiler, codec installer or cloud credentials are required for the native path.
 
-Extract **all** files to a folder you can keep, then open **Lucent Worship Local.exe**. The beta is unsigned: confirm the GitHub release and checksum before deciding whether to allow an OS security prompt. Do not disable Windows security or the firewall. Keep the whole folder together. Updating the app does not require deleting its data under `%APPDATA%\Lucent Worship Local`; back up before an update.
+Extract **all** files into a folder you can keep, then open **Lucent Worship Local.exe**. Keep its accompanying files, including `resources/native-cast/LucentCast.exe`. The beta is unsigned: verify the GitHub release and checksum before deciding whether to allow an OS security prompt. Do not disable security protections or the firewall. Updates do not require deleting `%APPDATA%\Lucent Worship Local`; keep a service backup before updating.
+
+## Connect the TVs inside Lucent
+
+1. Put the Windows host and the Chromecast TVs on the same private, reachable network. Keep the TVs awake and the host plugged in. Guest/client isolation can prevent discovery.
+2. Choose your layout in **Display settings**: one lyrics display, two matching lyrics displays, or three including chords.
+3. Open **Connect devices → Choose your Chromecast displays → Find displays**.
+4. Choose the first lyrics TV for **Display 1**, the second lyrics TV for **Display 2**, and the musician TV for **Display 3**. Lucent assigns the content automatically: lyrics on 1 + 2, lyrics with chords on 3. Each output needs a different physical receiver.
+5. Choose **Connect displays**. Lucent verifies receiver identities, creates its live video feeds and starts the receivers itself. No TV browser, pasted link or Chrome menu is involved. The outputs remain black until you show a cue.
+6. Open your saved service's presenter, choose **Go Live**, then **Show**. One set of Next, Previous and Blank controls changes every output. A paired phone can operate the same service.
+
+Lucent remembers the verified receiver choices. At another location, find and choose that venue's TVs. If one drops out, use **Find displays** if its address changed, then **Reconnect display**; the other receivers continue running. Disconnect the setup before changing assignments. Use **Disconnect displays** when finished.
+
+A changed factory identity is refused. Verify that you selected the intended TV before using **Connection help and saved identities → Reset saved TV choices**. Audio-only Cast speakers are not video outputs. The old Chrome handoff remains under Other receiver types as a fallback, but it is not used by the built-in sender.
+
+**Cast video is buffered.** Do not assume instant blackout or frame-perfect timing across TVs. The host's stream is local, but Google's default receiver may need internet to launch or refresh its receiver app. Local content preparation works without internet; this beta does not certify Chromecast startup without internet. Receiver API status is not proof that the latest cue is visible on the physical screen. Very old/expired receiver certificates or unavailable H.264 support fail explicitly.
 
 ## Run the included demo
 
-1. Choose **one display** first. You can change to two or three in Display settings later.
-2. Choose **Import complete ZIP** and select the included **Church-Beta-Demo.lucent.zip**. Choose **Import service as new copy**, then open **Church Beta Demo — Song, Scripture & Countdown (imported)** in Services. Import does not silently overwrite an existing service; review any conflict or keep a copy.
-3. The demo has a 60-second countdown, an original two-slide song with chord slides, and John 3:16–18 from the bundled public-domain World English Bible. All use built-in moving backgrounds, with no media download or AI needed.
-4. Choose **Open presenter → Connections → Chromecast and connected displays**. Choose **Open display 1 in Chrome**. Install current Google Chrome first if it is missing.
-5. In that **output tab**, open Chrome’s menu → **Cast, save and share → Cast…**, choose **Sources → Cast tab**, and select the church TV. Chrome’s menu wording can vary. Cast the output tab, **not** the operator screen. Lucent opens the local read-only output for you; no link typing or trusting the phone certificate on Windows is needed for this output.
-6. Keep Chrome/output tabs open. Back in Lucent, choose **Go Live**, then **Show**. Test Next, Previous, Blank and Show. Confirm the TV actually changes; a browser connection alone is not proof of TV playback. If the picture stalls when switching windows, stop and use the wired fallback rather than relying on it live.
+Choose **Import complete ZIP**, select the included **Church-Beta-Demo.lucent.zip**, and choose **Import service as new copy**. Open **Church Beta Demo — Song, Scripture & Countdown (imported)** under Services. It contains an original song with paired chords, exact John 3:16–18 from the public-domain World English Bible, a 60-second countdown and built-in moving backgrounds. No media download or AI model is needed. It creates a new copy and does not overwrite an existing service.
 
-For two matching TVs, choose **two matching displays** and try **Open display 2 in Chrome**, selecting the second receiver in that tab’s Cast menu. For a separate chord TV, select **three displays**, then use **Open display 3 in Chrome** and choose the third receiver. The first two outputs contain lyrics; the third contains lyrics + chords. If starting another cast replaces the first, **simultaneous casting is not working on that setup**: use a single-display beta, a separate sender/receiver computer or wired outputs instead. No workaround is claimed to guarantee three Chromecasts from one Windows PC.
+Your personal saved Mac services are not included. On the Mac, use **Export service + media**, copy that ZIP and import it on Windows. Complete packages include uploaded pictures/videos; document-only backups do not. The Windows package has no bundled AI model; direct song, Scripture, animation and service builders work without it.
 
-Computer and Chromecasts must be on the same reachable network. Guest/client isolation, church network policies or Windows local-network/firewall restrictions can prevent discovery. Ask the church’s network owner rather than opening ports to the internet. Keep the host awake and plugged in. Local preparation and editing need no internet; Chromecast setup, discovery and receiver behavior must be rehearsed separately, including internet loss. This beta does not prove Chromecast works without internet.
+## Connect a phone
 
-[Google’s official Chrome casting instructions](https://support.google.com/chromecast/answer/3228332?co=GENIE.Platform%3DDesktop&hl=en).
+Choose **Connect devices → Use this computer as the local hub**. Allow Lucent on the private network if Windows prompts. Expand **First time on this phone? Set up trust**, follow its iPhone/iPad or Android instructions and compare the certificate fingerprint with the host. Scan the secure QR and pair using **Pair another device**. Do not bypass certificate warnings. Each host has its own trust and pairing; a Mac pairing does not automatically transfer to Windows.
 
-## Control from your phone
+## Venue rehearsal
 
-Open **Connect devices → Use this computer as the local hub**. On your own trusted venue network, allow Lucent local-network access if Windows prompts. Under **First time on this phone? Set up trust**, follow the iPhone/iPad or Android steps and compare the displayed certificate fingerprint with this computer. Then scan the secure QR and pair using **Pair another device**. A new Windows host has its own certificate and pairing; the Mac’s pairing does not transfer. Do not bypass certificate warnings. Full steps: [secure phone setup](https://github.com/michaelshep52/LucentWorship/blob/codex/church-beta-20261205/docs/SECURE-PHONE-AND-AIRPLAY.md).
-
-The Windows package has no bundled AI model. Direct song, Scripture, service, background and countdown builders work without it and are the path for this beta. To bring your own saved service from the Mac, use **Export service + media**, copy that ZIP and import it on Windows. The included demo does not contain your personal saved services.
-
-## Before using it during a service
-
-Run the demo, blank every screen, disconnect/reconnect one receiver, close/reopen Lucent and check the saved service, and try the phone. Keep a complete service backup. Note the app version, Windows version, receiver names/models and what failed. With wireless video, do not assume instantaneous blackout or identical timing across TVs. If any screen fails these checks, keep this as a beta rehearsal and use the established presentation system.
+Start with one TV, then test all configured TVs. Check actual lyrics/chords, Next, Previous, Blank, Show, a countdown, moving/video backgrounds, phone control, receiver disconnect/reconnect, closing/reopening Lucent and device restart. Keep a complete backup and the previous presentation setup. If a check fails, keep this as a beta rehearsal and use the established system for the service. No port forwarding, public-network exposure or security disablement is needed.
