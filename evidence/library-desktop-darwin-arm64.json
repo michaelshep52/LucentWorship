@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-05T01:31:41.263Z",
+  "status": "passed",
+  "executablePath": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-installed-rehearsal-UteUqq/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Packaged app starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open",
+    "A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3",
+    "Two-display setup still works with the new content libraries; shared blank/show retains the cue and no third screen is required",
+    "App quit/relaunch returns to saved history, retains countdown settings and can rehearse the service on a separate local audience"
+  ],
+  "limits": [
+    "Disposable profile and original synthetic fixtures.",
+    "Automated native windows only; physical displays/casting/phone/OS reboot unverified."
+  ]
+}

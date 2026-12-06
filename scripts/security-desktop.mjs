@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {_electron} from 'playwright';
+import {mkdtemp,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {initialNativeDisplayLayout} from './test-display-setup.mjs';
+const profile=await mkdtemp(join(tmpdir(),'lucent-security-native-')),results=[];
+const executablePath=resolve(`release/Lucent Worship Local-darwin-${process.arch}/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local`);
+let app,complete=false;
+const pass=message=>{results.push(message);console.log('PASS '+message);};
+try{
+ app=await _electron.launch({executablePath,env:{...process.env,LUCENT_TEST_PROFILE:profile}});
+ const page=await app.firstWindow();page.setDefaultTimeout(20000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();await initialNativeDisplayLayout(page,3);
+ const preferences=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences());
+ assert.equal(preferences.nodeIntegration,false);assert.equal(preferences.contextIsolation,true);assert.equal(preferences.sandbox,true);
+ assert.equal(await page.evaluate(()=>typeof window.require),'undefined');
+ assert.equal(await page.evaluate(()=>new Promise(resolve=>navigator.geolocation.getCurrentPosition(()=>resolve('granted'),error=>resolve(error.code)))),1);
+ pass('Packaged operator is sandboxed with isolated preload, no renderer Node access and denied geolocation');
+ const info=await page.evaluate(async()=>{const connection=await window.lucentDesktop.enableHub({rememberPhoneAccess:false}),origin=location.origin;const request=async(token,operation,args={})=>{const result=await window.lucentDesktop.hubRequest(origin,token,operation,args);if(result.error)throw Error(result.error);return result.result;};const owner=await request('','pair',{code:connection.code,label:'Synthetic host'}),code=await request(owner.token,'pair.create'),phone=await request('','pair',{code:code.code,label:'Synthetic lost phone'});return {owner:owner.token,phone:phone.token};});
+ assert.ok(info.owner&&info.phone);
+ const reused=await page.evaluate(async({owner})=>{for(let index=0;index<40;index++){const reply=await window.lucentDesktop.enableHub({rememberPhoneAccess:false,credential:owner});if(!reply.paired||reply.code!==null)return false;}return (await window.lucentDesktop.deviceAccess('list',{credential:owner})).length===2;},info);assert.equal(reused,true);
+ pass('Repeated native hub setup reuses valid host access without accumulating credentials or exhausting pairing codes');
+ const managed=await page.evaluate(async({owner,phone})=>{const api=window.lucentDesktop,devices=await api.deviceAccess('list',{credential:owner}),remote=devices.find(device=>device.label==='Synthetic lost phone');await api.deviceAccess('revoke',{credential:owner,id:remote.id});const denied=await api.hubRequest(location.origin,phone,'inventory',{});return {count:(await api.deviceAccess('list',{credential:owner})).length,denied:denied.status,listLeaksToken:JSON.stringify(devices).includes(phone)};},info);
+ assert.equal(managed.count,1);assert.equal(managed.denied,401);assert.equal(managed.listLeaksToken,false);
+ pass('Actual native IPC lists hashed controller identities and revocation immediately refuses a paired phone');
+ const outputPromise=app.waitForEvent('window');await page.evaluate(()=>window.open(location.origin+'/local-display','synthetic-security-output'));const output=await outputPromise;await output.waitForLoadState('domcontentloaded');
+ const refused=await output.evaluate(async()=>{const results=[];for(const action of [()=>window.lucentDesktop.enableHub({}),()=>window.lucentDesktop.deviceAccess('list',{credential:'0'.repeat(64)}),()=>window.lucentDesktop.systemDisplays(),()=>window.lucentDesktop.nativeAirPlay('start',{count:3}),()=>window.lucentDesktop.savePhoneCertificate('ios')]){try{await action();results.push(false);}catch{results.push(true);}}return results;});assert.deepEqual(refused,[true,true,true,true,true]);
+ pass('Read-only native output cannot enable phone access, manage credentials or launch system controls');
+ const before=app.windows().length;assert.equal(await page.evaluate(()=>window.open('https://example.com/','untrusted')),null);assert.equal(app.windows().length,before);
+ await page.evaluate(()=>{location.href='https://example.com/';});await page.waitForTimeout(200);assert.equal(new URL(page.url()).pathname,'/local-library');
+ pass('Untrusted popup and renderer navigation are blocked by the packaged app');
+ await output.close();await page.evaluate(()=>window.lucentDesktop.disableHub());complete=true;
+}finally{await app?.close();await writeFile(`evidence/security-desktop-darwin-${process.arch}.json`,JSON.stringify({date:new Date().toISOString(),status:complete?'passed':'failed',results,limits:['Disposable synthetic profile; no real user credentials read.','No physical receivers, certificate enrollment or independent penetration test.']},null,2)+'\n');}

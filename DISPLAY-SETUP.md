@@ -1,3 +1,5 @@
+> **Local preview.2 update:** native phone access now requires HTTPS and one-time certificate trust. A macOS AirPlay preview offers native receiver buttons. The preview.1 HTTP/Chrome instructions below describe the older build. See [current setup and limits](docs/SECURE-PHONE-AND-AIRPLAY.md).
+
 # Connect displays and control Lucent from your phone
 
 Lucent separates the private operator view from audience output. Start with a computer host and its own operator screen. Phones and iPads can control that host over the local network without a cloud account.
@@ -26,6 +28,26 @@ A splitter duplicates the same picture. It cannot make a separate chord picture.
 6. Use the shared Previous, Next and Blank controls. All feeds follow the same cue; song chords remain on Display 3. Private operator notes, preview and upcoming cues are not audience content.
 
 Changing to two displays closes the third native window and removes its presenter panels. Saved chord versions remain available for a later three-display service.
+
+## Displays without a TV browser
+
+**AirPlay / system wireless display:** in Connections, use **Open system display settings**. Connect a compatible receiver as an extended display, open the configured Lucent outputs, and place each output on that display. Compatibility and simultaneous independent display limits belong to the host OS and hardware; Lucent does not add AirPlay/Miracast protocols to unsupported hosts.
+
+**Google Cast:** prepare output links with **Connect network displays**, then **Open lyrics in Chrome** or **Open chords in Chrome** on the host. In Chrome choose Cast tab and select a compatible receiver. This explicitly opens Google Chrome rather than the default browser. Cast only the output tab. This is a Chrome handoff, not a native Lucent Cast sender; multiple physical receivers and their timing are not verified.
+
+**No wireless receiver:** a plain monitor or projector needs a cable or an attached compatible receiver. Software on the host alone cannot add a radio or receiver protocol to it. A mixed venue may need different connection methods for different displays.
+
+The desktop runtime was probed directly: `Cast.enable` is unavailable. Native discovery, pairing and multi-receiver streaming across AirPlay, Google Cast, Miracast, Roku and Fire TV are **not implemented or claimed**. A universal sender remains open work, requiring protocol-specific implementations, licensing review where applicable and physical receiver tests.
+
+## Quick Wi-Fi setup: one, two or three displays
+
+1. Connect the host computer and display receivers to the same Wi-Fi or Ethernet network.
+2. In **Connections**, choose **Display settings**: **One display**, **Two matching displays**, or **Three displays**. Lucent remembers this choice.
+3. Click **Connect network displays**. Open the receiver address shown there in each display’s browser.
+4. Enter the lyrics code on the single display or matching pair. For three displays, enter the separate chords code on display 3. Make each receiver fullscreen.
+5. Open your service, **Go Live**, then **Show**. One Previous/Next/Blank control drives every feed.
+
+A TV needs a compatible browser or an attached browser receiver; no video cable to the host computer is required. Keep Lucent running and the host awake. Codes expire after ten minutes; joined receivers retain their pairing. Use **Refresh display codes** for a new receiver. These codes permit viewing only, not controlling the service. Internet and cloud credentials are unnecessary for this local connection.
 
 ## Pair your phone or iPad
 

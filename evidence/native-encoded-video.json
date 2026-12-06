@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-05T01:31:49.441Z",
+  "status": "passed",
+  "appVersion": "0.1.0-preview.2",
+  "appAsarSha256": "ed6aefa5ac78432cbdd0d2d53bc81a93874698b2bd609cfbdec70246f47ba1dc",
+  "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
+  "checks": [
+    {
+      "role": "audience",
+      "pixel": [
+        17,
+        33,
+        48
+      ],
+      "whitePixels": 4796
+    },
+    {
+      "role": "aux",
+      "pixel": [
+        34,
+        54,
+        18
+      ],
+      "whitePixels": 5829
+    }
+  ],
+  "limits": [
+    "Synthetic content decoded from actual H.264 fragments; no physical receiver verified."
+  ]
+}

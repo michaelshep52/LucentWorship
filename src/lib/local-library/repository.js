@@ -16,14 +16,15 @@ function documentCopy(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('A document object is required.');
   // Reject non-JSON values rather than silently losing fields during backup.
   const seen = new Set();
-  const check = v => {
+  const check = (v,depth=0) => {
+    if(depth>500)throw new Error('Document nesting exceeds the local safety limit.');
     if (v === null || typeof v === 'string' || typeof v === 'boolean') return;
     if (typeof v === 'number' && Number.isFinite(v)) return;
     if (typeof v !== 'object' || seen.has(v) || (!Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype && Object.getPrototypeOf(v) !== null)) throw new Error('Document must contain finite, acyclic JSON data only.');
     if (Object.getOwnPropertySymbols(v).length) throw new Error('Symbol fields cannot be backed up as JSON.');
     if (Array.isArray(v) && Array.from({ length: v.length }, (_, index) => index).some(index => !Object.hasOwn(v, index))) throw new Error('Sparse arrays cannot be backed up without loss.');
     seen.add(v);
-    for (const field of Object.values(v)) check(field);
+    for (const field of Object.values(v)) check(field,depth+1);
     seen.delete(v);
   };
   check(value);

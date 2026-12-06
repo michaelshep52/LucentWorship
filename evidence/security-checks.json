@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-03T03:35:59.148Z",
+  "tests": 260,
+  "passed": 260,
+  "failed": 0,
+  "skipped": 0,
+  "lint": "passed",
+  "typecheck": "passed",
+  "build": "passed",
+  "offlineShellFiles": 20,
+  "tls": "trusted certificate accepted; unknown certificate rejected",
+  "docker": "not tested: no available local runtime",
+  "legacyBackend": "unchanged; unsafe demo SQL not applied",
+  "limits": [
+    "No independent penetration test or physical casting certification.",
+    "Native LAN phone/display path still uses HTTP.",
+    "Native casting experiments excluded from package."
+  ]
+}

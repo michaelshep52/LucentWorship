@@ -1,0 +1,123 @@
+name: Windows church beta
+on:
+  push:
+    branches: [codex/church-beta-20261205]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lucent-church-beta-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/church-beta-demo.mjs && node scripts/church-beta-guide.mjs
+      - run: node scripts/library-browser.mjs
+      - run: node scripts/church-beta-browser.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: church-fixtures
+          path: |
+            release/library-fixtures-chromium.zip
+            release/Church-Beta-Demo.lucent.zip
+            release/START-HERE.html
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: church-source-evidence
+          path: |
+            evidence/church-beta-browser-chromium.json
+            evidence/library-browser-chromium.json
+          retention-days: 14
+  windows:
+    needs: source
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - run: node -e "if(process.platform!=='win32'||process.arch!=='${{ matrix.arch }}')process.exit(1)"
+      - run: npm ci
+      - run: npx playwright install chromium
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: church-fixtures
+          path: release
+      - run: npm run desktop:package
+      - run: node scripts/rehearse-download.mjs
+      - run: node scripts/stage-release.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: church-Windows-${{ matrix.arch }}
+          path: release/public/*
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: church-evidence-Windows-${{ matrix.arch }}
+          path: |
+            evidence/library-desktop-win32-*.json
+            evidence/phone-desktop-win32-*.json
+          retention-days: 14
+  beta-download:
+    if: github.ref == 'refs/heads/codex/church-beta-20261205'
+    needs: [source, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: church-Windows-*
+          path: downloads
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: church-fixtures
+          path: fixture-downloads
+      - run: cp fixture-downloads/Church-Beta-Demo.lucent.zip fixture-downloads/START-HERE.html downloads/ && cp docs/CHURCH-BETA.md downloads/CHURCH-BETA.md
+      - name: Publish only the verified Windows beta assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./distribution/version.json').version")
+          test "$version" = '0.1.0-preview.3'
+          cd downloads
+          sha256sum *.zip *.html *.md verification-*.json > SHA256SUMS.txt
+          cd ..
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'This release already exists; no assets will be overwritten.'
+            exit 1
+          fi
+          gh release create "v$version" downloads/* --target "$GITHUB_SHA" --title 'Lucent Windows church beta — 0.1.0-preview.3' --notes-file docs/CHURCH-BETA-RELEASE.md --prerelease --latest=false

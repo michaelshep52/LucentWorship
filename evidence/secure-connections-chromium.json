@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05T00:39:04.783Z",
+  "status": "passed",
+  "results": [
+    "desktop secure QR setup, certificate instructions and native role cards fit without horizontal overflow",
+    "tablet secure QR setup, certificate instructions and native role cards fit without horizontal overflow",
+    "phone secure QR setup, certificate instructions and native role cards fit without horizontal overflow"
+  ],
+  "errors": [],
+  "limits": [
+    "Synthetic library and mocked native controls; no phone trust enrollment or physical casting."
+  ]
+}

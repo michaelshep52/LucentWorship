@@ -29,6 +29,14 @@ try{
  const child=spawn(process.execPath,['scripts/library-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
  const status=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>resolve(code));});
  if(status!==0)throw Error('The extracted download failed its native service rehearsal.');
+ if(platform==='win32'){
+  const phone=spawn(process.execPath,['scripts/phone-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
+  const phoneStatus=await new Promise((resolve,reject)=>{phone.once('error',reject);phone.once('exit',resolve);});if(phoneStatus!==0)throw Error('The extracted download failed secure phone checks.');
+ }
+ if(platform==='darwin'){
+  const native=spawn(process.execPath,['scripts/secure-native-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
+  const nativeStatus=await new Promise((resolve,reject)=>{native.once('error',reject);native.once('exit',resolve);});if(nativeStatus!==0)throw Error('The extracted download failed secure phone/native pipeline checks.');
+ }
  if(platform==='darwin'&&arch==='arm64'){const assistant=createAssistant({directory:join(installedDirectory,'Lucent Worship Local.app/Contents/Resources/local-assistant'),isLive:()=>false});try{assert.equal((await assistant.status()).available,true);const plan=await assistant.plan({prompt:'A 10 second countdown.',purpose:'animation',catalog:[]});assert.equal(plan.items.length,1);assert.equal(plan.items[0].type,'countdown');assert.equal(plan.items[0].seconds,10);await writeFile('evidence/assistant-download-smoke.json',JSON.stringify({status:'passed',sourceCommit:process.env.GITHUB_SHA||null,checks:['All bundled model/runtime/license hashes verified.','Real 10-second countdown plan generated using the installed bundle after copying from the DMG.'],limits:['One synthetic inference request; not a general model quality benchmark.']},null,2)+'\n');}finally{assistant.stop();}}
 }finally{
  if(mounted)execFileSync('/usr/bin/hdiutil',['detach',temporary],{stdio:'inherit'});

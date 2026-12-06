@@ -25,6 +25,10 @@ export function localShellPlugin() {
         // Deliberately do not follow dynamic imports into the cloud application.
       }
       [entry, ...roots].forEach(visit);
+      // Vite emits this explicit local worker as an asset, outside static imports.
+      const workers=Object.values(bundle).filter(item=>/^assets\/service-archive-worker-[\w-]+\.js$/.test(item.fileName));
+      if(workers.length!==1)throw new Error('The offline archive inspection worker is missing.');
+      workers.forEach(worker=>files.add(worker.fileName));
       const paths = [...files].sort().map(file => '/' + file);
       const publicFiles = new Set(['manifest.json', 'icon-192.png', 'icon-512.png', 'lucent-mark.svg', 'bibles/engwebp.json', 'bibles/WEB-NOTICE.txt', 'songs/free-catalog.json', 'songs/FREE-SONGS-NOTICE.txt']);
       const integrity = {};

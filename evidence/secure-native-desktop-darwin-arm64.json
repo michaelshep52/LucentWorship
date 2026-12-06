@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-05T01:32:13.006Z",
+  "validationVersion": 2,
+  "appVersion": "0.1.0-preview.2",
+  "appAsarSha256": "ed6aefa5ac78432cbdd0d2d53bc81a93874698b2bd609cfbdec70246f47ba1dc",
+  "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
+  "encodedPixelsVerified": true,
+  "status": "passed",
+  "results": [
+    "Actual packaged phone server requires verified HTTPS; setup-only HTTP cannot control the hub",
+    "The secure network listener rejects legacy credentials that could have travelled over HTTP",
+    "Native AirPlay picker starts three assigned players from two isolated live renderers; encoder feeds never falsely count as physical displays",
+    "All three native AVPlayers decode the generated H.264/HLS feeds without Chrome or receiver links",
+    "Independently decoded H.264 fragments contain the correct colored lyric and chord frames with visible text",
+    "A separate HTTPS-paired controller publishes and blanks both native feeds while lyrics and chords remain separate",
+    "A frozen renderer stops the native pipeline, retains controller access and permits an explicit clean restart",
+    "Losing the host network stops wireless outputs and permits restart after network restoration",
+    "Disconnect releases native renderers, video endpoint and current casting capabilities",
+    "One- and two-display native layouts omit chords and share one lyric encoder",
+    "Changing networks renews the served certificate automatically while retaining the trusted root",
+    "Turning off phone access immediately disconnects an incomplete active HTTPS request",
+    "Secure phone certificates refresh in the background with the operator window closed"
+  ],
+  "limits": [
+    "Disposable synthetic profile; no normal user library access.",
+    "Native player decode and routing UI only; no physical AirPlay receiver was selected.",
+    "Phone certificate trust enrollment and phone-in-hand use remain manual.",
+    "No claim of Google Cast, Roku or Miracast support."
+  ]
+}

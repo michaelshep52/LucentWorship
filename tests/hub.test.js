@@ -21,7 +21,7 @@ test('two-display host setup is operator-only and preserves the current cue and 
  const directory=mkdtempSync(join(tmpdir(),'lucent-two-outputs-')),calls=[],hub=createHub({directory,setupCode:'two-test',openDisplays:async(links,options)=>calls.push(options.count)});
  try{const operator=hub.command('pair',{code:'two-test'}).token,viewer=hub.command('viewers.create',{},operator).audience;hub.command('live.start',{runId:'same-service'},operator);hub.command('live.publish',{runId:'same-service',sequence:7,audience:{content:'Original lyrics',blank:false},aux:{content:'[C] Original lyrics',blank:false}},operator);
  assert.throws(()=>hub.command('host.open-displays',{count:2},viewer),/cannot edit/);
- for(const count of [0,1,4,'2',null])assert.throws(()=>hub.command('host.open-displays',{count},operator),/Choose two/);
+ for(const count of [0,4,'2',null])assert.throws(()=>hub.command('host.open-displays',{count},operator),/Choose one/);
  assert.equal((await hub.command('host.open-displays',{count:2},operator)).opened,2);assert.equal((await hub.command('host.open-displays',{},operator)).opened,3);assert.deepEqual(calls,[2,3]);const current=hub.command('live.status',{},operator);assert.equal(current.runId,'same-service');assert.equal(current.program.sequence,7);assert.equal(current.program.audience.content,'Original lyrics');assert.equal(current.program.aux.content,'[C] Original lyrics');
  }finally{hub.close();rmSync(directory,{recursive:true,force:true});}
 });

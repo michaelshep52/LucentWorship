@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-05T01:34:14.991Z",
+  "version": "0.1.0-preview.2",
+  "status": "installed-code-verified",
+  "appAsarSha256": "ed6aefa5ac78432cbdd0d2d53bc81a93874698b2bd609cfbdec70246f47ba1dc",
+  "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
+  "profileBackupVerified": true,
+  "regularFiles": 298,
+  "bytes": 11245808,
+  "portable": {
+    "verified": true,
+    "symlinks": 32
+  },
+  "limits": [
+    "Normal-profile services/settings were kept in place; their UI was not re-inspected because desktop UI automation is unavailable.",
+    "No phone trust enrollment, physical receiver selection or OS security bypass performed."
+  ],
+  "localHealthCheck": true,
+  "startedAt": "2026-12-05T01:35:22.072Z"
+}

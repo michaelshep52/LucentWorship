@@ -1,12 +1,16 @@
 const { createServer } = require('node:http');
-const { readFile } = require('node:fs/promises');
+const {createServer:createSecureServer}=require('node:https');
+const {securityHeaders,allowedRequestHost,isLocalPeer}=require('./http-security.cjs');
+const { readFile,realpath } = require('node:fs/promises');
 const { resolve, extname, sep } = require('node:path');
 
-exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.1', allowedHosts = null, requestHandler = null } = {}) {
-  const base = resolve(root);
-  const server = createServer(async (req, res) => {
+exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.1', allowedHosts = null, requestHandler = null, localPeersOnly=false, tlsOptions=null } = {}) {
+  const base = await realpath(resolve(root));
+  const server = (tlsOptions?createSecureServer:createServer)({...tlsOptions,minVersion:'TLSv1.2',maxHeaderSize:16384},async (req, res) => {
+    for(const [key,value]of Object.entries(securityHeaders))res.setHeader(key,value);if(req.socket.encrypted)res.setHeader('Strict-Transport-Security','max-age=86400');
+    if(localPeersOnly&&!isLocalPeer(req.socket.remoteAddress)){res.writeHead(403).end();return;}
     const origin = `http://127.0.0.1:${server.address().port}`;
-    if (!(allowedHosts || [new URL(origin).host]).includes('*') && !(allowedHosts || [new URL(origin).host]).includes(req.headers.host)) { res.writeHead(403).end(); return; }
+    if (!allowedRequestHost(req.headers.host,server.address().port,allowedHosts)) { res.writeHead(403).end(); return; }
     let pathname;
     try { pathname = decodeURIComponent(new URL(req.url, origin).pathname); }
     catch { res.writeHead(400).end(); return; }
@@ -18,16 +22,18 @@ exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.
     const file = resolve(base, local ? 'index.html' : '.' + pathname);
     if (!file.startsWith(base + sep)) { res.writeHead(403).end(); return; }
     try {
-      const bytes = await readFile(file);
+      const actual=await realpath(file);if(!actual.startsWith(base+sep)){res.writeHead(403).end();return;}
+      const bytes = await readFile(actual);
       res.writeHead(200, {
         'Content-Type': ({ '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.png':'image/png', '.svg':'image/svg+xml' })[extname(file)] || 'application/octet-stream',
         'Cache-Control':'no-store',
         'X-Content-Type-Options':'nosniff',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+        'Content-Security-Policy': securityHeaders['Content-Security-Policy'],
       });
       res.end(req.method === 'HEAD' ? undefined : bytes);
     } catch { res.writeHead(404).end('Local app file not found. Restore matching app files or rebuild this package; library data is stored separately.'); }
   });
+  server.headersTimeout=10000;server.requestTimeout=15000;server.keepAliveTimeout=5000;server.maxRequestsPerSocket=1000;server.maxConnections=256;
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   return server;
 };

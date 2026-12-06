@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-05T01:32:40.653Z",
+  "status": "passed",
+  "results": [
+    "Packaged operator is sandboxed with isolated preload, no renderer Node access and denied geolocation",
+    "Repeated native hub setup reuses valid host access without accumulating credentials or exhausting pairing codes",
+    "Actual native IPC lists hashed controller identities and revocation immediately refuses a paired phone",
+    "Read-only native output cannot enable phone access, manage credentials or launch system controls",
+    "Untrusted popup and renderer navigation are blocked by the packaged app"
+  ],
+  "limits": [
+    "Disposable synthetic profile; no real user credentials read.",
+    "No physical receivers, certificate enrollment or independent penetration test."
+  ]
+}

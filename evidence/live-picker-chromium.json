@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-03T02:37:52.477Z",
+  "status": "passed",
+  "results": [
+    "4,000 saved items render only 30 results per page; search is focused immediately, accent-insensitive search finds the title and selecting a preview leaves the live output unchanged",
+    "Lyric-word search, keyboard preview selection, empty results and type filters work across the large library without cueing or blanking the audience",
+    "A concurrent source edit is refused until the operator refreshes and reviews the updated preview",
+    "A failed item read keeps the picker, live cue and queue intact; retry adds exactly one item, with no automatic on-air change",
+    "Next intentionally reveals the appended song; saving and reopening retains the whole service and its paired lyric/chord content"
+  ],
+  "errors": [],
+  "fixtureCounts": {
+    "songs": 3000,
+    "scriptures": 500,
+    "animations": 500
+  },
+  "limits": [
+    "Isolated synthetic library and browser output; no physical TVs."
+  ]
+}

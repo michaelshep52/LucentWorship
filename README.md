@@ -30,10 +30,12 @@ Names include the Lucent version. **Source code** ZIP/tar files are for develope
 
 Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linux distribution with Electron’s desktop libraries. This does not cover every historical OS or device. Desktop apps are unsigned and may show security warnings. This is a **preview for rehearsal**, with physical display/casting checks still needed. [Installation, compatibility and troubleshooting](docs/DOWNLOADS.md).
 
+**Windows church beta · preview.3:** [Windows x64](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/Lucent-0.1.0-preview.3-Windows-x64.zip) · [Windows ARM64](https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.3/Lucent-0.1.0-preview.3-Windows-ARM64.zip) · [quick setup](docs/CHURCH-BETA.md). Includes a demo service and secure phone setup. **Chromecast requires Chrome on Windows; native Chromecast and three simultaneous wireless sessions are not verified.** This separate rehearsal beta does not replace the other platform downloads above. The native macOS AirPlay preview remains unpublished; see [its limits and phone trust setup](docs/SECURE-PHONE-AND-AIRPLAY.md).
+
 ## Start your first service
 
 1. **Install/open:** Mac—open the DMG and drag Lucent to Applications. Windows—extract the whole ZIP and open **Lucent Worship Local.exe**. Linux—extract the archive and run **Lucent Worship Local** from its folder.
-2. **Choose your displays:** select two matching lyric displays, or three including chords. This is remembered until you change Display settings.
+2. **Choose your displays:** select one display, two matching lyric displays, or three including chords. This is remembered until you change Display settings.
 3. **Prepare content:** use Songs, Scriptures or Animations to create/save content. Songs have paired lyrics and chord slides. Add a background, moving effect or your own media.
 4. **Save a service:** choose **Services → New service → Add content**, arrange the running order and save.
 5. **Present:** choose **Open presenter**, open your output windows in Connections, then **Go Live** and show your first slide. Preview stays private; the shared controls keep the outputs together.
@@ -48,6 +50,6 @@ Desktop Lucent checks GitHub for newer downloads when online. Choose **Download 
 
 ## More information
 
-[Download help](docs/DOWNLOADS.md) · [Display setup](DISPLAY-SETUP.md) · [Developer/build notes](docs/TECHNICAL-NOTES.md) · [Verification evidence](RELEASE-VERIFICATION-2026-12-02.md) · [MIT license](LICENSE)
+[Download help](docs/DOWNLOADS.md) · [Display setup](DISPLAY-SETUP.md) · [Security and network safety](SECURITY.md) · [Developer/build notes](docs/TECHNICAL-NOTES.md) · [Verification evidence](RELEASE-VERIFICATION-2026-12-02.md) · [MIT license](LICENSE)
 
 Contributions and reproducible bug reports are welcome. Dependencies and bundled content retain their own licenses; see [third-party notices](THIRD-PARTY-NOTICES.md).

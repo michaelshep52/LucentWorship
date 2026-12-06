@@ -26,6 +26,13 @@ function memoryDriver() {
 const options = { now: () => '2026-11-15T00:00:00.000Z' };
 const create = () => createLocalLibrary(memoryDriver(), options);
 
+test('deeply nested input fails explicitly and leaves the saved document intact',async()=>{
+ const library=create();await library.save('songs','safe',{title:'Retain me'},{expectedRevision:0});
+ const document={title:'Unsafe nesting'};let cursor=document;for(let index=0;index<502;index++){cursor.child={};cursor=cursor.child;}
+ await assert.rejects(library.save('songs','safe',document,{expectedRevision:1}),/nesting.*safety limit/);
+ const saved=await library.get('songs','safe');assert.equal(saved.revision,1);assert.equal(saved.document.title,'Retain me');
+});
+
 test('creates and reads a local library without any network or login adapter', async () => {
   const library = create();
   const record = await library.save('songs', 'one', { title: 'Test', sections: [] }, { expectedRevision: 0 });

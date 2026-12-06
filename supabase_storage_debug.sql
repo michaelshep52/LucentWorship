@@ -1,3 +1,7 @@
+-- LEGACY UNSAFE DEMO/DEBUG SCRIPT — DO NOT APPLY TO A LIVE BACKEND.
+-- Broad access policies in this file are not part of the local-first runtime.
+-- Deployment state is unknown; obtain a separate security-reviewed migration.
+
 -- Run this in Supabase SQL Editor if media uploads still fail after supabase_setup.sql.
 -- It shows whether the media bucket and storage policies were actually installed.
 

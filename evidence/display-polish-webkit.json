@@ -1,0 +1,16 @@
+{
+  "status": "passed",
+  "date": "2026-12-03T02:18:45.668Z",
+  "results": [
+    "desktop-light cards and connection guide fit without horizontal overflow",
+    "desktop-dark cards and connection guide fit without horizontal overflow",
+    "tablet cards and connection guide fit without horizontal overflow",
+    "phone-light cards and connection guide fit without horizontal overflow",
+    "phone-dark cards and connection guide fit without horizontal overflow",
+    "desktop-zoom cards and connection guide fit without horizontal overflow"
+  ],
+  "errors": [],
+  "limits": [
+    "Synthetic library and mocked native control buttons; screenshots verify layout, not physical casting."
+  ]
+}

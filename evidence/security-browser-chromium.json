@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-03T03:38:02.464Z",
+  "status": "passed",
+  "results": [
+    "Malicious archive is refused by the real worker before a restore action becomes available",
+    "Worker startup failure produces a recovery message and leaves the library unchanged",
+    "Refreshing after inspection failure restores the worker and successfully recovers a complete saved service",
+    "HTML-shaped imported service titles remain literal text, with no injected image or script execution"
+  ]
+}

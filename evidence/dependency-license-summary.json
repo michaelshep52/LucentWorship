@@ -1,5 +1,5 @@
 {
-  "noticeFiles": 365,
+  "noticeFiles": 366,
   "withoutStandaloneNotice": [
     "@radix-ui/number",
     "@radix-ui/react-compose-refs",

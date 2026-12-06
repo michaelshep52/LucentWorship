@@ -1,6 +1,6 @@
 import {copyFile,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import os from 'node:os';
+import os from 'node:os';import {createHash} from 'node:crypto';
 const {version}=JSON.parse(await readFile('distribution/version.json','utf8'));
 const platform=process.platform,arch=process.arch;
 const names={darwin:{arm64:'macOS-Apple-Silicon',x64:'macOS-Intel'},win32:{arm64:'Windows-ARM64',x64:'Windows-x64'},linux:{arm64:'Linux-ARM64',x64:'Linux-x64'}};
@@ -11,7 +11,20 @@ const file=`Lucent-${version}-${label}.${extension}`;
 const results=JSON.parse(await readFile(`evidence/library-desktop-${platform}-${arch}.json`,'utf8'));
 if(results.status!=='passed'||results.results.length!==4)throw Error('The native service rehearsal must pass before staging a download.');
 let modelSmoke=null;if(platform==='darwin'&&arch==='arm64'){modelSmoke=JSON.parse(await readFile('evidence/assistant-download-smoke.json','utf8'));if(modelSmoke.status!=='passed')throw Error('The installed model must pass before publishing.');}
+let secureNative=null;
+if(platform==='darwin'){
+ secureNative=JSON.parse(await readFile(`evidence/secure-native-desktop-darwin-${arch}.json`,'utf8'));
+ const resources=`release/Lucent Worship Local-darwin-${arch}/Lucent Worship Local.app/Contents/Resources`;
+ const asarHash=createHash('sha256').update(await readFile(resources+'/app.asar')).digest('hex'),helperHash=createHash('sha256').update(await readFile(resources+'/Lucent Native.app/Contents/MacOS/LucentNative')).digest('hex');
+ if(secureNative.status!=='passed'||secureNative.validationVersion!==2||!Array.isArray(secureNative.results)||secureNative.results.length<13||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
+}
+let phone=null;
+if(platform==='win32'){
+ phone=JSON.parse(await readFile(`evidence/phone-desktop-${platform}-${arch}.json`,'utf8'));
+ const asarHash=createHash('sha256').update(await readFile(`release/Lucent Worship Local-${platform}-${arch}/resources/app.asar`)).digest('hex');
+ if(phone.status!=='passed'||phone.validationVersion!==1||phone.appVersion!==version||phone.appAsarSha256!==asarHash||!Array.isArray(phone.results)||phone.results.length<9)throw Error('This exact Windows build must pass the secure phone and three-output checks.');
+}
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,secureNative,securePhone:phone,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);

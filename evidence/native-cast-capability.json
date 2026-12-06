@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-02",
+  "runtime": "Electron 45.5.0 macOS arm64",
+  "probe": "Hidden disposable window, debugger.attach then Cast.enable",
+  "result": "Cast.enable was not found",
+  "nativeUniversalCasting": false,
+  "scope": "No receivers contacted; user library not accessed"
+}

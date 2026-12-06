@@ -1,3 +1,7 @@
+const {createNativeAirPlay}=require('./native-airplay.cjs');
+const {ensurePhoneIdentity,trustDownloadHandler,privateIP}=require('./secure-phone.cjs');
+const {systemDisplayURL,chromeLaunch,browserCastURL}=require('./display-connections.cjs');
+const {execFile,spawn}=require('node:child_process');
 const { app, BrowserWindow, dialog, session, ipcMain, screen, shell } = require('electron');
 const path = require('node:path');
 const { startLocalServer } = require('./server.cjs');
@@ -6,26 +10,43 @@ const os=require('node:os');
 const {networkAddresses}=require('./network.cjs');
 const {readHubSettings,writeHubSettings}=require('./settings.cjs');
 const {createAssistant}=require('./assistant.cjs');
-const {existsSync}=require('node:fs');
+const {existsSync,chmodSync}=require('node:fs');
 const {verifyBundledShell}=require('./integrity.cjs');
 const {createUpdateChecker}=require('./updates.cjs');
 // Test runs use an isolated profile, never the operator's real library.
 if (process.env.LUCENT_TEST_PROFILE) app.setPath('userData', process.env.LUCENT_TEST_PROFILE);
-let operator, server, lanServer, hub, createOperator, assistant; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
+let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (operator) { operator.restore(); operator.focus(); } else if(createOperator) createOperator(); });
   app.whenReady().then(async () => {
+    if(process.platform!=='win32')try{chmodSync(app.getPath('userData'),0o700);}catch{}
     const localFiles=verifyBundledShell(path.join(__dirname,'dist'));
     const assistantDirectory=app.isPackaged?path.join(process.resourcesPath,'local-assistant'):path.join(__dirname,'../release/local-assistant');
     assistant=createAssistant({directory:existsSync(path.join(assistantDirectory,'manifest.json'))?assistantDirectory:null,isLive:()=>hub?.isLive()});
-    try { hub=createHub({assistant,onDisplayCountChange:async count=>{if(count===2){const third=outputWindows.get('tv3');if(third&&!third.isDestroyed())third.close();}},directory:path.join(app.getPath('userData'),'hub'),openDisplays:async(links,{count=3}={})=>{if(count===2){const third=outputWindows.get('tv3');if(third&&!third.isDestroyed())third.close();}for(const[name,key]of [['tv1',links.audience],['tv2',links.audience],...(count===3?[['tv3',links.aux]]:[])])await openDisplayWindow(origin+'/local-display#'+new URLSearchParams({key,screen:name,hub:origin}),name);if(operator){operator.restore();operator.focus();}}}); } catch {}
-    server = await startLocalServer(path.join(__dirname, 'dist'),47831,{allowedHosts:['*'],requestHandler:hub?hubHttpHandler(hub):null});
+    try { hub=createHub({assistant,onDisplayCountChange:async count=>{if(airplay?.status().outputs.length&&airplay.status().outputs.length!==count)await airplay.stop();for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}},directory:path.join(app.getPath('userData'),'hub'),openDisplays:async(links,{count=3}={})=>{for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}for(const[name,key]of [['tv1',links.audience],...(count>=2?[['tv2',links.audience]]:[]),...(count===3?[['tv3',links.aux]]:[])])await openDisplayWindow(origin+'/local-display#'+new URLSearchParams({key,screen:name,hub:origin}),name);if(operator){operator.restore();operator.focus();}}}); } catch {}
+    server = await startLocalServer(path.join(__dirname, 'dist'),47831,{allowedHosts:['*'],localPeersOnly:true,requestHandler:hub?hubHttpHandler(hub):null});
     const origin = 'http://127.0.0.1:47831';
     // The packaged app owns this profile/origin and its bundled launch files.
     // Retire browser launch caches without touching IndexedDB, localStorage or pairing.
     await session.defaultSession.clearStorageData({origin,storages:['serviceworkers','cachestorage']});
-    const startPhoneAccess=async()=>{if(!hub)throw new Error('Hub storage is unavailable. Local library data is still available.');if(!lanServer)lanServer=await startLocalServer(path.join(__dirname,'dist'),47832,{host:'0.0.0.0',allowedHosts:['*'],requestHandler:hubHttpHandler(hub)});lanEnabled=true;lanError='';};
+    const secureNetworks=()=>networkAddresses(os.networkInterfaces(),47833).filter(network=>privateIP(new URL(network.url).hostname)).map(network=>({...network,url:network.url.replace('http:','https:')}));
+    const startPhoneAccess=async()=>{if(!hub)throw new Error('Hub storage is unavailable. Local library data is still available.');
+      const networks=secureNetworks(),nextIdentity=ensurePhoneIdentity(app.getPath('userData'),networks.map(network=>new URL(network.url).hostname));
+      if(!lanServer){lanServer=await startLocalServer(path.join(__dirname,'dist'),47833,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,tlsOptions:nextIdentity.tlsOptions,requestHandler:hubHttpHandler(hub,{minimumCredentialGeneration:2})});}
+      else lanServer.setSecureContext(nextIdentity.tlsOptions);
+      phoneIdentity=nextIdentity;
+      if(!trustServer)try{trustServer=await startLocalServer(path.join(__dirname,'dist'),47832,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:trustDownloadHandler(phoneIdentity)});}catch(error){lanServer.close();lanServer=null;throw error;}
+      lanEnabled=true;lanError='';};
+    const refreshPhoneAccess=async()=>{
+      let networks=lanServer?.listening?secureNetworks():[];
+      if(lanServer?.listening){const hosts=[...new Set(['127.0.0.1',...networks.map(network=>new URL(network.url).hostname)])].sort();
+        if(!phoneIdentity||JSON.stringify(phoneIdentity.hosts)!==JSON.stringify(hosts)||Date.parse(phoneIdentity.certExpires)<Date.now()+86400000)try{await startPhoneAccess();}catch{networks=[];lanError='Secure phone setup could not refresh for this network. Retry starting phone access; your local library was retained.';}
+      }
+      return networks;
+    };
+    const phoneRefreshTimer=setInterval(()=>{void refreshPhoneAccess().catch(()=>{});},30000);phoneRefreshTimer.unref();app.once('will-quit',()=>clearInterval(phoneRefreshTimer));
+    const securePhoneInfo=()=>phoneIdentity?{label:phoneIdentity.label,fingerprint:phoneIdentity.fingerprint,expires:phoneIdentity.expires,setupPort:47832,securePort:47833}:null;
     rememberPhoneAccess=readHubSettings(app.getPath('userData')).rememberPhoneAccess;
     if(rememberPhoneAccess)try{await startPhoneAccess();}catch(error){lanError='Phone access could not start. Check port 47832 and retry in Connection setup. '+error.message;}
 
@@ -33,18 +54,22 @@ else {
       try { const parsed = new URL(url); return parsed.origin === origin && /^\/local-(library|audience|display)\/*$/.test(parsed.pathname) && (!parsed.search || (parsed.pathname === '/local-library' && parsed.search === '?recover=1')); }
       catch { return false; }
     };
+    session.defaultSession.setPermissionCheckHandler(()=>false);
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
     // Bundled local code only; never contact a backend or an external asset.
     session.defaultSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith(origin + '/') && !details.url.startsWith('blob:' + origin + '/') && !details.url.startsWith('data:') }));
-    const tvSession=session.fromPartition('persist:lucent-tv');tvSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));tvSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!details.url.startsWith(origin+'/')&&!details.url.startsWith('blob:'+origin+'/')&&!details.url.startsWith('data:')}));
+    const tvSession=session.fromPartition('persist:lucent-tv');tvSession.setPermissionCheckHandler(()=>false);tvSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));tvSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!details.url.startsWith(origin+'/')&&!details.url.startsWith('blob:'+origin+'/')&&!details.url.startsWith('data:')}));
     app.on('web-contents-created', (_event, contents) => {
       contents.on('did-create-window',(child,details)=>{const parsed=new URL(details.url);const name=new URLSearchParams(parsed.hash.slice(1)).get('screen') || 'audience'; if(['tv1','tv2','tv3','audience'].includes(name)){outputWindows.set(name,child);child.on('closed',()=>{if(outputWindows.get(name)===child)outputWindows.delete(name);});}});
+      contents.on('will-attach-webview',event=>event.preventDefault());
+      contents.on('will-frame-navigate',event=>{if(!permitted(event.url))event.preventDefault();});
+      contents.on('will-redirect',(event,url)=>{if(!permitted(event.url||url))event.preventDefault();});
       contents.on('will-navigate', (event, url) => { if (!permitted(url)) event.preventDefault(); });
       contents.setWindowOpenHandler(({ url }) => permitted(url) && ['/local-audience','/local-display'].includes(new URL(url).pathname)
         ? { action:'allow', outlivesOpener:true, overrideBrowserWindowOptions: { width:1280, height:720, autoHideMenuBar:true, webPreferences: { nodeIntegration:false, contextIsolation:true, sandbox:true, backgroundThrottling:false, preload:path.join(__dirname,'preload.cjs'), ...(new URL(url).pathname==='/local-display'?{partition:'persist:lucent-tv'}:{}) } } }
         : { action:'deny' });
     });
-    const trusted=event=>{if(!operator||event.sender!==operator.webContents||new URL(event.senderFrame.url).origin!==origin||new URL(event.senderFrame.url).pathname!=='/local-library')throw new Error('Only the local operator can use desktop controls.');};
+    const trusted=event=>{if(!operator||event.sender!==operator.webContents||event.senderFrame!==operator.webContents.mainFrame||new URL(event.senderFrame.url).origin!==origin||new URL(event.senderFrame.url).pathname!=='/local-library')throw new Error('Only the local operator can use desktop controls.');};
     ipcMain.handle('lucent:hub-request',async(event,args)=>{
       try{const senderURL=new URL(event.senderFrame.url);if(senderURL.origin===origin&&senderURL.pathname==='/local-display'&&['info','display.read','display.pair','media.stat','media.get'].includes(args.operation)){}else trusted(event);const target=new URL(args.url);if(!['http:','https:'].includes(target.protocol)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw new Error('Use a hub address only.');
        const operations=['media.stat','media.get','media.put','display.read','display.pair','info','pair','pair.create','viewers.create','viewers.revoke','inventory','document.get','document.put','host.open-displays','display.setup.get','display.setup.set','assistant.status','assistant.plan','assistant.cancel','live.start','live.publish','live.stop','live.status'];if(!operations.includes(args.operation))throw new Error('Unknown hub action.');
@@ -54,15 +79,40 @@ else {
       }catch{return {error:'Hub connection failed. Check the address, pairing and network.',status:503};}
     });
     const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:()=>Boolean(hub?.isLive()),openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
+    ipcMain.handle('lucent:device-access',(event,{operation,args={}})=>{trusted(event);if(operation==='list')return hub.listDevices(args.credential);if(operation==='revoke')return hub.revokeDevice(args.id,args.credential);throw Error('Unknown device access action.');});
     ipcMain.handle('lucent:updates',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return updates.status();if(operation==='check')return updates.check({automatic:args.automatic===true});if(operation==='settings')return updates.settings(args.enabled);if(operation==='dismiss')return updates.dismiss();if(operation==='download')return updates.open();if(operation==='notes')return updates.open(true);throw Error('Unknown update action.');});
     ipcMain.handle('lucent:display-setup',async(event,{operation,args})=>{trusted(event);if(operation==='get')return hub.getDisplaySetup();if(operation==='set')return hub.setDisplaySetup(args);throw Error('Unknown display setup action.');});
     ipcMain.handle('lucent:assistant',async(event,{operation,args})=>{trusted(event);if(operation==='status')return assistant.status();if(operation==='cancel')return assistant.cancel();if(operation==='plan')return assistant.plan(args);throw Error('Unknown assistant action.');});
-    ipcMain.handle('lucent:enable-hub',async(event,options={})=>{trusted(event);await startPhoneAccess();rememberPhoneAccess=options.rememberPhoneAccess===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});const networks=networkAddresses(os.networkInterfaces(),47832);return {url:origin,code:hub.createPairCode(),addresses:networks.map(network=>network.url),networks,rememberPhoneAccess};});
-    ipcMain.handle('lucent:offline-status',event=>{trusted(event);return localFiles;});
+    ipcMain.handle('lucent:enable-hub',async(event,options={})=>{trusted(event);await startPhoneAccess();rememberPhoneAccess=options.rememberPhoneAccess===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});let paired=false;if(options.credential)try{hub.listDevices(options.credential);paired=true;}catch{}const networks=secureNetworks();return {securePhone:securePhoneInfo(),url:origin,paired,code:paired?null:hub.createPairCode(),addresses:networks.map(network=>network.url),networks,rememberPhoneAccess};});
+    airplay=createNativeAirPlay({
+      helper:path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'../release/native'),'Lucent Native.app/Contents/MacOS/LucentNative'),
+      root:path.join(__dirname,'dist'),networks:()=>networkAddresses(os.networkInterfaces(),47834),
+      onDiagnostic:process.env.LUCENT_TEST_PROFILE?value=>{globalThis.nativeCastTestDiagnostic=value;}:null,
+      createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys),
+      createRenderer:async(role,key,onPaint,onCrash)=>{
+        const renderer=new BrowserWindow({show:false,width:1280,height:720,webPreferences:{session:tvSession,nodeIntegration:false,contextIsolation:true,sandbox:true,backgroundThrottling:false,offscreen:true,additionalArguments:['--lucent-video-encoder'],preload:path.join(__dirname,'preload.cjs')}});
+        const web=renderer.webContents;web.setFrameRate(10);
+        web.on('paint',(_event,_dirty,image)=>{try{onPaint(image.resize({width:1280,height:720}).toBitmap({scaleFactor:1}));}catch{onCrash();}});
+        web.on('render-process-gone',onCrash);renderer.on('unresponsive',onCrash);
+        try{await renderer.loadURL(origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'}));}
+        catch(error){if(!renderer.isDestroyed())renderer.destroy();throw error;}
+        return {
+          probe:()=>new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(Error('Video renderer timed out.')),1500);
+            web.executeJavaScript(`Boolean(window.lucentDesktop?.isVideoEncoder && document.querySelector('[aria-label="display program"]'))`).then(value=>{clearTimeout(timer);resolve(value===true);},error=>{clearTimeout(timer);reject(error);});
+          }),
+          close:()=>{if(!renderer.isDestroyed())renderer.destroy();},
+        };
+      },
+    });
+    ipcMain.handle('lucent:native-airplay',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return airplay.status();if(operation==='stop'){await airplay.stop();return airplay.status();}if(operation==='start'){if(hub.getDisplaySetup().count!==args.count)throw Error('Save your display layout before starting wireless outputs.');return airplay.start(args);}throw Error('Unknown wireless display action.');});
+    ipcMain.handle('lucent:save-phone-certificate',async(event,kind)=>{trusted(event);if(!phoneIdentity)throw Error('Start secure phone access first.');if(!['ios','certificate'].includes(kind))throw Error('Choose a certificate format.');const result=await dialog.showSaveDialog(operator,{title:'Save public phone setup certificate',defaultPath:path.join(app.getPath('downloads'),kind==='ios'?'Lucent-phone.mobileconfig':'Lucent-phone.cer')});if(result.canceled)return false;require('node:fs').writeFileSync(result.filePath,kind==='ios'?phoneIdentity.profile:phoneIdentity.certificate,{mode:0o600});return true;});
+    ipcMain.handle('lucent:offline-status' ,event=>{trusted(event);return localFiles;});
     ipcMain.handle('lucent:remember-phone-access',(event,value)=>{trusted(event);rememberPhoneAccess=value===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});return {rememberPhoneAccess};});
-    ipcMain.handle('lucent:network-status',event=>{trusted(event);return {enabled:Boolean(lanServer?.listening),networks:lanServer?.listening?networkAddresses(os.networkInterfaces(),47832):[],rememberPhoneAccess,error:lanError};});
-    ipcMain.handle('lucent:disable-hub',async event=>{trusted(event);rememberPhoneAccess=false;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess:false});if(lanServer){await new Promise((resolve,reject)=>{lanServer.close(error=>error?reject(error):resolve());lanServer.closeIdleConnections?.();});lanServer=null;}lanEnabled=false;return {enabled:false};});
-    ipcMain.handle('lucent:open-browser-display',async(event,url)=>{trusted(event);const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password||parsed.pathname!=='/local-display'||parsed.search||!/^[a-f0-9]{64}$/.test(new URLSearchParams(parsed.hash.slice(1)).get('key')||''))throw new Error('Use a read-only Lucent display link.');await shell.openExternal(parsed.toString());return true;});
+    ipcMain.handle('lucent:network-status',async event=>{trusted(event);return {enabled:Boolean(lanServer?.listening),networks:await refreshPhoneAccess(),securePhone:securePhoneInfo(),rememberPhoneAccess,error:lanError};});
+    ipcMain.handle('lucent:disable-hub',async event=>{trusted(event);rememberPhoneAccess=false;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess:false});if(lanServer){await new Promise((resolve,reject)=>{lanServer.close(error=>error?reject(error):resolve());lanServer.closeAllConnections?.();});lanServer=null;}if(trustServer){trustServer.closeAllConnections?.();await new Promise(resolve=>trustServer.close(resolve));trustServer=null;}lanEnabled=false;return {enabled:false};});
+    ipcMain.handle('lucent:system-displays',async event=>{trusted(event);await shell.openExternal(systemDisplayURL(process.platform));return true;});
+    ipcMain.handle('lucent:open-browser-display',async(event,url)=>{trusted(event);const launch=chromeLaunch(browserCastURL(url,{origin,localOrigins:secureNetworks().map(value=>new URL(value.url).origin)}));try{if(process.platform==='darwin')await new Promise((resolve,reject)=>execFile(launch.file,launch.args,{timeout:10000},error=>error?reject(error):resolve()));else await new Promise((resolve,reject)=>{const child=spawn(launch.file,launch.args,{detached:true,stdio:'ignore'});child.once('error',reject);child.once('spawn',()=>{child.unref();resolve();});});}catch{throw Error('Could not open Google Chrome. Install Chrome to use Google Cast, or choose a browser receiver.');}return true;});
     const openDisplayWindow=async(url,name)=>{const parsed=new URL(url);if(!permitted(url)||parsed.pathname!=='/local-display'||!['tv1','tv2','tv3'].includes(name))throw new Error('Invalid display window.');
       const previous=outputWindows.get(name),bounds=previous&&!previous.isDestroyed()?previous.getBounds():null,fullscreen=previous&&!previous.isDestroyed()?previous.isFullScreen():false;if(previous&&!previous.isDestroyed())previous.close();
       const displayTitle=name==='tv3'?'Lucent • Display 3 — Lyrics + chords':`Lucent • Display ${name.slice(-1)} — Lyrics`;
@@ -79,5 +129,6 @@ else {
   }).catch(error => { dialog.showErrorBox('Lucent could not start', `${error.message}\nClose any other program using local port 47831 and reopen Lucent. Local library data was not changed.`); app.exit(1); });
   app.on('window-all-closed', () => {if(!lanEnabled)app.quit();});
   app.on('activate',()=>{if(!operator&&createOperator)createOperator();});
-  app.on('will-quit', () => {assistant?.stop();server?.close();lanServer?.close();hub?.close();});
+  let finishingQuit=false;app.on('before-quit',event=>{if(!finishingQuit&&airplay){event.preventDefault();finishingQuit=true;airplay.stop().finally(()=>app.quit());}});
+  app.on('will-quit', () => {assistant?.stop();server?.close();lanServer?.close();trustServer?.close();hub?.close();});
 }

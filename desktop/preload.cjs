@@ -1,5 +1,9 @@
 const {contextBridge,ipcRenderer}=require('electron');
 contextBridge.exposeInMainWorld('lucentDesktop',{
+  isVideoEncoder:process.argv.includes('--lucent-video-encoder'),
+  nativeAirPlay:(operation,args)=>ipcRenderer.invoke('lucent:native-airplay',{operation,args}),
+  savePhoneCertificate:kind=>ipcRenderer.invoke('lucent:save-phone-certificate',kind),
+  deviceAccess:(operation,args)=>ipcRenderer.invoke('lucent:device-access',{operation,args}),
   updates:(operation,args)=>ipcRenderer.invoke('lucent:updates',{operation,args}),
   displaySetup:(operation,args)=>ipcRenderer.invoke('lucent:display-setup',{operation,args}),
   assistantRequest:(operation,args)=>ipcRenderer.invoke('lucent:assistant',{operation,args}),
@@ -7,6 +11,7 @@ contextBridge.exposeInMainWorld('lucentDesktop',{
   enableHub:options=>ipcRenderer.invoke('lucent:enable-hub',options),
   disableHub:()=>ipcRenderer.invoke('lucent:disable-hub'),
   rememberPhoneAccess:value=>ipcRenderer.invoke('lucent:remember-phone-access',value),
+  systemDisplays:()=>ipcRenderer.invoke('lucent:system-displays'),
   openBrowserDisplay:url=>ipcRenderer.invoke('lucent:open-browser-display',url),
   offlineStatus:()=>ipcRenderer.invoke('lucent:offline-status'),
   networkStatus:()=>ipcRenderer.invoke('lucent:network-status'),
