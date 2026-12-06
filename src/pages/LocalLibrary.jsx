@@ -21,6 +21,8 @@ import LocalHubPanel from '../components/LocalHubPanel';
 import LocalSongOverview from '../components/LocalSongOverview';
 import LocalBackgroundPicker from '../components/LocalBackgroundPicker';
 import ServicePackageTools from '../components/ServicePackageTools';
+import SongImport from '../components/SongImport';
+import SongLyricDeckEditor from '../components/SongLyricDeckEditor';
 import {ensureLocalMedia} from '../lib/local-media';
 
 const buttonStyle = 'rounded border border-slate-500 px-3 py-2 disabled:opacity-40';
@@ -39,11 +41,12 @@ export default function LocalLibrary() {
   const visibleSongs = useMemo(() => filterLocalSongs(songs, search, songStatus), [songs, search, songStatus]);
   const [freeSongsOpen,setFreeSongsOpen]=useState(false),[freeSongBusy,setFreeSongBusy]=useState(false),[songAiOpen,setSongAiOpen]=useState(false),[songAiBusy,setSongAiBusy]=useState(false);
   const [record, setRecord] = useState(null);
+  const [importOpen, setImportOpen] = useState(false), [importBusy, setImportBusy] = useState(false);
   const [draft, setDraft] = useState(() => songEditorDraft());
   const [rehearsal, setRehearsal] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [operationBusy, setBusy] = useState(false);
-  const [mediaBusy,setMediaBusy]=useState(false);const busy=operationBusy||mediaBusy||songAiBusy;
+  const [mediaBusy,setMediaBusy]=useState(false);const busy=operationBusy||mediaBusy||songAiBusy||importBusy;
   const [message, setMessage] = useState('Opening local storage…');
   const [error, setError] = useState('');
   const [restore, setRestore] = useState(null);
@@ -148,9 +151,12 @@ export default function LocalLibrary() {
     setRehearsal(buildSongRehearsal(document,parseSectionOrder(draft.rehearsalOrder,document.sections.length),{requireChords:true}));
   }); }
 
+  const importAction = <button className="composer-button composer-ai" disabled={!library || busy || dirty || workspaceState.dirty || workspaceState.busy} onClick={() => setImportOpen(true)}>Import</button>;
+
   if (rehearsal) return <LocalRehearsal rehearsal={rehearsal} library={library} onClose={() => setRehearsal(null)} />;
 
   return <main data-theme={theme} className={workspaceState.live ? 'local-app min-h-screen' : 'local-app local-preparation min-h-screen'}>
+    {importOpen && <SongImport library={library} currentRecord={songEditorOpen ? record : null} onBusy={setImportBusy} onClose={() => setImportOpen(false)} onSaved={async row => { await refresh(); setImportOpen(false); choose(row); setMessage('Import saved on this device. The lyrics and chord chart are editable and available offline.'); }}/>}
     <div className={workspaceState.live ? '' : 'local-preparation-shell'}>{songAiOpen&&<ContentPickerDialog title="Build song with AI" locked={songAiBusy} onClose={()=>setSongAiOpen(false)}><ServiceAssistant purpose="song" library={library} onBusy={setSongAiBusy} actionLabel="Open song" onAdd={async row=>{await refresh();setSongAiOpen(false);choose(row);}}/></ContentPickerDialog>}{freeSongsOpen&&<ContentPickerDialog title="Find free songs" busy={freeSongBusy} onClose={()=>setFreeSongsOpen(false)}><FreeSongPicker library={library} onBusy={setFreeSongBusy} onSaved={async row=>{await refresh();setFreeSongsOpen(false);choose(row);}}/></ContentPickerDialog>}
       <div hidden={workspaceState.live}><header className="local-preparation-header"><div className="local-app-heading"><div className="local-brand"><img className="local-brand-mark" src="/lucent-mark.svg" alt=""/><div><h1 aria-label="Lucent local library" className="text-2xl font-semibold">Lucent Worship</h1><p>Your service. Ready when you are.</p></div></div><div className="local-heading-actions"><DisplaySetup firstLaunch disabled={dirty||busy||workspaceState.dirty||workspaceState.busy}/><LocalAppearance theme={theme} onChange={changeTheme} /><LocalUpdates live={workspaceState.live||Boolean(rehearsal)} busy={dirty||busy||workspaceState.dirty||workspaceState.busy}/></div></div>
         <LocalOfflineSetup library={library} dirty={dirty || workspaceState.dirty} />
@@ -173,7 +179,7 @@ export default function LocalLibrary() {
         <button className={buttonStyle} disabled={busy} onClick={() => setRestore(null)}>Cancel restore</button>
       </section>}
       </div>
-      {view==='songs'&&songEditorOpen&&<section className="library-purpose" aria-label="Song library purpose"><span className="composer-eyebrow">CONTENT LIBRARY</span><h2>Songs for your services</h2><p>Save lyrics and their matching chords here. Add a saved song to a service to include it in the live running order.</p></section>}{view !== 'songs' ? <LocalServiceWorkspace key={view+'-'+sectionVisit} library={library} collection={view==='animations'?'presentations':view} contentSection={view==='animations'?'animations':'scriptures'} onStatus={setWorkspaceState} /> : !songEditorOpen?<SavedContentList extraAction={<><button className="composer-button composer-ai" disabled={!library||busy||dirty} onClick={()=>setSongAiOpen(true)}>Build song with AI</button><button className="composer-button" disabled={!library||busy||dirty} onClick={()=>setFreeSongsOpen(true)}>Find free songs</button></>} title="Songs" singular="song" section="songs" description="Your saved songs, ready to add to a service. Open one to edit its lyrics and chords." rows={songs} busy={!library||busy} onCreate={()=>choose(null)} onOpen={choose} onArchive={song=>archive(song,!song.deleted)}/>:<><button className="composer-button library-back" disabled={busy||dirty} onClick={()=>setSongEditorOpen(false)}>← All songs</button><div className="local-song-workbench">
+      {view==='songs'&&songEditorOpen&&<section className="library-purpose" aria-label="Song library purpose"><span className="composer-eyebrow">CONTENT LIBRARY</span><h2>Songs for your services</h2><p>Save lyrics and their matching chords here. Add a saved song to a service to include it in the live running order.</p></section>}{view !== 'songs' ? <LocalServiceWorkspace key={view+'-'+sectionVisit} library={library} collection={view==='animations'?'presentations':view} contentSection={view==='animations'?'animations':'scriptures'} onStatus={setWorkspaceState} /> : !songEditorOpen?<SavedContentList extraAction={<>{importAction}<button className="composer-button composer-ai" disabled={!library||busy||dirty} onClick={()=>setSongAiOpen(true)}>Build song with AI</button><button className="composer-button" disabled={!library||busy||dirty} onClick={()=>setFreeSongsOpen(true)}>Find free songs</button></>} title="Songs" singular="song" section="songs" description="Your saved songs, ready to add to a service. Open one to edit its lyrics and chords." rows={songs} busy={!library||busy} onCreate={()=>choose(null)} onOpen={choose} onArchive={song=>archive(song,!song.deleted)}/>:<><div className="composer-actions"><button className="composer-button library-back" disabled={busy||dirty} onClick={()=>setSongEditorOpen(false)}>← All songs</button>{importAction}</div><div className="local-song-workbench">
         <aside className="space-y-3"><h2 className="text-xl">Songs</h2>{!songs.length && <p className="text-slate-400">No local songs yet.</p>}
           <label className="block">Search local songs<input className={inputStyle} type="search" maxLength={200} value={search} onChange={event => setSearch(event.target.value)} placeholder="Title, artist or lyric words" /></label>
           <label className="block">Show<select className={inputStyle} value={songStatus} onChange={event => setSongStatus(event.target.value)}><option value="all">All songs</option><option value="active">Active songs</option><option value="archived">Archived songs</option></select></label>
@@ -190,14 +196,17 @@ export default function LocalLibrary() {
           <fieldset disabled={!library || busy} className="space-y-4">
             <label className="block">Title<input autoFocus className={inputStyle} value={draft.title} onChange={event => edit('title', event.target.value)} required /></label>
             <LocalBackgroundPicker key={record?.id||'new'} onBusyChange={setMediaBusy} style={draft.backgroundStyle||{}} disabled={busy} onChange={style=>edit('backgroundStyle',style)}/><ServicePackageTools serviceOnly library={library} record={record} disabled={busy||dirty||!record}/><label className="block">Artist / writer<input className={inputStyle} value={draft.artist} onChange={event => edit('artist', event.target.value)}/></label>
+            {draft.lyricDeck && <SongLyricDeckEditor deck={draft.lyricDeck} onChange={value => edit('lyricDeck', value)} inputClass={inputStyle} buttonClass={buttonStyle}/>}
+            {draft.lyricDeck && <h3>Full source chord chart · preserved separately</h3>}
             {draft.sections.map((section, index) => <section key={index} className="rounded border border-slate-700 p-3 space-y-2">
               <label className="block">Section {index + 1} label<input className={inputStyle} value={section.label || ''} onChange={event => editSection(index, 'label', event.target.value)}/></label>
               <label className="block">Lyrics<textarea aria-label="Lyrics" className={inputStyle} rows={6} value={section.lyrics} onChange={event => editSection(index, 'lyrics', event.target.value)}/></label>
-              <label className="block">Lyrics + chords for display 3<textarea aria-label="Lyrics + chords for display 3" className={inputStyle} maxLength={2000} rows={4} value={section.musician_text || ''} onChange={event => editSection(index, 'musician_text', event.target.value)}/></label>
+              <label className="block">Lyrics + chords for display 3<textarea aria-label="Lyrics + chords for display 3" className={inputStyle + ' song-import-monospace'} maxLength={2000} rows={4} value={section.musician_text || ''} onChange={event => editSection(index, 'musician_text', event.target.value)}/></label>
               <p className="text-sm text-slate-400">Each song needs two parallel versions: lyrics for displays 1 + 2, and lyrics with chords for display 3. You can save an unfinished draft; add chords before adding it to a service or rehearsing. For a section with multiple lyric pages, separate matching chord pages with a line containing ---.</p>
             </section>)}
             <label className="block">Rehearsal order (optional, e.g. 1,2,1,2)
-              <input className={inputStyle} value={draft.rehearsalOrder} onChange={event => edit('rehearsalOrder', event.target.value)} placeholder="Blank uses sections in the order shown" />
+              <input className={inputStyle} disabled={Boolean(draft.lyricDeck)} value={draft.rehearsalOrder} onChange={event => edit('rehearsalOrder', event.target.value)} placeholder="Blank uses sections in the order shown" />
+              {draft.lyricDeck && <span>Attached lyric slides set the live order. Switch to chord-chart pages to use a section order.</span>}
               <span className="block text-sm text-slate-400">Saved with this song on this device. Uses these section numbers, not imported arrangement metadata. Repeated numbers repeat a chorus or verse.</span>
             </label>
             <button type="button" className={buttonStyle} onClick={previewRehearsal}>Rehearse current draft</button>{' '}

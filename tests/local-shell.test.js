@@ -14,6 +14,7 @@ test('offline build follows only static entry and explicit local route graphs', 
     'audience.js':chunk('audience.js',{facadeModuleId:'/src/pages/LocalAudience.jsx'}),
     'display.js':chunk('display.js',{facadeModuleId:'/src/pages/LocalDisplay.jsx'}),
     'assets/service-archive-worker-synthetic.js':{type:'asset',fileName:'assets/service-archive-worker-synthetic.js',source:'self.onmessage=()=>{}'},
+    'assets/office-song-import-worker-synthetic.js':{type:'asset',fileName:'assets/office-song-import-worker-synthetic.js',source:'self.onmessage=()=>{}'},
     'repo.js':chunk('repo.js'), 'cloud.js':chunk('cloud.js'),
   };
   let output;
@@ -22,6 +23,8 @@ test('offline build follows only static entry and explicit local route graphs', 
   assert.ok(output.source.includes('/repo.js')); assert.ok(output.source.includes('/style.css'));
   assert.ok(!output.source.includes('cloud.js'));
   assert.ok(output.source.includes('/assets/service-archive-worker-synthetic.js'));
+  assert.ok(output.source.includes('/assets/office-song-import-worker-synthetic.js'));
+  const officeWorker=bundle['assets/office-song-import-worker-synthetic.js'];delete bundle['assets/office-song-import-worker-synthetic.js'];assert.throws(()=>localShellPlugin().generateBundle.handler.call({emitFile(){}},{},bundle),/Office import inspection worker/);bundle['assets/office-song-import-worker-synthetic.js']=officeWorker;
   const archiveWorker=bundle['assets/service-archive-worker-synthetic.js'];delete bundle['assets/service-archive-worker-synthetic.js'];assert.throws(()=>localShellPlugin().generateBundle.handler.call({emitFile(){}},{},bundle),/archive inspection worker/);bundle['assets/service-archive-worker-synthetic.js']=archiveWorker;
   const firstSource=output.source;
   bundle['index.html'].source='<html>second</html>';

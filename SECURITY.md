@@ -16,6 +16,8 @@ Saved content is kept in the operating system's app profile; it is **not encrypt
 
 Imports are inspected before restore, with file-name, duplicate-entry, decompression-size, document-depth and media-checksum limits. Browser ZIP inspection runs in a terminable worker. These safeguards reduce risk; do not import files from unknown sources. Full library restore requires an empty library, and service import creates a copy rather than silently overwriting saved services.
 
+Song DOCX/PPTX imports are local text extraction in a separate worker with a 15-second deadline. Office ZIPs have compressed/expanded, entry-count, XML-size and nesting limits; selected parts require consistent headers and CRC checks. DTDs/entities, external relationship resolution, macros, notes and embedded files are excluded. Imported text is rendered as text, never HTML. Same-name song imports require an explicit destination, and replacing an occupied chart/deck is opt-in with revision conflict protection. No library content is sent to Google or an AI service by this import flow.
+
 AI drafts need human review. The bundled model runs locally, cannot execute tools or control the operating system, and is refused during a live service. Its subprocess receives a restricted environment and an ephemeral private API-key file, not unrelated account credentials. Never treat AI-generated Scripture wording as an authoritative Bible translation; use offline verse lookup.
 
 ## Application safeguards

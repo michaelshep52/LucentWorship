@@ -10,4 +10,5 @@ for(const [path,expected] of Object.entries(integrity)) {
 const manifest=JSON.parse(await readFile('dist/manifest.json','utf8'));
 assert.equal(manifest.start_url,'/local-library');
 for(const file of ['/index.html','/manifest.json',...manifest.icons.map(icon=>icon.src)])assert.ok(integrity[file],'Required launch asset missing: '+file);
+assert.ok(Object.keys(integrity).some(file => /^\/assets\/office-song-import-worker-.*\.js$/.test(file)), 'Office import worker must be available after offline preparation');
 console.log('Verified final offline shell integrity and local manifest entry:',Object.keys(integrity).length,'files');

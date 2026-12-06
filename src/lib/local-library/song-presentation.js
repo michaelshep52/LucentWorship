@@ -1,5 +1,6 @@
 import { normalizeAudienceStyle } from '../audience-style.js';
 import { paginateLyrics, PRESENTATION_FONT_PX } from '../presentation-slides.js';
+import { copySongLyricDeck } from './song-lyric-deck.js';
 
 /** Rehearsal order is explicit and 1-based for people; repeated sections are allowed. */
 export function parseSectionOrder(text, sectionCount) {
@@ -12,6 +13,14 @@ export function parseSectionOrder(text, sectionCount) {
 }
 export function buildSongRehearsal(document, sectionOrder, { requireChords = false } = {}) {
   if (!document || typeof document.title !== 'string' || !document.title.trim() || !Array.isArray(document.sections)) throw new Error('A titled song with sections is required.');
+  if (document.lyric_deck) {
+    const deck = copySongLyricDeck(document.lyric_deck);
+    const slides = deck.slides.map((slide, index) => {
+      if (requireChords && !slide.blank && !slide.musician_text.trim()) throw Error(`Add matching chords for lyric slide ${index + 1} of “${document.title}” in Songs before presenting. Your full chord chart is preserved below the lyric deck.`);
+      return { id: `lyric-deck-${index}`, type: slide.blank ? 'blank' : 'text', content: slide.blank ? '' : slide.lyrics, musician_text: slide.blank ? '' : slide.musician_text, subtext: '', background_color: '#000000', font_px: PRESENTATION_FONT_PX, text_align: 'center', ...(document.background_style ? { style: normalizeAudienceStyle(document.background_style) } : {}), source_song: true, section_label: slide.label, source_section_index: 0, source_page: index + 1 };
+    });
+    return { title: document.title.trim(), slides, scope: 'text-only-rehearsal' };
+  }
   if (!Array.isArray(sectionOrder) || !sectionOrder.length || sectionOrder.length > 1000) throw new Error('Choose a rehearsal section order.');
   const slides = [];
   for (const [occurrence, index] of sectionOrder.entries()) {
@@ -20,9 +29,9 @@ export function buildSongRehearsal(document, sectionOrder, { requireChords = fal
     if (!section || typeof section.lyrics !== 'string') throw new Error(`Section ${index + 1} has invalid lyrics.`);
     const pages = paginateLyrics(section.lyrics);
     if (!pages.length) throw new Error(`Section ${index + 1} has no lyrics. Add lyrics or remove it from the rehearsal order.`);
-    const chordText = typeof section.musician_text === 'string' ? section.musician_text.trim() : '';
-    if (requireChords && !chordText) throw new Error(`Add lyrics with chords for section ${index + 1} of “${document.title}” before adding or rehearsing this song. Each lyric slide needs a matching display 3 slide.`);
-    const chordPages = chordText ? chordText.split(/^\s*---\s*$/m).map(page => page.trim()) : [];
+    const chordText = typeof section.musician_text === 'string' ? section.musician_text.replace(/^(?:[ \t]*\n)+/, '').trimEnd() : '';
+    if (requireChords && !chordText.trim()) throw new Error(`Add lyrics with chords for section ${index + 1} of “${document.title}” before adding or rehearsing this song. Each lyric slide needs a matching display 3 slide.`);
+    const chordPages = chordText ? chordText.split(/^\s*---\s*$/m).map(page => page.replace(/^(?:[ \t]*\n)+/, '').trimEnd()) : [];
     if (chordPages.length && (chordPages.length !== pages.length || chordPages.some(page => !page))) throw new Error(`Section ${index + 1} has ${pages.length} lyric pages. Separate its lyrics-with-chords into ${pages.length} matching pages using a line containing ---.`);
     for (const [pageIndex, content] of pages.entries()) {
       slides.push({

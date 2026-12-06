@@ -50,7 +50,7 @@ export function songSlides(record, makeId = () => localId()) {
   if (!record || record.deleted) throw new Error('That saved song is no longer available. Refresh the library.');
   const doc = record.document;
   const rehearsal = buildSongRehearsal(doc, parseSectionOrder(doc.lucent_rehearsal_order ?? '', doc.sections?.length), {requireChords:true});
-  return slidesCopy(rehearsal.slides.map(slide => ({ ...newLocalSlide('text', makeId()), content: slide.content, musician_text: slide.musician_text || '', source_song:true, label: `${doc.title} • ${slide.section_label} • page ${slide.source_page}`.slice(0, 200),style:slide.style||normalizeAudienceStyle() })));
+  return slidesCopy(rehearsal.slides.map(slide => ({ ...newLocalSlide(slide.type, makeId()), content: slide.content, musician_text: slide.musician_text || '', source_song:true, label: `${doc.title} • ${slide.section_label} • page ${slide.source_page}`.slice(0, 200),style:slide.style||normalizeAudienceStyle() })));
 }
 export function snapshotSetlistItem(collection, record, makeId = () => localId()) {
   if (!record || record.deleted || !identity(record.id) || !Number.isSafeInteger(record.revision) || record.revision < 1) throw new Error('Source is unavailable. Refresh the library; the existing snapshot was retained.');
