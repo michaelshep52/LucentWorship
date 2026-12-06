@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-06",
+  "version": "0.1.0-preview.4",
+  "sourceCommit": "65c5b16b2cedbe3d53427939d5108969ddb652e0",
+  "releaseURL": "https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.4",
+  "workflow": "https://github.com/michaelshep52/LucentWorship/actions/runs/47660668657",
+  "status": "passed",
+  "allPublicAssetChecksumsVerified": true,
+  "windows": [
+    {
+      "arch": "x64",
+      "status": "passed",
+      "os": "Windows Server 2022 Datacenter",
+      "appAsarSha256": "9b5eb8b18c0894d3c470d2c446d57afba57ebcdae48c2058f739c39528ebe8cd",
+      "helperSha256": "7c830bf4e051ff87ff9b00b2404048c59d298c2382d9baac1ef8181c3991e4dd",
+      "correctAppAndHelperArchitecture": true,
+      "guideAndDemoContentMatchPublicAssets": true,
+      "developerToolsNotBundled": true,
+      "serviceChecks": 4,
+      "phoneChecks": 9,
+      "nativeCastChecks": 9,
+      "realEncodedPixelsVerified": true
+    },
+    {
+      "arch": "ARM64",
+      "status": "passed",
+      "os": "Windows 11 Enterprise",
+      "appAsarSha256": "9b5eb8b18c0894d3c470d2c446d57afba57ebcdae48c2058f739c39528ebe8cd",
+      "helperSha256": "9dafc8983eab7328c840c1e71e508b49aa9bf96c5e200d2f7abe55d3dd390d5b",
+      "correctAppAndHelperArchitecture": true,
+      "guideAndDemoContentMatchPublicAssets": true,
+      "developerToolsNotBundled": true,
+      "serviceChecks": 4,
+      "phoneChecks": 9,
+      "nativeCastChecks": 9,
+      "realEncodedPixelsVerified": true
+    }
+  ],
+  "assets": [
+    {
+      "name": "Church-Beta-Demo.lucent.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/Church-Beta-Demo.lucent.zip",
+      "bytes": 4394,
+      "sha256": "0f19afad460eded259854af2ab7f92b82383b6c7da3793dd3f1b0d28329d2c75"
+    },
+    {
+      "name": "CHURCH-BETA.md",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/CHURCH-BETA.md",
+      "bytes": 5214,
+      "sha256": "e563d591f3dab139acd65459671e68f4ad79ccb2d6745a7891c83c2aad1d735a"
+    },
+    {
+      "name": "Lucent-0.1.0-preview.4-Windows-ARM64.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/Lucent-0.1.0-preview.4-Windows-ARM64.zip",
+      "bytes": 161585180,
+      "sha256": "2e739df20633f60660d4cc4796c9ccae4c6857fa127d95eafba00f919988cbe0"
+    },
+    {
+      "name": "Lucent-0.1.0-preview.4-Windows-x64.zip",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/Lucent-0.1.0-preview.4-Windows-x64.zip",
+      "bytes": 164235896,
+      "sha256": "e3d05b7b8090a071351a6404a0d0ac569ddf7339a334ee3ed0146d00873a1677"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/SHA256SUMS.txt",
+      "bytes": 663,
+      "sha256": "bc29098ee8c648e5927b228dba4664d4b2d7d834a7258e42f35feddbd2fb5c29"
+    },
+    {
+      "name": "START-HERE.html",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/START-HERE.html",
+      "bytes": 7084,
+      "sha256": "43bcf0f6a50bb21f88f06c254cdafe9637bb5f9abebc4e55d5e16ae2ee5a2f62"
+    },
+    {
+      "name": "verification-Windows-ARM64.json",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/verification-Windows-ARM64.json",
+      "bytes": 4826,
+      "sha256": "e294da11f556a689c4fac12e7871efd3038d68deb530033d792accec6e2246ae"
+    },
+    {
+      "name": "verification-Windows-x64.json",
+      "url": "https://github.com/michaelshep52/LucentWorship/releases/download/v0.1.0-preview.4/verification-Windows-x64.json",
+      "bytes": 4831,
+      "sha256": "c2f538b056550c6fb58cf704cac5615bc33d75ae0d49137dc7956a3d5fbfe9e1"
+    }
+  ],
+  "limits": [
+    "Native receiver control channels simulated; no physical Chromecast selected.",
+    "Factory authentication tested with synthetic PKI and a real TLS negative handshake; not against a genuine factory device.",
+    "Real receiver startup/CORS, buffering, venue Wi-Fi, physical phone enrollment and OS/TV restart remain to be verified."
+  ]
+}

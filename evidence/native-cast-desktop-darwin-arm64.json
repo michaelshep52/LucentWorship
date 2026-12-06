@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-06T14:15:49.347Z",
+  "status": "passed",
+  "validationVersion": 2,
+  "sourceCommit": null,
+  "appVersion": "0.1.0-preview.4",
+  "appAsarSha256": "21a27ff83bf6e9d06ab02314b41cf61efcb1ccbaecdb9af7f843d1b6cd0f3f77",
+  "helperSha256": "7d6174a04a954108dacfee1ea7c13e3f566b04e9a0b695cb73d31aafea234f23",
+  "encodedPixelsVerified": true,
+  "pixels": [
+    {
+      "role": "audience",
+      "firstPixel": [
+        16,
+        34,
+        51
+      ],
+      "whitePixels": 6009
+    },
+    {
+      "role": "aux",
+      "firstPixel": [
+        35,
+        52,
+        16
+      ],
+      "whitePixels": 6127
+    }
+  ],
+  "results": [
+    "Built-in picker assigns two lyric receivers and one chord receiver without opening Chrome; two scoped encoders do not count as physical acknowledgments",
+    "Bundled WebCodecs produces real H.264/fMP4 HLS with independently decoded lyric/chord colors and visible text",
+    "One controller blanks and restores both native video renderers while their roles remain separate",
+    "A receiver disconnect leaves the other two running; explicit reconnect restores only its assigned role",
+    "A frozen renderer stops native outputs independently of receiver RPCs and permits a clean restart",
+    "Host network loss stops native outputs; restoring the network permits explicit receiver restart",
+    "Disconnect closes encoders and scoped video service while retaining receiver choices",
+    "A receiver identity refusal rolls back partial startup instead of leaving a half-connected setup",
+    "One- and two-display setups omit chord encoders and share the lyric feed"
+  ],
+  "limits": [
+    "Real packaged renderer/encoder/HLS; receiver control channels simulated.",
+    "Factory authentication separately tested with synthetic PKI; no physical Chromecast or genuine factory device was selected.",
+    "Buffered Cast playback, real receiver CORS, launch/internet requirements and latency need hardware verification."
+  ]
+}
