@@ -23,6 +23,7 @@ import LocalBackgroundPicker from '../components/LocalBackgroundPicker';
 import ServicePackageTools from '../components/ServicePackageTools';
 import SongImport from '../components/SongImport';
 import SongLyricDeckEditor from '../components/SongLyricDeckEditor';
+import SongAppearance from '../components/SongAppearance';
 import {ensureLocalMedia} from '../lib/local-media';
 
 const buttonStyle = 'rounded border border-slate-500 px-3 py-2 disabled:opacity-40';
@@ -156,7 +157,7 @@ export default function LocalLibrary() {
   if (rehearsal) return <LocalRehearsal rehearsal={rehearsal} library={library} onClose={() => setRehearsal(null)} />;
 
   return <main data-theme={theme} className={workspaceState.live ? 'local-app min-h-screen' : 'local-app local-preparation min-h-screen'}>
-    {importOpen && <SongImport library={library} currentRecord={songEditorOpen ? record : null} onBusy={setImportBusy} onClose={() => setImportOpen(false)} onSaved={async row => { await refresh(); setImportOpen(false); choose(row); setMessage('Import saved on this device. The lyrics and chord chart are editable and available offline.'); }}/>}
+    {importOpen && <SongImport onCommitted={refresh} library={library} currentRecord={songEditorOpen ? record : null} onBusy={setImportBusy} onClose={() => setImportOpen(false)} onSaved={async row => { await refresh(); setImportOpen(false); choose(row); setMessage('Import saved on this device. The lyrics and chord chart are editable and available offline.'); }}/>}
     <div className={workspaceState.live ? '' : 'local-preparation-shell'}>{songAiOpen&&<ContentPickerDialog title="Build song with AI" locked={songAiBusy} onClose={()=>setSongAiOpen(false)}><ServiceAssistant purpose="song" library={library} onBusy={setSongAiBusy} actionLabel="Open song" onAdd={async row=>{await refresh();setSongAiOpen(false);choose(row);}}/></ContentPickerDialog>}{freeSongsOpen&&<ContentPickerDialog title="Find free songs" busy={freeSongBusy} onClose={()=>setFreeSongsOpen(false)}><FreeSongPicker library={library} onBusy={setFreeSongBusy} onSaved={async row=>{await refresh();setFreeSongsOpen(false);choose(row);}}/></ContentPickerDialog>}
       <div hidden={workspaceState.live}><header className="local-preparation-header"><div className="local-app-heading"><div className="local-brand"><img className="local-brand-mark" src="/lucent-mark.svg" alt=""/><div><h1 aria-label="Lucent local library" className="text-2xl font-semibold">Lucent Worship</h1><p>Your service. Ready when you are.</p></div></div><div className="local-heading-actions"><DisplaySetup firstLaunch disabled={dirty||busy||workspaceState.dirty||workspaceState.busy}/><LocalAppearance theme={theme} onChange={changeTheme} /><LocalUpdates live={workspaceState.live||Boolean(rehearsal)} busy={dirty||busy||workspaceState.dirty||workspaceState.busy}/></div></div>
         <LocalOfflineSetup library={library} dirty={dirty || workspaceState.dirty} />
@@ -195,14 +196,14 @@ export default function LocalLibrary() {
           <h2 className="text-xl">{record ? 'Edit song' : 'New song'}{dirty ? ' • unsaved' : ''}</h2>
           <fieldset disabled={!library || busy} className="space-y-4">
             <label className="block">Title<input autoFocus className={inputStyle} value={draft.title} onChange={event => edit('title', event.target.value)} required /></label>
-            <LocalBackgroundPicker key={record?.id||'new'} onBusyChange={setMediaBusy} style={draft.backgroundStyle||{}} disabled={busy} onChange={style=>edit('backgroundStyle',style)}/><ServicePackageTools serviceOnly library={library} record={record} disabled={busy||dirty||!record}/><label className="block">Artist / writer<input className={inputStyle} value={draft.artist} onChange={event => edit('artist', event.target.value)}/></label>
+            <SongAppearance style={draft.backgroundStyle||{}} onChange={style=>edit('backgroundStyle',style)} disabled={busy}/><LocalBackgroundPicker key={record?.id||'new'} onBusyChange={setMediaBusy} style={draft.backgroundStyle||{}} disabled={busy} onChange={style=>edit('backgroundStyle',style)}/><ServicePackageTools serviceOnly library={library} record={record} disabled={busy||dirty||!record}/><label className="block">Artist / writer<input className={inputStyle} value={draft.artist} onChange={event => edit('artist', event.target.value)}/></label>
             {draft.lyricDeck && <SongLyricDeckEditor deck={draft.lyricDeck} onChange={value => edit('lyricDeck', value)} inputClass={inputStyle} buttonClass={buttonStyle}/>}
             {draft.lyricDeck && <h3>Full source chord chart · preserved separately</h3>}
             {draft.sections.map((section, index) => <section key={index} className="rounded border border-slate-700 p-3 space-y-2">
               <label className="block">Section {index + 1} label<input className={inputStyle} value={section.label || ''} onChange={event => editSection(index, 'label', event.target.value)}/></label>
               <label className="block">Lyrics<textarea aria-label="Lyrics" className={inputStyle} rows={6} value={section.lyrics} onChange={event => editSection(index, 'lyrics', event.target.value)}/></label>
               <label className="block">Lyrics + chords for display 3<textarea aria-label="Lyrics + chords for display 3" className={inputStyle + ' song-import-monospace'} maxLength={2000} rows={4} value={section.musician_text || ''} onChange={event => editSection(index, 'musician_text', event.target.value)}/></label>
-              <p className="text-sm text-slate-400">Each song needs two parallel versions: lyrics for displays 1 + 2, and lyrics with chords for display 3. You can save an unfinished draft; add chords before adding it to a service or rehearsing. For a section with multiple lyric pages, separate matching chord pages with a line containing ---.</p>
+              <p className="text-sm text-slate-400">Each song needs two parallel versions: lyrics for displays 1 + 2, and lyrics with chords for display 3. You can save an unfinished draft; add chords before adding it to a service or rehearsing. {draft.lyricDeck?'The attached lyric deck above sets the live cue order.':draft.importLayout?'Each imported chart section is one cue. Use Add section for shorter pages, or attach a lyric deck and review a split.':'For a section with multiple lyric pages, separate matching chord pages with a line containing ---.'}</p>
             </section>)}
             <label className="block">Rehearsal order (optional, e.g. 1,2,1,2)
               <input className={inputStyle} disabled={Boolean(draft.lyricDeck)} value={draft.rehearsalOrder} onChange={event => edit('rehearsalOrder', event.target.value)} placeholder="Blank uses sections in the order shown" />

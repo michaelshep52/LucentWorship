@@ -8,7 +8,7 @@ export function songEditorDraft(record = null) {
     throw new Error('This song has an unsupported structure. It is preserved in your library and backup; this editor will not rewrite it.');
   }
   if (doc.lucent_rehearsal_order !== undefined && typeof doc.lucent_rehearsal_order !== 'string') throw new Error('This song has an unsupported rehearsal order. It is preserved; this editor will not rewrite it.');
-  return { ...(doc.background_style?{backgroundStyle:normalizeAudienceStyle(doc.background_style)}:{}), title: doc.title, artist: doc.artist || '', sections: structuredClone(doc.sections), rehearsalOrder: doc.lucent_rehearsal_order || '', lyricDeck: copySongLyricDeck(doc.lyric_deck) };
+  return { ...(doc.background_style?{backgroundStyle:normalizeAudienceStyle(doc.background_style)}:{}), title: doc.title, artist: doc.artist || '', sections: structuredClone(doc.sections), rehearsalOrder: doc.lucent_rehearsal_order || '', lyricDeck: copySongLyricDeck(doc.lyric_deck), importLayout:doc.lucent_import_layout===1 };
 }
 export function songDocumentFromDraft(draft, original = {}) {
   if (typeof draft.title !== 'string' || !draft.title.trim()) throw new Error('Give this song a title before saving.');

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-06T21:08:25.115Z",
+  "status": "passed",
+  "browser": "webkit",
+  "results": [
+    "First DOCX import works with the server stopped and importer never previously opened in a prepared fresh profile; table spacing, repeated chorus cues and readable chart columns remain editable",
+    "First PPTX import also works offline; Office font/color/spacing is cleaned, notes/hidden text stay offstage, repeated chorus order survives, and the long page is split only after an explicit two-page confirmation",
+    "At 1920×1080 the import preview, saved/reopened preview and actual audience frame are pixel-identical; all five approved cues and repeats play in order, and narrow light/dark layouts fit",
+    "A 32-file mixed batch is inspected incrementally offline: stop/resume, exact queued duplicates, ambiguous titles with no guessed pair, explicit pair confirmation, cancelled review, corrupt-file retry/replacement and independent commits all work",
+    "Skipping the first queued copy keeps an identical alternate copy available for explicit review and a safe independent commit",
+    "Closing/reopening the batch preserves committed songs; exact re-imports are skipped by persisted file hash, one paired song remains, and its reopened rehearsal works offline",
+    "The actual read-only chord receiver is pixel-identical to the 1080p musician preview, with monospaced columns and a shared cue; no backend protocol changes",
+    "Synthetic files and isolated libraries only; no external requests, cloud credentials or page errors"
+  ],
+  "images": {
+    "import-audience": {
+      "path": "evidence/song-polish-webkit-import-audience-1080p.png",
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+    },
+    "import-musician": {
+      "path": "evidence/song-polish-webkit-import-musician-1080p.png",
+      "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868"
+    },
+    "saved-audience": {
+      "path": "evidence/song-polish-webkit-saved-audience-1080p.png",
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+    },
+    "actualAudience": {
+      "path": "evidence/song-polish-webkit-actual-audience-1080p.png",
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+    },
+    "actualMusician": {
+      "path": "evidence/song-polish-webkit-actual-musician-1080p.png",
+      "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868"
+    }
+  },
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "Synthetic DOCX/PPTX files and disposable profiles; no private church library or direct Google access.",
+    "100-file queue limit; one parsed file/preview in memory at a time. Pending file handles do not survive closing/reloading; committed imports do.",
+    "1920×1080 screenshots compare static Classic theme; moving backgrounds use the same renderer but animation frames are not synchronized for pixel comparison.",
+    "No physical TV/phone/casting, installed app update, Windows package, backend change or publication in this checkpoint."
+  ]
+}

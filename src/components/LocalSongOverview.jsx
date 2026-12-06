@@ -1,4 +1,7 @@
 import {useMemo} from 'react';
-import {buildSongRehearsal,parseSectionOrder} from '../lib/local-library/song-presentation';
-import SlideOverview from './SlideOverview';
-export default function LocalSongOverview({draft}){const result=useMemo(()=>{try{const sections=draft.sections.map(section=>({...section,lyrics:section.lyrics||' '}));if(!draft.lyricDeck&&!sections.some(section=>section.lyrics.trim()))return {slides:[],error:''};const order=parseSectionOrder(draft.rehearsalOrder||'',sections.length).filter(index=>sections[index].lyrics.trim());return {...buildSongRehearsal({title:draft.title||'Untitled song',sections,lyric_deck:draft.lyricDeck,background_style:draft.backgroundStyle},order),error:''};}catch(error){return {slides:[],error:error.message};}},[draft]);return <aside className="song-slide-overview"><SlideOverview slides={result.slides} label="All song slides"/>{result.error&&<p className="composer-muted">{result.error}</p>}</aside>;}
+import SongSlidePreview from './SongSlidePreview';
+export default function LocalSongOverview({draft}) {
+ const song=useMemo(()=>({title:draft.title||'Untitled song',sections:draft.sections,lyric_deck:draft.lyricDeck,background_style:draft.backgroundStyle,lucent_rehearsal_order:draft.rehearsalOrder||'',lucent_import_layout:draft.importLayout?1:undefined}),[draft]);
+ if(!draft.lyricDeck&&!draft.sections.some(section=>section.lyrics.trim()))return null;
+ return <aside className="song-slide-overview"><SongSlidePreview document={song} label="All song slides"/></aside>;
+}

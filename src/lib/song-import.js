@@ -10,7 +10,7 @@ const SECTION_NAME_MAP = {
   prechorus: "pre-chorus",
 };
 
-const SECTION_HEADER_REGEX = /^(?:\[\s*)?(verse|chorus|bridge|tag|intro|outro|interlude|pre-chorus|prechorus)(?:\s+([a-z0-9]+))?(?:\s*\])?(?:\s*:)?(?:\s+\|?.*)?$/i;
+const SECTION_HEADER_REGEX = /^(?:\[[ \t]{0,8})?(verse|chorus|bridge|tag|intro|outro|interlude|pre-chorus|prechorus)(?:[ \t]{0,8}([0-9]{1,3}|[a-z]))?(?:[ \t]{0,8}\])?(?:[ \t]{0,8}:)?(?:[ \t]{0,8}(\([^()\r\n]{0,60}\)|\|[^\r\n]{0,100}))?$/i;
 const CHORD_TOKEN_REGEX = /^[A-G](?:#|b|♯|♭)?(?:maj|min|m|sus|add|dim|aug|no|Δ|ø|°|\+|-)?(?:[0-9]{1,2})?(?:(?:sus|add|no|[#b])[0-9]{1,2})*(?:\([^()\s]{1,16}\))?(?:\/[0-9]{1,2})?(?:\/[A-G](?:#|b|♯|♭)?)?$/i;
 
 function normalizeText(text) {
@@ -82,16 +82,18 @@ function parseMetadataLine(line, metadata) {
 }
 
 function parseSectionHeader(line) {
+  if(line.length>200)return null;
   const match = line.match(SECTION_HEADER_REGEX);
   if (!match) return null;
 
-  const [, rawType, suffix] = match;
+  const [, rawType, suffix, annotation] = match;
   const type = SECTION_NAME_MAP[rawType.toLowerCase()];
   if (!type) return null;
 
   return {
     type,
     suffix: suffix || "",
+    ...(annotation?{label:line}:{}),
   };
 }
 

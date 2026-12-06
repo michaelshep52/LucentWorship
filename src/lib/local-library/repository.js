@@ -7,6 +7,9 @@ const COLLECTIONS = new Set(['songs', 'presentations', 'scripture', 'setlists'])
 export class RevisionConflictError extends Error {
   constructor() { super('This item changed. Reload it before saving.'); this.name = 'RevisionConflictError'; }
 }
+export class DuplicateImportError extends Error {
+  constructor(record){super('This exact file was already imported. The saved song was kept.');this.name='DuplicateImportError';this.record=structuredClone(record);}
+}
 function keyFor(collection, id) {
   if (!COLLECTIONS.has(collection)) throw new Error('Unsupported local collection.');
   if (typeof id !== 'string' || !id.trim() || id.length > 200) throw new Error('A valid local item ID is required.');
@@ -160,17 +163,20 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
      * @param {string} collection
      * @param {string} id
      * @param {Record<string, unknown>} document
-     * @param {{ expectedRevision?: number }} options
+     * @param {{ expectedRevision?: number, uniqueImportHash?: string }} options
      */
-    async save(collection, id, document, { expectedRevision } = {}) {
+    async save(collection, id, document, { expectedRevision, uniqueImportHash } = {}) {
       const key = keyFor(collection, id);
       requireRevision(expectedRevision);
+      if(uniqueImportHash!==undefined&&(!/^[a-f0-9]{64}$/.test(uniqueImportHash)||collection!=='songs'))throw new Error('A valid song import fingerprint is required.');
       const data = documentCopy(document);
       if (data.id !== undefined && data.id !== id) throw new Error('Document ID does not match its local ID.');
       // The durable document includes its identity. Enforce the same byte limit
       // here that backup inspection/restore uses, including that added field.
       const storedDocument = documentCopy({ ...data, id });
+      if(uniqueImportHash&&(!Array.isArray(storedDocument.import_sources)||!storedDocument.import_sources.some(source=>source?.sha256===uniqueImportHash)))throw new Error('The song does not contain its expected import fingerprint.');
       return commit(async tx => {
+        if(uniqueImportHash){const duplicate=(await tx.getAll()).find(record=>record.collection==='songs'&&Array.isArray(record.document.import_sources)&&record.document.import_sources.some(source=>source?.sha256===uniqueImportHash));if(duplicate)throw new DuplicateImportError(duplicate);}
         const previous = await tx.get(key);
         if ((previous?.revision ?? 0) !== expectedRevision) throw new RevisionConflictError();
         if (previous?.deleted) throw new Error('This item is deleted. Restore it explicitly before editing.');

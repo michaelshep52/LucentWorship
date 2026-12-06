@@ -141,8 +141,9 @@ function pptx(contents, names, fileName) {
       if (['1', 'true'].includes(properties?.getAttribute('hidden')) || ['dt', 'ftr', 'hdr', 'sldNum'].includes(placeholder?.getAttribute('type'))) {
         warnings.push('Hidden text, headers, footers or slide numbers were excluded.'); continue;
       }
-      let grouped = false;
-      for (let parent = shape.parentNode; parent && parent !== slide; parent = parent.parentNode) if (parent.namespaceURI === P && parent.localName === 'grpSp') grouped = true;
+      let grouped = false, hiddenGroup = false;
+      for (let parent = shape.parentNode; parent && parent !== slide; parent = parent.parentNode) if (parent.namespaceURI === P && parent.localName === 'grpSp') { grouped = true;const properties=first(parent,P,'cNvPr');if(['1','true'].includes(properties?.getAttribute('hidden')?.trim()))hiddenGroup=true; }
+      if(hiddenGroup){warnings.push('Text inside a hidden group was excluded.');continue;}
       const transform = first(shape, A, 'xfrm'), offset = transform && first(transform, A, 'off'), extent = transform && first(transform, A, 'ext');
       if (!grouped && slideWidth > 0 && slideHeight > 0 && offset && extent) {
         const x = Number(offset.getAttribute('x')), y = Number(offset.getAttribute('y')), width = Number(extent.getAttribute('cx')), height = Number(extent.getAttribute('cy'));

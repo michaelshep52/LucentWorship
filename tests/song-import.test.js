@@ -7,6 +7,11 @@ test('explicit title preserves first lyric line', () => {
   assert.equal(song.title, 'Test');
   assert.equal(song.sections[0].lyrics, 'First lyric line\nSecond lyric line');
 });
+test('lyric lines beginning with section words are preserved while bounded heading annotations remain labels',()=>{
+ const song=parseSongContent('Title: Synthetic\nVerse 1\nChorus of synthetic voices\nBridge over a synthetic stream\nChorus (repeat twice)\nSynthetic chorus lyric');
+ assert.equal(song.sections[0].lyrics,'Chorus of synthetic voices\nBridge over a synthetic stream');
+ assert.equal(song.sections[1].label,'Chorus (repeat twice)');assert.equal(song.sections[1].lyrics,'Synthetic chorus lyric');
+});
 test('unnumbered verses receive distinct sequential labels', () => {
   const song = parseSongContent('Test\nVerse\nOne\nVerse\nTwo');
   assert.deepEqual(song.sections.map(s => s.label), ['Verse 1', 'Verse 2']);

@@ -26,6 +26,15 @@ function memoryDriver() {
 const options = { now: () => '2026-11-15T00:00:00.000Z' };
 const create = () => createLocalLibrary(memoryDriver(), options);
 
+test('bulk file fingerprints are checked atomically so concurrent queues cannot create exact duplicates',async()=>{
+ const library=create(),sha256='f'.repeat(64),document={title:'Synthetic concurrent import',import_sources:[{sha256,kind:'chart',name:'Synthetic.docx'}]};
+ const results=await Promise.allSettled(['one','two'].map(id=>library.save('songs',id,document,{expectedRevision:0,uniqueImportHash:sha256})));
+ assert.equal(results.filter(result=>result.status==='fulfilled').length,1);
+ const failed=results.find(result=>result.status==='rejected');assert.equal(failed.reason.name,'DuplicateImportError');
+ assert.equal((await library.list('songs')).length,1);assert.equal(failed.reason.record.document.import_sources[0].sha256,sha256);
+ await assert.rejects(library.save('songs','invalid',document,{expectedRevision:0,uniqueImportHash:'invalid'}),/fingerprint/);
+});
+
 test('deeply nested input fails explicitly and leaves the saved document intact',async()=>{
  const library=create();await library.save('songs','safe',{title:'Retain me'},{expectedRevision:0});
  const document={title:'Unsafe nesting'};let cursor=document;for(let index=0;index<502;index++){cursor.child={};cursor=cursor.child;}

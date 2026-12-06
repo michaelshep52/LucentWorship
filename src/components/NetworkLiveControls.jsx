@@ -88,7 +88,7 @@ export default function NetworkLiveControls({ slide, blank, mainIndex, previewSl
       <h2>Optional display 3 • lyrics + chords</h2>
 
       <p className="operator-muted">Two lyric displays work without a third screen. Keep chords visible here on the controller, or add a chord display. Every connected display follows the same cue.</p>
-      <OperatorMonitor title="Display 3 preview • lyrics + chords" label="display 3 preview monitor" preview badge="NOT LIVE" frame={{content:preview?.content,style:preview?.style,blank:!preview||preview.type==='blank'}} />
+      <OperatorMonitor title="Display 3 preview • lyrics + chords" label="display 3 preview monitor" musician preview badge="NOT LIVE" frame={{content:preview?.content,style:preview?.style,blank:!preview||preview.type==='blank'}} />
       <p className="operator-cue-text" aria-label="display 3 selected cue">{preview?.content||'Blank slide'}</p>
       {!previewSlide?.musician_text && <p className="operator-muted">This is a non-song slide; an optional chord display repeats its content.</p>}
       <details className="operator-tools"><summary>Connection details</summary><div><p>Counts report recent screen connections; they do not verify physical display painting. Program monitors show the last hub-accepted frame, and flag an unconfirmed connection.</p><p>Display 3 and the optional musician link show the current slide’s lyrics with chords. Preview, upcoming slides and operator notes stay off display feeds.</p></div></details>

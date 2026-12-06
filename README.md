@@ -40,7 +40,7 @@ Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linu
 4. **Save a service:** choose **Services → New service → Add content**, arrange the running order and save.
 5. **Present:** choose **Open presenter**, open your output windows in Connections, then **Go Live** and show your first slide. Preview stays private; the shared controls keep the outputs together.
 
-**Have music in Google Docs or Slides?** In this development branch, **Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks downloaded from Google. Preview them, then attach both to one editable, offline song. [Import steps and limits](docs/IMPORT-GOOGLE.md). This feature is not in the published preview downloads yet.
+**Have music in Google Docs or Slides?** In this development branch, **Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks downloaded from Google. Preview them, then attach both to one editable, offline song. For many files, use **Import several files** for a review queue, confirmed pairing and exact-duplicate skipping. [Import steps and limits](docs/IMPORT-GOOGLE.md). This feature is not in the published preview downloads yet.
 
 For a phone/iPad, enable phone access in **Connections**, open the displayed link on the same Wi-Fi and enter the pairing code. Keep the host awake and running; no internet is needed. For network screens, choose **Connect network displays** and enter the read-only code in each receiver’s browser. This works without extra host video outputs when each screen has a compatible receiver. **[Connect monitors, TVs and phones →](DISPLAY-SETUP.md)**
 

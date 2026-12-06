@@ -108,6 +108,14 @@ test('every blank, image-only, hidden and ambiguous slide is reported and requir
   assert.equal(deck.slides[1].blank, true);
 });
 
+test('hidden presentation groups cannot leak their text or notes into recovered lyrics',()=>{
+ const parts=pptxParts([{texts:['Visible synthetic lyric']}]);
+ const part='ppt/slides/slide1.xml';
+ parts[part]=parts[part].replace('</p:spTree>','<p:grpSp><p:nvGrpSpPr><p:cNvPr id="50" name="Hidden group" hidden="1"/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="51"/></p:nvSpPr><p:txBody><a:p><a:r><a:t>PRIVATE GROUP NOTES</a:t></a:r></a:p></p:txBody></p:sp></p:grpSp></p:spTree>');
+ const result=inspectOfficeSongBytes(officeZip(parts),'Synthetic.pptx');
+ assert.equal(result.slides[0].lyrics,'Visible synthetic lyric');assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);assert.match(result.slides[0].warnings.join(' '),/hidden group/);
+});
+
 test('attaching a lyric deck preserves the original chart and metadata, with exact chord matching in reordered cues', () => {
   const chartResult = inspectOfficeSongBytes(demoDocx(), 'Chart.docx');
   const chart = importedChartDocument(chartResult.chartText, chartResult.title, 'Chart.docx');
@@ -152,8 +160,10 @@ test('manual slides retain long pages and explicit blanks in service output; mis
   const document = mergeSongExportImport({ kind: 'deck', title: 'Manual', slides });
   assert.throws(() => buildSongRehearsal(document, [0], { requireChords: true }), /matching chords/);
   document.lyric_deck.slides[0].musician_text = 'C\nSynthetic chord page';
+  assert.throws(()=>songSlides({id:'manual',revision:1,document}),/cannot fit at a readable size/);
+  document.lyric_deck.slides[0].lyrics='Synthetic long line for a manual division\n'.repeat(6).trim();
   const output = songSlides({ id: 'manual', revision: 1, document });
-  assert.equal(output.length, 2); assert.equal(output[0].content, slides[0].lyrics); assert.equal(output[1].type, 'blank');
+  assert.equal(output.length, 2); assert.equal(output[0].content, document.lyric_deck.slides[0].lyrics); assert.equal(output[1].type, 'blank');
 });
 
 test('Office inspection refuses malformed, oversized, CRC-damaged, unsafe XML and external slide relationships', async () => {

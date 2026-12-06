@@ -1,0 +1,4 @@
+import { SONG_THEMES } from '../lib/slide-text-layout';
+export default function SongAppearance({ style, onChange, disabled = false }) {
+  return <section className="song-appearance" aria-label="Song appearance"><label>Slide theme<select aria-label="Song slide theme" className="composer-input" disabled={disabled} value={SONG_THEMES.find(theme => theme.style.background_color === style.background_color && theme.style.background_motion === (style.background_motion || 'none'))?.id || 'custom'} onChange={event => { const theme = SONG_THEMES.find(theme => theme.id === event.target.value); if (theme) onChange({ ...theme.style }); }}><option value="custom" disabled>Current song appearance</option>{SONG_THEMES.map(theme => <option key={theme.id} value={theme.id}>{theme.name}</option>)}</select></label><p className="composer-muted">Lucent’s readable type, safe margins and existing backgrounds. The same appearance is saved with the song.</p></section>;
+}

@@ -44,7 +44,8 @@
         "test:updates": "node scripts/updates-browser.mjs",
         "test:network-displays": "node scripts/network-displays-browser.mjs",
         "test:google-import": "node scripts/google-export-import-browser.mjs",
-        "test:google-import-desktop": "node scripts/google-export-import-desktop.mjs"
+        "test:google-import-desktop": "node scripts/google-export-import-desktop.mjs",
+        "test:song-polish-bulk": "node scripts/song-polish-bulk-browser.mjs"
     },
     "dependencies": {
         "@hello-pangea/dnd": "^17.0.0",

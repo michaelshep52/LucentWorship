@@ -1,0 +1,7 @@
+import {useState,useRef} from 'react';
+import {proposeLyricSplit} from '../lib/slide-text-layout';
+export default function SongPageSplit({ text, onSplit, disabled = false }) {
+  const [proposal,setProposal]=useState(null);
+  const source=useRef(text);
+  return <div className="song-page-split"><button type="button" className="composer-button" disabled={disabled} onClick={()=>{source.current=text;setProposal(proposeLyricSplit(text));}}>Review a split</button>{proposal&&<section aria-label="Proposed lyric split"><p>Review both pages. This changes the manual page divisions only when you confirm. Match chords to the new pages afterward; the full source chart stays intact.</p>{source.current!==text&&<p role="alert">Lyrics changed after this proposal. Choose Review a split again to use the latest text.</p>}{proposal.map((part,index)=><label key={index}>Proposed page {index+1}<textarea aria-label={`Proposed page ${index+1}`} className="composer-input" rows={5} maxLength={2000} value={part} disabled={disabled} onChange={event=>setProposal(value=>value.map((p,i)=>i===index?event.target.value:p))}/></label>)}<div className="composer-actions"><button type="button" className="composer-button" onClick={()=>setProposal(null)}>Keep original page</button><button type="button" className="composer-button composer-save" disabled={disabled||source.current!==text||proposal.some(part=>!part.trim())} onClick={()=>{if(source.current!==text)return;onSplit(proposal);setProposal(null);}}>Confirm two lyric pages</button></div></section>}</div>;
+}

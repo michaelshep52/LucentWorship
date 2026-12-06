@@ -1,3 +1,4 @@
+import SongPageSplit from './SongPageSplit';
 export default function SongLyricDeckEditor({ deck, onChange, inputClass, buttonClass }) {
   function edit(index, field, value) {
     onChange({ ...deck, slides: deck.slides.map((slide, i) => i === index ? { ...slide, [field]: value } : slide) });
@@ -16,7 +17,7 @@ export default function SongLyricDeckEditor({ deck, onChange, inputClass, button
         <label className="block">Lyrics + chords for slide {index + 1}
           <textarea aria-label={`Lyrics + chords for slide ${index + 1}`} className={inputClass + ' song-import-monospace'} rows={4} maxLength={2000} value={slide.musician_text} onChange={event => edit(index, 'musician_text', event.target.value)}/>
         </label>
-      </>}
+      <SongPageSplit text={slide.lyrics} onSplit={parts=>onChange({...deck,slides:deck.slides.flatMap((s,i)=>i===index?parts.map((lyrics,part)=>({...s,label:`${s.label} · ${part+1}`,lyrics,musician_text:''})):[s])})}/></>}
     </section>)}
     <button type="button" className={buttonClass} onClick={() => onChange(null)}>Use chord-chart pages instead</button>
     <p>Save this change to remove the attached lyric deck; the source chord chart will supply the presentation again.</p>
