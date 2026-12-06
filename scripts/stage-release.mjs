@@ -25,7 +25,7 @@ if(platform==='win32'){
  if(phone.status!=='passed'||phone.validationVersion!==1||phone.appVersion!==version||phone.appAsarSha256!==asarHash||!Array.isArray(phone.results)||phone.results.length<9)throw Error('This exact Windows build must pass the secure phone and three-output checks.');
  nativeCast=JSON.parse(await readFile(`evidence/native-cast-desktop-${platform}-${arch}.json`,'utf8'));
  const helperHash=createHash('sha256').update(await readFile(`release/Lucent Worship Local-${platform}-${arch}/resources/native-cast/LucentCast.exe`)).digest('hex');
- if(nativeCast.status!=='passed'||nativeCast.validationVersion!==1||nativeCast.appVersion!==version||nativeCast.appAsarSha256!==asarHash||nativeCast.helperSha256!==helperHash||!nativeCast.encodedPixelsVerified||nativeCast.results.length<7)throw Error('This exact Windows native Cast renderer/helper build must pass before publication.');
+ if(nativeCast.status!=='passed'||nativeCast.validationVersion!==2||nativeCast.appVersion!==version||nativeCast.appAsarSha256!==asarHash||nativeCast.helperSha256!==helperHash||!nativeCast.encodedPixelsVerified||nativeCast.results.length<9)throw Error('This exact Windows native Cast renderer/helper build must pass before publication.');
 
 }
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));

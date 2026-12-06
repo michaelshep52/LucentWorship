@@ -119,7 +119,7 @@ else {
         // Static lyrics must remain a continuous stream even when Chromium has no new paint.
         const frameTimer=setInterval(()=>{try{const timestamp=Math.round((performance.now()-began)*1000);if(timestamp<=lastSent)return;lastSent=timestamp;web.send('lucent:cast-frame',latest,timestamp);}catch{onCrash();}},100);
         web.on('render-process-gone',onCrash);renderer.on('unresponsive',onCrash);
-        const close=()=>{clearInterval(frameTimer);castPackets.delete(senderId);if(!renderer.isDestroyed())renderer.destroy();};
+        const close=()=>{clearInterval(frameTimer);castPackets.delete(senderId);if(renderer.isDestroyed())return Promise.resolve();return new Promise(resolve=>{const timer=setTimeout(()=>{if(!renderer.isDestroyed())renderer.destroy();resolve();},2000);renderer.once('closed',()=>{clearTimeout(timer);resolve();});renderer.destroy();});};
         try{await renderer.loadURL(origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'}));}catch(error){close();throw error;}
         return {close,probe:()=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Renderer unresponsive.')),1500);web.executeJavaScript(`Boolean(window.lucentDesktop?.castEncoder && document.querySelector('[aria-label="display program"]'))`).then(value=>{clearTimeout(timer);resolve(value===true);},reason=>{clearTimeout(timer);reject(reason);});})};
       };

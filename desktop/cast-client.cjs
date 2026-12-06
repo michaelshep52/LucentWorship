@@ -11,7 +11,8 @@ class NativeCastClient extends EventEmitter {
   try{return await new Promise((resolve,reject)=>{
    this.authResolve=resolve;this.authReject=reject;
    this.authTimer=setTimeout(()=>{this.fail('Receiver authentication timed out. Check the TV, network and computer clocks.');},this.timeout);
-   this.child=this.spawnHelper(this.helper,['connect',config],{stdio:['pipe','pipe','ignore'],windowsHide:true});
+   const environment={TEMP:os.tmpdir(),TMP:os.tmpdir()};for(const name of ['SystemRoot','SYSTEMROOT','WINDIR'])if(process.env[name])environment[name]=process.env[name];
+   this.child=this.spawnHelper(this.helper,['connect',config],{stdio:['pipe','pipe','ignore'],windowsHide:true,cwd:this.directory,env:environment});
    this.child.on('error',()=>this.fail('The built-in Cast helper could not start. Reinstall this Lucent download.'));
    this.child.on('exit',()=>this.fail('Cast receiver disconnected.'));
    this.child.stdin.on('error',()=>this.fail('The Cast control channel closed.'));
