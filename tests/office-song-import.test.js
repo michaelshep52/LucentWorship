@@ -155,12 +155,12 @@ test('large multilingual imports respect the local document boundary with a usef
   assert.throws(() => mergeSongExportImport({ kind: 'deck', title: 'Beyond boundary', slides: Array(300).fill(slide) }), /2 MiB.*Split/);
 });
 
-test('manual slides retain long pages and explicit blanks in service output; missing chord mappings block live', () => {
+test('manual slides retain long pages and explicit blanks in service output; advisory chord checks and readable-size checks remain explicit', () => {
   const slides = [{ label: 'Manual long page', lyrics: 'Synthetic line\n'.repeat(30).trim(), musician_text: '', decision: 'include' }, { label: 'Blank', lyrics: '', decision: 'blank' }];
   const document = mergeSongExportImport({ kind: 'deck', title: 'Manual', slides });
   assert.throws(() => buildSongRehearsal(document, [0], { requireChords: true }), /matching chords/);
   document.lyric_deck.slides[0].musician_text = 'C\nSynthetic chord page';
-  assert.throws(()=>songSlides({id:'manual',revision:1,document}),/cannot fit at a readable size/);
+  assert.equal(songSlides({id:'manual',revision:1,document}).length,2);assert.throws(()=>buildSongRehearsal(document,[0],{requireChords:true}),/cannot fit at a readable size/);
   document.lyric_deck.slides[0].lyrics='Synthetic long line for a manual division\n'.repeat(6).trim();
   const output = songSlides({ id: 'manual', revision: 1, document });
   assert.equal(output.length, 2); assert.equal(output[0].content, document.lyric_deck.slides[0].lyrics); assert.equal(output[1].type, 'blank');

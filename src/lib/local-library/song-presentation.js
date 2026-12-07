@@ -13,7 +13,6 @@ export function parseSectionOrder(text, sectionCount) {
   return tokens.map(token => Number(token) - 1);
 }
 export function buildSongRehearsal(document, sectionOrder, { requireChords = false } = {}) {
-  if(requireChords&&document.import_review?.schemaVersion===1&&document.import_review.reviewed!==true)throw Error('This imported song is saved as a draft. Open Songs, check the Import checks, mark it reviewed and save before presenting.');
   if (!document || typeof document.title !== 'string' || !document.title.trim() || !Array.isArray(document.sections)) throw new Error('A titled song with sections is required.');
   if (document.lyric_deck) {
     const deck = copySongLyricDeck(document.lyric_deck);
@@ -35,7 +34,10 @@ export function buildSongRehearsal(document, sectionOrder, { requireChords = fal
     const chordText = typeof section.musician_text === 'string' ? section.musician_text.replace(/^(?:[ \t]*\n)+/, '').trimEnd() : '';
     if (requireChords && !chordText.trim()) throw new Error(`Add lyrics with chords for section ${index + 1} of “${document.title}” before adding or rehearsing this song. Each lyric slide needs a matching display 3 slide.`);
     const chordPages = chordText ? chordText.split(/^\s*---\s*$/m).map(page => page.replace(/^(?:[ \t]*\n)+/, '').trimEnd()) : [];
-    if (chordPages.length && (chordPages.length !== pages.length || chordPages.some(page => !page))) throw new Error(`Section ${index + 1} has ${pages.length} lyric pages. Separate its lyrics-with-chords into ${pages.length} matching pages using a line containing ---.`);
+    if (chordPages.length && (chordPages.length !== pages.length || chordPages.some(page => !page))) {
+      if(requireChords)throw new Error(`Section ${index + 1} has ${pages.length} lyric pages. Separate its lyrics-with-chords into ${pages.length} matching pages using a line containing ---.`);
+      chordPages.length=0; // Uncertain chart mapping stays offstage; audience lyrics remain usable.
+    }
     for (const [pageIndex, content] of pages.entries()) {
       if(requireChords&&document.lucent_import_layout===1)checkReadable(content,chordPages[pageIndex]||'',document,`section ${index+1}`);
       slides.push({

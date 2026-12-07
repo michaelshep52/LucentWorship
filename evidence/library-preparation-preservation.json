@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "version": "0.1.0-preview.8",
+  "movedServices": 156,
+  "verifiedImportedSongs": 270,
+  "ready": 54,
+  "withNotes": 216,
+  "linkedChordPages": 33,
+  "readableContinuations": 30,
+  "active": {
+    "presentations": 38,
+    "setlists": 166,
+    "songs": 277
+  },
+  "originalServicesPreserved": 10,
+  "originalSongsPreserved": 7,
+  "originalPresentationDocumentsPreserved": 6,
+  "mediaFilesPreserved": 4,
+  "preferencesPreserved": 4,
+  "originalSourcesArchivedNotDeleted": true,
+  "noOriginalLyricsOrCueOrderLost": true,
+  "stockPresetsAdded": 32,
+  "actualUiAddContentPassed": true,
+  "temporaryTestDraftDiscarded": true,
+  "date": "2026-12-07T12:14:49.948Z",
+  "privacy": "Anonymous aggregate counts only; all titles, songs, sources and backups remain private."
+}

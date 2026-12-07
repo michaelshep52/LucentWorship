@@ -17,7 +17,7 @@ test('multi-page lyric sections require matched chord pages and preserve repeate
  const chords=pages.map((page,i)=>`[C${i}] ${page.content}`);
  const doc={...base,sections:[{...base.sections[0],musician_text:chords.join('\n---\n')}]};
  const run=buildSongRehearsal(doc,[0,0]);assert.deepEqual(run.slides.map(s=>s.musician_text),[...chords,...chords]);
- assert.throws(()=>buildSongRehearsal({...base,sections:[{...base.sections[0],musician_text:'One unmatched chord page'}]},[0]),/matching pages/);
+ assert.throws(()=>buildSongRehearsal({...base,sections:[{...base.sections[0],musician_text:'One unmatched chord page'}]},[0],{requireChords:true}),/matching pages/);
 });
 test('multiple saved songs and decks append as detached snapshots without overwriting the running service',()=>{
  const song={id:'song',revision:1,document:{title:'Original song',sections:[{label:'Verse',lyrics:'Original lyric',musician_text:'[C] Original lyric'}]}};
@@ -29,11 +29,11 @@ test('multiple saved songs and decks append as detached snapshots without overwr
  assert.throws(()=>appendLiveItem({...original,slides:Array(2000).fill(original.slides[0])},'songs',song),/full/);
 });
 
-test('song insertion requires a chord partner for every page without changing the live queue',()=>{
+test('song insertion keeps incomplete lyrics usable and the chord feed blank without mutating the queue',()=>{
  const source={id:'incomplete',revision:1,document:{title:'Incomplete song',sections:[{lyrics:'Original first line',musician_text:'  '}]}};
  const run={title:'Running service',slides:[{id:'welcome',type:'text',content:'Welcome'}]};
  const before=structuredClone(run);
- assert.throws(()=>appendLiveItem(run,'songs',source),/Add lyrics with chords for section 1/);
+ const incomplete=appendLiveItem(run,'songs',source);assert.equal(incomplete.warnings.length,1);const missing=linkedDisplayFrames(incomplete.slides[1],false);assert.equal(missing.audience.content,'Original first line');assert.equal(missing.aux.blank,true);
  assert.deepEqual(run,before);
  source.document.sections[0].musician_text='[C] Original first line';
  const added=appendLiveItem(run,'songs',source);assert.equal(added.slides[1].source_song,true);

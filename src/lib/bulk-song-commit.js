@@ -1,3 +1,5 @@
+import {serviceDateTitle} from './service-date.js';
+import {datedServiceDocument} from './library-preparation.js';
 import {inspectSongExportFile} from './song-export-file.js';
 import {bulkPairSuggestions,importedSourceMatches} from './bulk-song-import.js';
 import {importedChartDocument,matchDeckChords,mergeSongExportImport,importedTitleKey} from './local-library/song-export-import.js';
@@ -55,6 +57,16 @@ export async function commitBulkSongs(entries,library,{combine=true,signal,reade
    if(signal?.aborted){await onProgress(entry,{status:'ready',outcome:'Stopped before saving. Select Import selected to resume.'});break;}
    const rows=await library.list('songs',{includeDeleted:true});
    if(importedSourceMatches(rows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'Exact duplicate already saved. Skipped.',error:''});continue;}
+   if(serviceDateTitle(parsed.title)){
+    const serviceRows=await library.list('setlists',{includeDeleted:true});
+    if(importedSourceMatches(serviceRows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'This service is already saved in Services. Kept intact.',error:''});continue;}
+    const temporary={id:localId(),revision:1,document:bulkSongDraft(parsed)};
+    const service=datedServiceDocument(temporary,{motion:true,archiveSource:false});
+    service.title=copyTitle(service.title,serviceRows);
+    const row=await library.save('setlists',localId(),service,{expectedRevision:0,uniqueImportHash:parsed.source.sha256});
+    results.push({id:row.id,revision:row.revision,collection:'setlists'});
+    await onProgress(entry,{status:'imported',serviceId:row.id,outcome:`Saved in Services as “${row.document.title}”.`,error:''},row);continue;
+   }
    const tracked=created.get(pairByDeck.get(entry.id));
    const target=tracked?await library.get('songs',tracked.id):null;
    if(tracked&&(!target||target.deleted||target.revision!==tracked.revision))throw Error('The paired draft changed. Review this file to choose its destination without overwriting edits.');
@@ -62,7 +74,7 @@ export async function commitBulkSongs(entries,library,{combine=true,signal,reade
    const document=bulkSongDraft(parsed,{existing:target||null,title});
    if(!target&&title!==parsed.title)document.import_review.issues.unshift({code:'name',message:'A song with this title already exists. Saved a separate copy; its original was kept.'});
    const row=await library.save('songs',target?.id||localId(),document,{expectedRevision:target?.revision??0,uniqueImportHash:parsed.source.sha256});
-   const identity={id:row.id,revision:row.revision};created.set(entry.id,identity);results.push(identity);
+   const identity={id:row.id,revision:row.revision,collection:'songs'};created.set(entry.id,identity);results.push(identity);
    await onProgress(entry,{status:'imported',songId:row.id,outcome:`Saved as “${row.document.title}” · needs review.`,error:''},row);
   }catch(error){
    if(error.name==='AbortError'){await onProgress(entry,{status:'ready',outcome:'Stopped before saving. You can resume.'});break;}

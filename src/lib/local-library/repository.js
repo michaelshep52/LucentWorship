@@ -97,6 +97,26 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
     const document = documentCopy(remote.document); if (document.id !== remote.id) throw new Error('Hub document identity does not match.'); return { key, document };
   };
   return {
+    /** Create a service and archive its misclassified song in one atomic transaction. */
+    /** @param {string} songId @param {string} serviceId @param {any} document @param {{expectedRevision:number}} options */
+    async moveSongToService(songId,serviceId,document,{expectedRevision}) {
+      requireRevision(expectedRevision);
+      const sourceKey=keyFor('songs',songId),targetKey=keyFor('setlists',serviceId);
+      const stored=documentCopy({...document,id:serviceId});
+      if(stored.kind!=='local-setlist'||stored.imported_song_id!==songId)throw Error('A matching imported service is required.');
+      return commit(async tx=>{
+        const source=await tx.get(sourceKey),existing=await tx.get(targetKey);
+        if(!source)throw Error('The source song is no longer available.');
+        if(existing&&existing.document.imported_song_id!==songId)throw new RevisionConflictError();
+        if(existing?.deleted)throw Error('The previous service is archived. Restore it before moving this source again.');
+        if(source.deleted&&existing)return {service:structuredClone(existing),source:structuredClone(source)};
+        if(source.deleted||source.revision!==expectedRevision)throw new RevisionConflictError();
+        const target=existing||{key:targetKey,collection:'setlists',id:serviceId,revision:1,deleted:false,updatedAt:now(),document:stored};
+        const archived={...source,revision:source.revision+1,deleted:true,updatedAt:now()};
+        await tx.put(target);await tx.put(archived);
+        return {service:structuredClone(target),source:structuredClone(archived)};
+      },'classification');
+    },
     async snapshot() { return driver.transaction('readonly', async tx => structuredClone(await tx.getAll())); },
     async applyRemote(remote, { expectedRevision, copyId = null }) {
       requireRevision(expectedRevision); const { key, document } = remoteCopy(remote);
@@ -168,7 +188,7 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
     async save(collection, id, document, { expectedRevision, uniqueImportHash } = {}) {
       const key = keyFor(collection, id);
       requireRevision(expectedRevision);
-      if(uniqueImportHash!==undefined&&(!/^[a-f0-9]{64}$/.test(uniqueImportHash)||collection!=='songs'))throw new Error('A valid song import fingerprint is required.');
+      if(uniqueImportHash!==undefined&&!/^[a-f0-9]{64}$/.test(uniqueImportHash))throw new Error('A valid import fingerprint is required.');
       const data = documentCopy(document);
       if (data.id !== undefined && data.id !== id) throw new Error('Document ID does not match its local ID.');
       // The durable document includes its identity. Enforce the same byte limit
@@ -176,7 +196,7 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
       const storedDocument = documentCopy({ ...data, id });
       if(uniqueImportHash&&(!Array.isArray(storedDocument.import_sources)||!storedDocument.import_sources.some(source=>source?.sha256===uniqueImportHash)))throw new Error('The song does not contain its expected import fingerprint.');
       return commit(async tx => {
-        if(uniqueImportHash){const duplicate=(await tx.getAll()).find(record=>record.collection==='songs'&&Array.isArray(record.document.import_sources)&&record.document.import_sources.some(source=>source?.sha256===uniqueImportHash));if(duplicate)throw new DuplicateImportError(duplicate);}
+        if(uniqueImportHash){const duplicate=(await tx.getAll()).find(record=>record.collection===collection&&record.document.lucent_library_section===storedDocument.lucent_library_section&&Array.isArray(record.document.import_sources)&&record.document.import_sources.some(source=>source?.sha256===uniqueImportHash));if(duplicate)throw new DuplicateImportError(duplicate);}
         const previous = await tx.get(key);
         if ((previous?.revision ?? 0) !== expectedRevision) throw new RevisionConflictError();
         if (previous?.deleted) throw new Error('This item is deleted. Restore it explicitly before editing.');

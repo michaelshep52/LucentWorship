@@ -5,7 +5,7 @@ export const SONG_THEMES = [
   { id: 'aurora', name: 'Aurora', style: { background_color: '#101323', text_color: '#ffffff', font_px: 56, text_align: 'center', background_motion: 'aurora', transition: 'fade' } },
   { id: 'waves', name: 'Soft waves', style: { background_color: '#071b2b', text_color: '#ffffff', font_px: 56, text_align: 'center', background_motion: 'waves', transition: 'fade' } },
 ];
-export const defaultSongStyle = () => ({ ...SONG_THEMES[0].style });
+export const defaultSongStyle = () => ({ ...SONG_THEMES[1].style,background_palette:'violet' });
 export const cleanImportedLyrics = text => text.replace(/\r/g,'').split('\n').map(line=>line.replace(/[ \t\u00a0]+/g,' ').trim()).join('\n').trim();
 let context;
 const layouts=new Map();

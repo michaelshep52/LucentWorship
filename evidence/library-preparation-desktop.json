@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07T12:10:28.458Z",
+  "status": "passed",
+  "version": "0.1.0-preview.8",
+  "results": [
+    "Mac package imports an editable DOCX/PPTX pair plus a dated service, runs the real bundled local AI, and rehearses immediately without manually marking the song reviewed",
+    "Native Scripture and Animation imports work; a generated external silent video is copied into owned storage and loops on the real audience output, with a picture imported too",
+    "Saved song/Scripture/countdown service, selected ribbon background, media and two-display settings survive native quit/relaunch; the countdown ticks and the 1080p audience excludes chords and private notes"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "modelResult": {
+    "status": "complete",
+    "summary": "Local AI review finished. Use the automatic notes and previews to review this draft.",
+    "issues": [
+      {
+        "code": "formatting",
+        "message": "Review line breaks, chord alignment and spacing at full size."
+      }
+    ],
+    "scope": "AI reviewed bounded samples and import warnings. Suggestions only; original lyrics and chords were kept."
+  },
+  "appAsarSha256": "fd292edece2fa58b72f107d0029baaaefcb894376b9b10e5ddcdf8c14483be65",
+  "limits": [
+    "Isolated original synthetic content only; no user-library automation in this rehearsal.",
+    "Apple Silicon macOS only. Physical phones, TVs, network receivers and other OS builds are not re-proven here.",
+    "Local model review is advisory and sample-based; missing chords are never invented."
+  ]
+}

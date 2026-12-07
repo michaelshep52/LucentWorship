@@ -1,3 +1,4 @@
+import {serviceDateTitle} from '../lib/service-date';
 import LiveContentPicker from './LiveContentPicker';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { appendLiveItem, liveSetlistDocument } from '../lib/local-library/service-documents';
@@ -16,7 +17,7 @@ export default function LiveQueue({ library, rehearsal, onAppend, disabled, onDi
   useEffect(()=>{onDirtyChange?.(unsaved);},[unsaved,onDirtyChange]);
   useEffect(()=>{const protect=event=>{if(unsaved){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',protect);return()=>window.removeEventListener('beforeunload',protect);},[unsaved]);
   useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
-  useEffect(()=>{let valid=true;if(!pickerOpen||!library)return;setLoading(true);setError('');Promise.all([library.list('songs'),library.list('presentations')]).then(([songs,decks])=>{if(valid)setSources([...songs.map(row=>({collection:'songs',row})),...decks.filter(row=>row.document.kind==='local-presentation').map(row=>({collection:'presentations',row}))]);}).catch(()=>{if(valid)setError('Saved content could not be loaded. Your live service is unchanged.');}).finally(()=>{if(valid)setLoading(false);});return()=>{valid=false;};},[library,pickerOpen,reload]);
+  useEffect(()=>{let valid=true;if(!pickerOpen||!library)return;setLoading(true);setError('');Promise.all([library.list('songs'),library.list('presentations')]).then(([songs,decks])=>{if(valid)setSources([...songs.filter(row=>!serviceDateTitle(row.document.title)).map(row=>({collection:'songs',row})),...decks.filter(row=>row.document.kind==='local-presentation').map(row=>({collection:'presentations',row}))]);}).catch(()=>{if(valid)setError('Saved content could not be loaded. Your live service is unchanged.');}).finally(()=>{if(valid)setLoading(false);});return()=>{valid=false;};},[library,pickerOpen,reload]);
   async function add(source){
     if(working.current||disabled||loading||!source)return;
     working.current=true;setBusy(true);setError('');

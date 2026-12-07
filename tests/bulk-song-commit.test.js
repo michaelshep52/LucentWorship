@@ -26,10 +26,10 @@ test('select-all commits paired new drafts, copies title matches, skips duplicat
  await commitBulkSongs(entries,library);assert.equal((await library.list('songs')).length,3);
 });
 
-test('hidden and image-only pages retain offstage text and order; drafts cannot go live before review',async()=>{
+test('hidden and image-only pages retain offstage text and order; usable lyrics can go live with advisory review and missing chords stay explicit',async()=>{
  const parsed=await inspectSongExportFile(deck('Synthetic Held',[{texts:['PRIVATE HIDDEN PAGE'],hidden:true},{image:true},{texts:[chartLyrics[1]]}]));
  const doc=bulkSongDraft(parsed);assert.equal(doc.lyric_deck.slides.length,4);assert.equal(doc.lyric_deck.slides[1].blank,true);assert.equal(doc.lyric_deck.slides[2].blank,true);assert.equal(doc.import_review.heldSlides[0].lyrics,'PRIVATE HIDDEN PAGE');
- assert.doesNotMatch(JSON.stringify(doc.lyric_deck),/PRIVATE/);assert.equal(doc.import_review.heldSlides.length,2);assert.throws(()=>buildSongRehearsal(doc,[0],{requireChords:true}),/saved as a draft/);
+ assert.doesNotMatch(JSON.stringify(doc.lyric_deck),/PRIVATE/);assert.equal(doc.import_review.heldSlides.length,2);assert.doesNotMatch(JSON.stringify(buildSongRehearsal(doc,[0]).slides),/PRIVATE/);assert.throws(()=>buildSongRehearsal(doc,[0],{requireChords:true}),/matching chords/);
  const draft=songEditorDraft({document:doc});draft.importReview.reviewed=true;const changed=songDocumentFromDraft(draft,doc);assert.equal(changed.import_review.reviewed,true);assert.equal(changed.import_review.heldSlides.length,2);assert.throws(()=>buildSongRehearsal(changed,[0],{requireChords:true}),/matching chords/);
 });
 
