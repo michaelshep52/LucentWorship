@@ -1,5 +1,5 @@
 import {importedTitleKey} from './local-library/song-export-import.js';
-export const MAX_BULK_FILES=100;
+export const MAX_BULK_FILES=1000;
 export function bulkTitleKey(title){return importedTitleKey(title.replace(/(?:\s*[-_–—]\s*|\s+|\s*\()(?:lyrics?|chords?|chord chart|lyric deck)\)?$/i,''));}
 export function importedSourceMatches(rows,sha256){if(!sha256)return [];return rows.filter(row=>Array.isArray(row.document.import_sources)&&row.document.import_sources.some(source=>source?.sha256===sha256));}
 export function importedSourceMatch(rows,sha256){const matches=importedSourceMatches(rows,sha256);return matches.length===1?matches[0]:null;}

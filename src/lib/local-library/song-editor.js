@@ -8,7 +8,7 @@ export function songEditorDraft(record = null) {
     throw new Error('This song has an unsupported structure. It is preserved in your library and backup; this editor will not rewrite it.');
   }
   if (doc.lucent_rehearsal_order !== undefined && typeof doc.lucent_rehearsal_order !== 'string') throw new Error('This song has an unsupported rehearsal order. It is preserved; this editor will not rewrite it.');
-  return { ...(doc.background_style?{backgroundStyle:normalizeAudienceStyle(doc.background_style)}:{}), title: doc.title, artist: doc.artist || '', sections: structuredClone(doc.sections), rehearsalOrder: doc.lucent_rehearsal_order || '', lyricDeck: copySongLyricDeck(doc.lyric_deck), importLayout:doc.lucent_import_layout===1 };
+  return { ...(doc.background_style?{backgroundStyle:normalizeAudienceStyle(doc.background_style)}:{}), title: doc.title, artist: doc.artist || '', sections: structuredClone(doc.sections), rehearsalOrder: doc.lucent_rehearsal_order || '', lyricDeck: copySongLyricDeck(doc.lyric_deck), importLayout:doc.lucent_import_layout===1, ...(doc.import_review?{importReview:structuredClone(doc.import_review)}:{}) };
 }
 export function songDocumentFromDraft(draft, original = {}) {
   if (typeof draft.title !== 'string' || !draft.title.trim()) throw new Error('Give this song a title before saving.');
@@ -19,7 +19,7 @@ export function songDocumentFromDraft(draft, original = {}) {
   const order = draft.rehearsalOrder ?? '';
   if (typeof order !== 'string') throw new Error('Use comma-separated section numbers for the rehearsal order.');
   parseSectionOrder(order, draft.sections.length);
-  return { ...structuredClone(original), lucent_rehearsal_order: order.trim(), title: draft.title.trim(), artist: draft.artist.trim(), sections: structuredClone(draft.sections), lyric_deck: copySongLyricDeck(draft.lyricDeck),...(draft.backgroundStyle?{background_style:normalizeAudienceStyle(draft.backgroundStyle)}:{}) };
+  return { ...structuredClone(original), lucent_rehearsal_order: order.trim(), title: draft.title.trim(), artist: draft.artist.trim(), sections: structuredClone(draft.sections), lyric_deck: copySongLyricDeck(draft.lyricDeck),...(draft.importReview?{import_review:structuredClone(draft.importReview)}:{}),...(draft.backgroundStyle?{background_style:normalizeAudienceStyle(draft.backgroundStyle)}:{}) };
 }
 
 /** Copy is explicit: retain content/metadata, but never reuse the original ID. */

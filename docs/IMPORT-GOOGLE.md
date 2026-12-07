@@ -11,15 +11,19 @@ You now have **one song**, with the full editable chord chart and a separate edi
 
 Use **Prepare offline launch** in a browser before stopping the server. Imported text is saved on the current device and included in Lucent backups. No Google account, cloud credentials or internet is needed to edit or present the imported music afterward. Keep an exported backup.
 
-## Many files
+## Many files — import now, edit later
 
-Choose **Songs → Import → Import several files**. Multi-select or drop mixed DOCX/PPTX exports into a queue of up to **100 files**. Lucent inspects one file at a time; it does not upload the files or hold every document’s parsed contents in memory.
+Choose **Songs → Import → Import several files**, select or drop your DOCX/PPTX/text exports, then use **Select all → Import selected**. Valid files are saved directly to Songs as editable **Needs review** drafts. Use **View songs** to open the list, and its **Needs review** filter to work through issues later. There is no per-file save requirement for this path; individual previews remain available.
 
-Use **Find a file** and the **Needs attention** filter to locate errors or ambiguous titles. Confirm a suggested chart/deck pair, then review and save its chart and deck. Every save is independent: a broken file, cancelled review or stopped inspection leaves committed songs intact. Retry or replace one failed file, skip it, or resume inspection.
+Queues accept **1,000 files**, processed one at a time. The queue renders 100 rows at a time; search or Show more reveals the rest. Stop/resume keeps completed imports. Broken/oversized files have individual errors and retry/replacement controls; they do not stop the other files.
 
-Exact duplicates are skipped using the saved file’s SHA-256, including renamed copies. This preserves manual edits; a freshly exported Office file with different bytes is reviewed as a new input. Use single-file import for an intentional replacement. Multiple matching saved copies or ambiguous titles require manual destination choice.
+**Combine uniquely matching chart + lyric files** groups a clear pair into one new song. Ambiguous names remain separate drafts. Existing songs are never overwritten by this batch action: name matches become labeled copies, and exact byte duplicates are skipped using local SHA-256, even after a rename. Use individual review when you deliberately want to attach or replace something in an existing song.
 
-Choose **Done**, or start another queue for more files. Pending file handles do not survive closing/reloading, so select those files again; already committed files will be recognized and skipped. A skipped first copy can be recovered through **Review this copy instead** on an identical queued copy. Folder selection and direct Google Drive synchronization are not included.
+Every cue is checked for readable layout and missing chords. Hidden, blank and uncertain pages retain their position as blank cues, with any recovered text held safely in **Import checks**. Review retained text, choose a table reading order or rebuild a chart from its preserved source in the normal editor. Image-only pages need lyrics typed in; images, notes and original backgrounds are not converted. After fixing issues, choose **Mark reviewed** and save. Missing chords and unreadable pages still block live presentation.
+
+When the host includes the local assistant, **Check with local AI after saving** adds advisory notes from bounded samples and the automatic checks. Songs are saved first. The AI does not rewrite lyrics, invent chords, choose existing-song destinations or certify every page. You can stop the checks or view Songs while it works; failure or unavailability does not undo imports. Samples stay on the local host. Without a model, automatic file/layout/chord checks still run.
+
+Closing/reloading discards pending file handles; select them again to resume, and exact completed imports will be skipped. A fresh Office export may have different bytes and require normal duplicate/name review. Folder selection and Google Drive synchronization are not included.
 
 ## Preview and page breaks
 
@@ -34,7 +38,7 @@ New chart imports keep one cue per listed section; lyric decks keep their manual
 - Slides: matching chart pages fill in automatically when the lyric wording matches. Select another chart page or edit its paired chord text when needed. Unmatched slides can be saved as drafts, but Lucent requires their chords before presenting a song.
 - Blank, hidden, image-only or unsupported slides: explicitly include editable text, keep a blank cue, or skip. For several text boxes, turn off anything that is not audience lyrics and check the reading order. An entire deck cannot be skipped.
 - Speaker notes, hidden text, headers/footers, master/layout text, images, original backgrounds, animations, links and embedded content are not imported as audience lyrics. Add a Lucent background afterward. Import is editable text recovery, not a visual PowerPoint conversion or OCR.
-- Files: up to 100 per review queue; Office exports up to **20 MiB compressed / 64 MiB expanded**, up to **500 slides**, and up to **2,000 characters per slide/output**. The complete saved song, including its chart and deck, must fit Lucent’s **2 MiB document limit**; split larger imports into smaller songs. Corrupt, encrypted or unsupported exports receive a file-specific error. Failed or stale saves retain the preview so you can retry or create a copy.
+- Files: up to 1,000 per review queue; Office exports up to **20 MiB compressed / 64 MiB expanded**, up to **500 slides**, and up to **2,000 characters per slide/output**. The complete saved song, including its chart and deck, must fit Lucent’s **2 MiB document limit**; split larger imports into smaller songs. Corrupt, encrypted or unsupported exports receive a file-specific error. Failed or stale saves retain the preview so you can retry or create a copy.
 
 ## Direct Google selection
 

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07T02:50:03.691Z",
+  "status": "passed",
+  "browser": "chromium",
+  "results": [
+    "A 102-file mixed batch imports 100 valid files with one action, combining three unique pairs into 97 editable songs; selection, 100-row rendering, stop/resume, corrupt-file isolation and exact duplicate skipping work offline",
+    "Saved drafts appear in Songs immediately and after offline reload, Needs review filtering exposes held/hidden pages safely, live remains blocked, and re-import does not create another copy",
+    "Optional AI checks use only the paired local host, attach bounded advisory notes without changing text, and reviewed drafts run the real audience route with notes and chords excluded",
+    "No cloud credentials, external requests or page errors; synthetic files and disposable libraries only"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "102 synthetic input files verified; queue bound is 1000, not a thousand-file performance claim.",
+    "Browser AI service is an instrumented local test double; actual bundled-model inference is checked separately.",
+    "No private-library migration, physical device/casting, publishing or live-backend change."
+  ]
+}

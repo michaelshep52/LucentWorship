@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-07T02:49:32.291Z",
+  "status": "passed",
+  "model": "Qwen2.5 1.5B Instruct · Q4_K_M",
+  "result": {
+    "status": "complete",
+    "summary": "Local AI review finished. Use the automatic notes and previews to review this draft.",
+    "issues": [
+      {
+        "code": "formatting",
+        "message": "Review line breaks, chord alignment and spacing at full size."
+      }
+    ],
+    "scope": "AI reviewed bounded samples and import warnings. Suggestions only; original lyrics and chords were kept."
+  },
+  "source": "Full Mac package IPC rehearsal",
+  "limits": [
+    "Synthetic profile on Apple Silicon macOS. No physical phone/TV/cast receiver or other OS proof.",
+    "Actual bundled local model, not a browser AI test double. Suggestions are sample-based; not music accuracy certification."
+  ]
+}

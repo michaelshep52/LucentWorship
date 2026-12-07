@@ -10,7 +10,7 @@ export default function SongLyricDeckEditor({ deck, onChange, inputClass, button
       <label className="block">Lyric slide {index + 1} label
         <input className={inputClass} maxLength={200} value={slide.label} onChange={event => edit(index, 'label', event.target.value)}/>
       </label>
-      {slide.blank ? <p>Blank cue · every output stays blank for this page.</p> : <>
+      {slide.blank ? <><p>Blank cue · every output stays blank for this page.</p><button type="button" className={buttonClass} aria-label={`Add lyrics to blank slide ${index+1}`} onClick={()=>onChange({...deck,slides:deck.slides.map((s,i)=>i===index?{...s,blank:false,lyrics:'',musician_text:''}:s)})}>Add lyrics to this page</button></> : <>
         <label className="block">Lyrics for slide {index + 1}
           <textarea aria-label={`Lyrics for slide ${index + 1}`} className={inputClass} rows={4} maxLength={2000} value={slide.lyrics} onChange={event => edit(index, 'lyrics', event.target.value)}/>
         </label>

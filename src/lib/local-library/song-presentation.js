@@ -13,6 +13,7 @@ export function parseSectionOrder(text, sectionCount) {
   return tokens.map(token => Number(token) - 1);
 }
 export function buildSongRehearsal(document, sectionOrder, { requireChords = false } = {}) {
+  if(requireChords&&document.import_review?.schemaVersion===1&&document.import_review.reviewed!==true)throw Error('This imported song is saved as a draft. Open Songs, check the Import checks, mark it reviewed and save before presenting.');
   if (!document || typeof document.title !== 'string' || !document.title.trim() || !Array.isArray(document.sections)) throw new Error('A titled song with sections is required.');
   if (document.lyric_deck) {
     const deck = copySongLyricDeck(document.lyric_deck);
