@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-07T03:27:34.061Z",
+  "status": "passed",
+  "version": "0.1.0-preview.6",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "results": [
+    "Full Mac package saves a selected DOCX/PPTX pair as one editable song in a single batch action, before waiting for the AI",
+    "The actual bundled Qwen model reviews bounded samples through the Mac IPC path; validated, grounded suggestions are saved without rewriting lyrics/chords",
+    "Reviewed paired song, retained AI notes and display settings survive native quit/relaunch; the real audience output excludes chords, hidden text and review notes",
+    "No cloud requests or renderer errors; only an isolated synthetic profile was used, never the installed library"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "durationMs": 39446,
+  "appAsarSha256": "02a72d2c1444a9b16da1b68de6bc23e751271147b8170c71c433bc3ae106f277",
+  "modelResult": {
+    "status": "complete",
+    "summary": "Local AI review finished. Use the automatic notes and previews to review this draft.",
+    "issues": [
+      {
+        "code": "formatting",
+        "message": "Review line breaks, chord alignment and spacing at full size."
+      }
+    ],
+    "scope": "AI reviewed bounded samples and import warnings. Suggestions only; original lyrics and chords were kept."
+  },
+  "limits": [
+    "Synthetic profile on Apple Silicon macOS. No physical phone/TV/cast receiver or other OS proof.",
+    "Actual bundled local model, not a browser AI test double. Suggestions are sample-based; not music accuracy certification.",
+    "Existing installed app/library/settings were not touched by this rehearsal."
+  ]
+}

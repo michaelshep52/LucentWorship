@@ -23,6 +23,8 @@ Every cue is checked for readable layout and missing chords. Hidden, blank and u
 
 When the host includes the local assistant, **Check with local AI after saving** adds advisory notes from bounded samples and the automatic checks. Songs are saved first. The AI does not rewrite lyrics, invent chords, choose existing-song destinations or certify every page. You can stop the checks or view Songs while it works; failure or unavailability does not undo imports. Samples stay on the local host. Without a model, automatic file/layout/chord checks still run.
 
+An individual AI failure is saved as **Needs retry** while later checks continue. Reopen bulk import and choose **Continue AI checks on saved drafts** to finish interrupted or failed checks; completed reviews are skipped. Keep the host awake until the batch finishes. The local model stays loaded between consecutive checks and unloads after a short idle period, cancellation or starting a live presentation.
+
 Closing/reloading discards pending file handles; select them again to resume, and exact completed imports will be skipped. A fresh Office export may have different bytes and require normal duplicate/name review. Folder selection and Google Drive synchronization are not included.
 
 ## Preview and page breaks
