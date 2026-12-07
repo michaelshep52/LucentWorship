@@ -1,10 +1,11 @@
 {
-  "date": "2026-12-07T03:28:52.434Z",
+  "date": "2026-12-07T04:00:41.727Z",
   "status": "passed",
   "timingsMs": [
-    14827,
-    2078
+    16208,
+    1329
   ],
+  "promptCharacters": 2764,
   "checks": [
     "Two bounded synthetic reviews reused the local runtime.",
     "Idle runtime shuts down and releases its session.",

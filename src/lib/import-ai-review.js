@@ -6,7 +6,7 @@ export async function importAssistantRequest(operation,args={}){
  if(desktop?.assistantRequest)try{return await desktop.assistantRequest(operation,args);}catch(error){throw Error(error.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/,''));}
  const connection=hubConnection();if(!connection)throw Error('Local AI is not available on this device. Automatic file checks still run.');
  if(new URL(connection.url).origin!==location.origin)return hubRequest(connection,'assistant.'+operation,args);
- return withNetworkTimeout(async signal=>{const response=await fetch('/api/hub/command',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+connection.token},body:JSON.stringify({operation:'assistant.'+operation,args}),signal});const reply=await response.json();if(!response.ok)throw Error(reply.error||'Local AI unavailable.');return reply.result;},operation==='plan'?55000:7000);
+ return withNetworkTimeout(async signal=>{const response=await fetch('/api/hub/command',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+connection.token},body:JSON.stringify({operation:'assistant.'+operation,args}),signal});const reply=await response.json();if(!response.ok)throw Error(reply.error||'Local AI unavailable.');return reply.result;},operation==='plan'?100000:7000);
 }
 export function importReviewPrompt(document){
  const pages=document.lyric_deck?.slides||document.sections||[],review=document.import_review;

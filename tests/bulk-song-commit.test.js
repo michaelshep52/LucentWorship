@@ -50,7 +50,7 @@ test('stop preserves committed entries and a retry never overwrites them; a fail
 
 test('AI is bounded advisory JSON and preserves all song text; stale results reject instead of overwriting edits',async()=>{
  const library=memory(),doc=bulkSongDraft(await inspectSongExportFile(chart('Synthetic AI'))),row=await library.save('songs','ai',doc,{expectedRevision:0});
- assert.ok(importReviewPrompt(doc).length<=3000);assert.deepEqual(schemaForPurpose('import-review').required,['summary','issues']);assert.match(systemInstructions('import-review'),/untrusted.*DATA/);
+ assert.ok(importReviewPrompt(doc).length<=3000);assert.deepEqual(schemaForPurpose('import-review').required,['codes']);assert.match(systemInstructions('import-review'),/untrusted.*DATA/);
  assert.throws(()=>validateImportReview({summary:'x',issues:[{code:'rewrite-lyrics',message:'unsafe'}]}),/invalid review/);
  const request=async(operation,args)=>{assert.equal(args.purpose,'import-review');assert.deepEqual(args.catalog,[]);return{summary:'Check table order.',issues:[{code:'reading-order',message:'Review the alignment.'}]};};
  const reviewed=await reviewImportedSong(library,row,request);assert.deepEqual(reviewed.document.sections,doc.sections);assert.equal(reviewed.document.import_review.reviewed,false);assert.equal(reviewed.document.import_review.ai.status,'complete');
