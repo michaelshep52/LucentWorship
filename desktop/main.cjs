@@ -1,3 +1,5 @@
+const {createNativeAudienceBridge}=require('./native-audience.cjs');
+const {createReceiverGrant,receiverRequestAllowed,navigationAllowed}=require('./renderer-policy.cjs');
 const {createNativeChromecast}=require('./native-chromecast.cjs');
 const {createNativeAirPlay}=require('./native-airplay.cjs');
 const {ensurePhoneIdentity,trustDownloadHandler,privateIP}=require('./secure-phone.cjs');
@@ -6,7 +8,7 @@ const {execFile,spawn}=require('node:child_process');
 const { app, BrowserWindow, dialog, session, ipcMain, screen, shell } = require('electron');
 const path = require('node:path');
 const { startLocalServer } = require('./server.cjs');
-const {createHub,hubHttpHandler}=require('./hub.cjs');
+const {createHub,hubHttpHandler,sanitizeAudienceFrame}=require('./hub.cjs');
 const os=require('node:os');
 const {networkAddresses}=require('./network.cjs');
 const {readHubSettings,writeHubSettings}=require('./settings.cjs');
@@ -24,7 +26,7 @@ else {
   app.on('second-instance', () => { if (operator) { operator.restore(); operator.focus(); } else if(createOperator) createOperator(); });
   app.whenReady().then(async () => {
     if(process.platform!=='win32')try{chmodSync(app.getPath('userData'),0o700);}catch{}
-    const localFiles=verifyBundledShell(path.join(__dirname,'dist'));
+    verifyBundledShell(path.join(__dirname,'dist'));
     const assistantDirectory=app.isPackaged?path.join(process.resourcesPath,'local-assistant'):path.join(__dirname,'../release/local-assistant');
     assistant=createAssistant({directory:existsSync(path.join(assistantDirectory,'manifest.json'))?assistantDirectory:null,isLive:()=>hub?.isLive()});
     try { hub=createHub({assistant,onDisplayCountChange:async count=>{if(airplay?.status().outputs.length&&airplay.status().outputs.length!==count)await airplay.stop();if(chromecast?.status().outputs.length&&chromecast.status().outputs.length!==count)await chromecast.stop();for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}},directory:path.join(app.getPath('userData'),'hub'),openDisplays:async(links,{count=3}={})=>{for(const name of ['tv1','tv2','tv3'].slice(count)){const extra=outputWindows.get(name);if(extra&&!extra.isDestroyed())extra.close();}for(const[name,key]of [['tv1',links.audience],...(count>=2?[['tv2',links.audience]]:[]),...(count===3?[['tv3',links.aux]]:[])])await openDisplayWindow(origin+'/local-display#'+new URLSearchParams({key,screen:name,hub:origin}),name);if(operator){operator.restore();operator.focus();}}}); } catch {}
@@ -62,23 +64,39 @@ else {
     // Bundled local code only; never contact a backend or an external asset.
     session.defaultSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith(origin + '/') && !details.url.startsWith('blob:' + origin + '/') && !details.url.startsWith('data:') }));
     const tvSession=session.fromPartition('persist:lucent-tv');tvSession.setPermissionCheckHandler(()=>false);tvSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));tvSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!details.url.startsWith(origin+'/')&&!details.url.startsWith('blob:'+origin+'/')&&!details.url.startsWith('data:')}));
+    const nativeAudience=createNativeAudienceBridge({sanitizeFrame:sanitizeAudienceFrame,sendOperator:message=>operator?.webContents.send('lucent:audience-deliver',message),requestMedia:request=>operator?.webContents.send('lucent:audience-media-request',request)});app.once('will-quit',()=>nativeAudience.close());
+    const receiverGrants=new WeakMap();
+    const registerReceiver=(contents,url)=>{try{const page=new URL(url);if(page.origin===origin&&page.pathname==='/local-audience'){nativeAudience.attach(contents.id,new URLSearchParams(page.hash.slice(1)).get('session'),message=>contents.send('lucent:audience-deliver',message));contents.once('destroyed',()=>nativeAudience.detach(contents.id));return;}receiverGrants.set(contents,createReceiverGrant(url,origin));}catch{receiverGrants.delete(contents);}};
+    const mayNavigate=(contents,url)=>navigationAllowed(url,origin,contents===operator?.webContents);
+    const audienceSession=session.fromPartition('lucent-audience');audienceSession.setPermissionCheckHandler(()=>false);audienceSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));audienceSession.webRequest.onBeforeRequest((details,callback)=>callback({cancel:!details.url.startsWith(origin+'/')&&!details.url.startsWith('blob:'+origin+'/')&&!details.url.startsWith('data:')}));
     app.on('web-contents-created', (_event, contents) => {
-      contents.on('did-create-window',(child,details)=>{const parsed=new URL(details.url);const name=new URLSearchParams(parsed.hash.slice(1)).get('screen') || 'audience'; if(['tv1','tv2','tv3','audience'].includes(name)){outputWindows.set(name,child);child.on('closed',()=>{if(outputWindows.get(name)===child)outputWindows.delete(name);});}});
       contents.on('will-attach-webview',event=>event.preventDefault());
-      contents.on('will-frame-navigate',event=>{if(!permitted(event.url))event.preventDefault();});
-      contents.on('will-redirect',(event,url)=>{if(!permitted(event.url||url))event.preventDefault();});
-      contents.on('will-navigate', (event, url) => { if (!permitted(url)) event.preventDefault(); });
-      contents.setWindowOpenHandler(({ url }) => permitted(url) && ['/local-audience','/local-display'].includes(new URL(url).pathname)
-        ? { action:'allow', outlivesOpener:true, overrideBrowserWindowOptions: { width:1280, height:720, autoHideMenuBar:true, webPreferences: { nodeIntegration:false, contextIsolation:true, sandbox:true, backgroundThrottling:false, preload:path.join(__dirname,'preload.cjs'), ...(new URL(url).pathname==='/local-display'?{partition:'persist:lucent-tv'}:{}) } } }
-        : { action:'deny' });
+      contents.on('will-frame-navigate',event=>{if(event.isMainFrame===false||!mayNavigate(contents,event.url))event.preventDefault();});
+      contents.on('will-redirect',(event,url)=>{if(!mayNavigate(contents,event.url||url))event.preventDefault();});
+      contents.on('will-navigate', (event, url) => { if (!mayNavigate(contents,url)) event.preventDefault(); });
+      // Chromium-created popups inherit their opener's storage. Native outputs are
+      // created explicitly below with their own Session; renderer popups stay blocked.
+      contents.setWindowOpenHandler(()=>({action:'deny'}));
     });
     const trusted=event=>{if(!operator||event.sender!==operator.webContents||event.senderFrame!==operator.webContents.mainFrame||new URL(event.senderFrame.url).origin!==origin||new URL(event.senderFrame.url).pathname!=='/local-library')throw new Error('Only the local operator can use desktop controls.');};
+    const outputMain=event=>{if(event.senderFrame!==event.sender.mainFrame||new URL(event.senderFrame.url).origin!==origin||new URL(event.senderFrame.url).pathname!=='/local-audience')throw Error('Only an assigned audience output can request this data.');};
+    ipcMain.handle('lucent:audience-open',async(event,sessionId)=>{
+      trusted(event);if(typeof sessionId!=='string'||!/^[a-f0-9-]{36}$/i.test(sessionId))throw Error('Invalid audience session.');
+      const url=origin+'/local-audience#'+new URLSearchParams({session:sessionId}),previous=outputWindows.get('audience');
+      if(previous&&!previous.isDestroyed()){if(previous.webContents.getURL()===url){previous.restore();previous.focus();return true;}previous.close();}
+      const child=new BrowserWindow({title:'Lucent • Audience',width:1280,height:720,backgroundColor:'#000000',autoHideMenuBar:true,webPreferences:{session:audienceSession,nodeIntegration:false,contextIsolation:true,sandbox:true,backgroundThrottling:false,preload:path.join(__dirname,'preload.cjs'),additionalArguments:['--lucent-audience-output']}});
+      registerReceiver(child.webContents,url);outputWindows.set('audience',child);child.on('page-title-updated',event=>event.preventDefault());child.on('closed',()=>{if(outputWindows.get('audience')===child)outputWindows.delete('audience');if(operator&&!operator.isDestroyed())operator.webContents.send('lucent:audience-window-state',{session:sessionId,closed:true});});
+      try{await child.loadURL(url);}catch(error){if(!child.isDestroyed())child.destroy();throw error;}return true;
+    });
+    ipcMain.handle('lucent:audience-post',(event,{session,message})=>{if(event.sender===operator?.webContents){trusted(event);return nativeAudience.publish(session,message);}outputMain(event);return nativeAudience.control(event.sender.id,session,message);});
+    ipcMain.handle('lucent:audience-media',(event,{session,id,offset})=>{outputMain(event);return nativeAudience.media(event.sender.id,session,id,offset);});
+    ipcMain.handle('lucent:audience-media-reply',(event,{requestId,result})=>{trusted(event);return nativeAudience.reply(requestId,result);});
     ipcMain.handle('lucent:hub-request',async(event,args)=>{
-      try{const senderURL=new URL(event.senderFrame.url);if(senderURL.origin===origin&&senderURL.pathname==='/local-display'&&['info','display.read','display.pair','media.stat','media.get'].includes(args.operation)){}else trusted(event);const target=new URL(args.url);if(!['http:','https:'].includes(target.protocol)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw new Error('Use a hub address only.');
+      try{if(event.senderFrame!==event.sender.mainFrame)throw Error('Only a main frame can use its assigned connection.');const senderURL=new URL(event.senderFrame.url),receiver=senderURL.origin===origin&&senderURL.pathname==='/local-display',grant=receiverGrants.get(event.sender);if(receiver){if(!receiverRequestAllowed(grant,args))throw Error('This output can only read its assigned hub and credential.');}else trusted(event);if(typeof args.url!=='string'||args.url.length>2048||typeof args.token!=='string'||args.token&&!/^[a-f0-9]{64}$/.test(args.token))throw Error('Invalid connection request.');const target=new URL(args.url);if(!['http:','https:'].includes(target.protocol)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw new Error('Use a hub address only.');
        const operations=['media.stat','media.get','media.put','display.read','display.pair','info','pair','pair.create','viewers.create','viewers.revoke','inventory','document.get','document.put','host.open-displays','display.setup.get','display.setup.set','assistant.status','assistant.plan','assistant.cancel','live.start','live.publish','live.stop','live.status'];if(!operations.includes(args.operation))throw new Error('Unknown hub action.');
        const body=JSON.stringify({operation:args.operation,args:args.args});if(Buffer.byteLength(body)>3*1024*1024)throw new Error('Hub request is too large.');
        const response=await fetch(new URL('/api/hub/command',target.origin),{method:'POST',headers:{'Content-Type':'application/json',...(args.token?{Authorization:'Bearer '+args.token}:{})},body,redirect:'error',signal:AbortSignal.timeout(args.operation==='assistant.plan'?190000:7000)});
-       const chunks=[];let bytes=0;for await(const chunk of response.body){bytes+=chunk.length;if(bytes>8*1024*1024)throw new Error('Hub response is too large.');chunks.push(chunk);}const result=JSON.parse(Buffer.concat(chunks).toString());return {...result,status:response.status};
+       const chunks=[];let bytes=0;for await(const chunk of response.body){bytes+=chunk.length;if(bytes>8*1024*1024)throw new Error('Hub response is too large.');chunks.push(chunk);}const result=JSON.parse(Buffer.concat(chunks).toString());if(receiver&&args.operation==='display.pair'&&response.ok&&/^[a-f0-9]{64}$/.test(result.result?.token||'')&&['audience','aux','musician'].includes(result.result?.role))grant.token=result.result.token;return {...result,status:response.status};
       }catch{return {error:'Hub connection failed. Check the address, pairing and network.',status:503};}
     });
     const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:()=>Boolean(hub?.isLive()),openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
@@ -97,7 +115,7 @@ else {
         const web=renderer.webContents;web.setFrameRate(10);
         web.on('paint',(_event,_dirty,image)=>{try{onPaint(image.resize({width:1280,height:720}).toBitmap({scaleFactor:1}));}catch{onCrash();}});
         web.on('render-process-gone',onCrash);renderer.on('unresponsive',onCrash);
-        try{await renderer.loadURL(origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'}));}
+        const receiverURL=origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'});registerReceiver(renderer.webContents,receiverURL);try{await renderer.loadURL(receiverURL);}
         catch(error){if(!renderer.isDestroyed())renderer.destroy();throw error;}
         return {
           probe:()=>new Promise((resolve,reject)=>{
@@ -120,7 +138,7 @@ else {
         const frameTimer=setInterval(()=>{try{const timestamp=Math.round((performance.now()-began)*1000);if(timestamp<=lastSent)return;lastSent=timestamp;web.send('lucent:cast-frame',latest,timestamp);}catch{onCrash();}},100);
         web.on('render-process-gone',onCrash);renderer.on('unresponsive',onCrash);
         const close=()=>{clearInterval(frameTimer);castPackets.delete(senderId);if(renderer.isDestroyed())return Promise.resolve();return new Promise(resolve=>{const timer=setTimeout(()=>{if(!renderer.isDestroyed())renderer.destroy();resolve();},2000);renderer.once('closed',()=>{clearTimeout(timer);resolve();});renderer.destroy();});};
-        try{await renderer.loadURL(origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'}));}catch(error){close();throw error;}
+        const receiverURL=origin+'/local-display#'+new URLSearchParams({key,hub:origin,start:'1',screen:role==='aux'?'tv3':'tv1'});registerReceiver(renderer.webContents,receiverURL);try{await renderer.loadURL(receiverURL);}catch(error){close();throw error;}
         return {close,probe:()=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Renderer unresponsive.')),1500);web.executeJavaScript(`Boolean(window.lucentDesktop?.castEncoder && document.querySelector('[aria-label="display program"]'))`).then(value=>{clearTimeout(timer);resolve(value===true);},reason=>{clearTimeout(timer);reject(reason);});})};
       };
     chromecast=createNativeChromecast({helper:castHelper,root:path.join(__dirname,'dist'),directory:app.getPath('userData'),port:castPort,networks:()=>networkAddresses(os.networkInterfaces(),castPort),createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys),
@@ -131,7 +149,7 @@ else {
     ipcMain.handle('lucent:native-cast',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return chromecast.status();if(operation==='scan')return chromecast.scan();if(operation==='stop'){await chromecast.stop();return chromecast.status();}if(operation==='forget')return chromecast.forget();if(operation==='reconnect')return chromecast.reconnect(args.display);if(operation==='start'){if(hub.getDisplaySetup().count!==args.count)throw Error('Save your display layout before connecting receivers.');return chromecast.start(args);}throw Error('Unknown native Cast action.');});
     ipcMain.handle('lucent:native-airplay',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return airplay.status();if(operation==='stop'){await airplay.stop();return airplay.status();}if(operation==='start'){if(hub.getDisplaySetup().count!==args.count)throw Error('Save your display layout before starting wireless outputs.');return airplay.start(args);}throw Error('Unknown wireless display action.');});
     ipcMain.handle('lucent:save-phone-certificate',async(event,kind)=>{trusted(event);if(!phoneIdentity)throw Error('Start secure phone access first.');if(!['ios','certificate'].includes(kind))throw Error('Choose a certificate format.');const result=await dialog.showSaveDialog(operator,{title:'Save public phone setup certificate',defaultPath:path.join(app.getPath('downloads'),kind==='ios'?'Lucent-phone.mobileconfig':'Lucent-phone.cer')});if(result.canceled)return false;require('node:fs').writeFileSync(result.filePath,kind==='ios'?phoneIdentity.profile:phoneIdentity.certificate,{mode:0o600});return true;});
-    ipcMain.handle('lucent:offline-status' ,event=>{trusted(event);return localFiles;});
+    ipcMain.handle('lucent:offline-status' ,event=>{trusted(event);try{return verifyBundledShell(path.join(__dirname,'dist'));}catch{return {verified:false};}});
     ipcMain.handle('lucent:remember-phone-access',(event,value)=>{trusted(event);rememberPhoneAccess=value===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});return {rememberPhoneAccess};});
     ipcMain.handle('lucent:network-status',async event=>{trusted(event);return {enabled:Boolean(lanServer?.listening),networks:await refreshPhoneAccess(),securePhone:securePhoneInfo(),rememberPhoneAccess,error:lanError};});
     ipcMain.handle('lucent:disable-hub',async event=>{trusted(event);rememberPhoneAccess=false;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess:false});if(lanServer){await new Promise((resolve,reject)=>{lanServer.close(error=>error?reject(error):resolve());lanServer.closeAllConnections?.();});lanServer=null;}if(trustServer){trustServer.closeAllConnections?.();await new Promise(resolve=>trustServer.close(resolve));trustServer=null;}lanEnabled=false;return {enabled:false};});
@@ -141,7 +159,7 @@ else {
       const previous=outputWindows.get(name),bounds=previous&&!previous.isDestroyed()?previous.getBounds():null,fullscreen=previous&&!previous.isDestroyed()?previous.isFullScreen():false;if(previous&&!previous.isDestroyed())previous.close();
       const displayTitle=name==='tv3'?'Lucent • Display 3 — Lyrics + chords':`Lucent • Display ${name.slice(-1)} — Lyrics`;
       const child=new BrowserWindow({title:displayTitle,...(bounds||{width:1280,height:720}),backgroundColor:'#000000',autoHideMenuBar:true,webPreferences:{session:tvSession,nodeIntegration:false,contextIsolation:true,sandbox:true,backgroundThrottling:false,preload:path.join(__dirname,'preload.cjs')}});
-      child.on('page-title-updated',event=>event.preventDefault());child.setTitle(displayTitle);outputWindows.set(name,child);child.on('closed',()=>{if(outputWindows.get(name)===child)outputWindows.delete(name);});parsed.hash=new URLSearchParams({...Object.fromEntries(new URLSearchParams(parsed.hash.slice(1))),start:'1'}).toString();await child.loadURL(parsed.toString());if(fullscreen)child.setFullScreen(true);return true;
+      registerReceiver(child.webContents,parsed.toString());child.on('page-title-updated',event=>event.preventDefault());child.setTitle(displayTitle);outputWindows.set(name,child);child.on('closed',()=>{if(outputWindows.get(name)===child)outputWindows.delete(name);});parsed.hash=new URLSearchParams({...Object.fromEntries(new URLSearchParams(parsed.hash.slice(1))),start:'1'}).toString();await child.loadURL(parsed.toString());if(fullscreen)child.setFullScreen(true);return true;
     };
     ipcMain.handle('lucent:open-tv',(event,{url,name})=>{trusted(event);return openDisplayWindow(url,name);});
     ipcMain.handle('lucent:displays',event=>{trusted(event);return screen.getAllDisplays().map(display=>({id:display.id,label:display.label||'Display '+display.id,width:display.bounds.width,height:display.bounds.height,primary:display.id===screen.getPrimaryDisplay().id}));});

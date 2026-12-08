@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {Download,RefreshCw} from 'lucide-react';
 import ContentPickerDialog from './ContentPickerDialog';
 
-export default function LocalUpdates({live=false,busy=false}){
+export default function LocalUpdates({live=false,busy=false,availableOnly=false}){
  const api=window['lucentDesktop']?.updates;
  const [status,setStatus]=useState(null),[open,setOpen]=useState(false),[checking,setChecking]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{if(!api)return;let active=true;api('status').then(value=>{if(active)setStatus(value);}).catch(()=>{});return()=>{active=false;};},[api]);
@@ -10,7 +10,7 @@ export default function LocalUpdates({live=false,busy=false}){
  if(!api)return null;
  async function action(operation,args){setChecking(true);setMessage('');try{const value=await api(operation,args);setStatus(value);if(operation==='download')setMessage('Your download opens in the browser. Back up your library, finish presenting and quit Lucent before installing. Your current app keeps running until you replace it.');if(operation==='dismiss')setOpen(false);}catch(error){setMessage(error.message||'Could not check for updates. You can keep using this version.');}finally{setChecking(false);}}
  const candidate=status?.candidate;
- return <><button className={`composer-button ${candidate?'composer-save':''}`} disabled={live} onClick={()=>setOpen(true)}><Download size={16}/>{candidate?'Update available':'Updates'}</button>{open&&!live&&<ContentPickerDialog title="Lucent updates" eyebrow="YOUR APP · YOUR CHOICE" onClose={()=>setOpen(false)} busy={checking}>
+ return <>{(!availableOnly||candidate)&&<button className={`composer-button ${candidate?'composer-save':''}`} disabled={live} onClick={()=>setOpen(true)}><Download size={16}/>{candidate?'Update available':'Updates'}</button>}{open&&!live&&<ContentPickerDialog title="Lucent updates" eyebrow="YOUR APP · YOUR CHOICE" onClose={()=>setOpen(false)} busy={checking}>
   <p>Installed version: <strong>{status?.version||'Checking…'}</strong></p>
   <p>Update checks use GitHub when you are online. Preparing and presenting work without them.</p>
   <label className="flex items-center gap-2 my-4"><input type="checkbox" checked={status?.enabled===true} onChange={event=>action('settings',{enabled:event.target.checked})}/>Check for updates when online</label>

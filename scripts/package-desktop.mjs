@@ -14,7 +14,7 @@ if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistan
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
 await cp('dist',stage+'/dist',{recursive:true});
-for(const file of ['main','server','preload','network','settings','integrity','updates','display-connections','http-security','secure-phone','native-airplay','native-chromecast','cast-client','cast-media','cast-mp4'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
+for(const file of ['main','server','preload','renderer-policy','native-audience','network','settings','integrity','updates','display-connections','http-security','secure-phone','native-airplay','native-chromecast','cast-client','cast-media','cast-mp4'])await cp(`desktop/${file}.cjs`,`${stage}/${file}.cjs`);
 await cp('server/hub.cjs',stage+'/hub.cjs');await cp('server/assistant.cjs',stage+'/assistant.cjs');await cp('public/icon-512.png',stage+'/icon.png');
 for(const file of ['LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])try{await access(file);await cp(file,stage+'/'+file);}catch{/* License selection may still be pending in a private working copy. */}
 await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:appVersion,license:'MIT',main:'main.cjs',private:true}));

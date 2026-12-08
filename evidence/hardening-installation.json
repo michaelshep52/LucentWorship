@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08T03:44:47.769Z",
+  "status": "passed",
+  "version": "0.1.0-preview.11",
+  "appAsarSha256": "ad0293a3c280684c22f789260745f5716941fe1f05810d735edbd9097da049c0",
+  "profileUnchangedDuringInstall": true,
+  "previousAppRetained": true,
+  "coldBackupVerified": true,
+  "preservation": {
+    "status": "passed",
+    "documentsAndMediaUnchanged": true,
+    "browserPreferencesUnchanged": true,
+    "displaySetupUnchanged": true,
+    "updatePreferenceUnchanged": true,
+    "hubCredentialsAndDataUnchanged": true,
+    "activeCounts": {
+      "presentations": 38,
+      "restorepoints": 662,
+      "setlists": 166,
+      "songs": 277
+    },
+    "documentRows": 1299,
+    "mediaRows": 184,
+    "savedPreferenceKeys": 4
+  },
+  "artifacts": [
+    {
+      "file": "Lucent Worship Local-darwin-arm64.zip",
+      "bytes": 1235625399,
+      "sha256": "930afa9c2351ad348a8c26ec64ec9bea045f205321165273127ec234e33e489b"
+    },
+    {
+      "file": "Lucent Worship Local-darwin-arm64.dmg",
+      "bytes": 1264397291,
+      "sha256": "5951447d69ea6f06ec0193d8333b504aac31ce80bcae583df7127457867bfee7"
+    }
+  ],
+  "archiveIntegrityVerified": true,
+  "normalUIObserved": {
+    "songs": 277,
+    "services": 166,
+    "appearance": "light",
+    "displayCount": 2,
+    "paired": true,
+    "readableDocuments": 1299,
+    "referencedMedia": 167
+  },
+  "limits": [
+    "Cold profile snapshots and the previous app are private and retained outside the repository.",
+    "No publication, main-branch change, backend operation or hardware-receiver rehearsal was performed."
+  ]
+}

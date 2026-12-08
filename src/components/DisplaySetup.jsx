@@ -7,12 +7,12 @@ const layouts=[
  [2,'Two matching displays','The same lyrics on both screens.'],
  [3,'Three displays','Two lyrics screens, plus one with chords.'],
 ];
-export default function DisplaySetup({firstLaunch=false,disabled=false}){
+export default function DisplaySetup({firstLaunch=false,disabled=false,compact=false}){
  const setup=useDisplaySetup(),[open,setOpen]=useState(false),[count,setCount]=useState(2),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const required=firstLaunch&&!setup.loading&&!setup.count&&!setup.error&&!setup.requiresPair;
  useEffect(()=>{if(setup.count)setCount(setup.count);},[setup.count]);
  async function save(){setBusy(true);setError('');try{await saveDisplaySetup(count,setup.revision);setOpen(false);}catch(reason){setError(reason.message);}finally{setBusy(false);}}
- return <><button className="composer-button" disabled={disabled||setup.loading} onClick={()=>{setCount(setup.count||2);setError('');setOpen(true);}}>Display settings{setup.count?` · ${setup.count} ${setup.count===1?'display':'displays'}`:''}</button>
+ return <><button className="composer-button" disabled={disabled||setup.loading} aria-label={`Display settings${setup.count?` · ${setup.count} ${setup.count===1?'display':'displays'}`:''}`} onClick={()=>{setCount(setup.count||2);setError('');setOpen(true);}}>{compact?<><Monitor size={16}/>Displays{setup.count?` · ${setup.count}`:''}</>:<>Display settings{setup.count?` · ${setup.count} ${setup.count===1?'display':'displays'}`:''}</>}</button>
  {(open||required)&&<ContentPickerDialog eyebrow="YOUR DISPLAY LAYOUT" title={required?'Set up your displays':'Display settings'} busy={busy} locked={required} onClose={()=>setOpen(false)}>
  <p className="display-setup-intro">How many displays will show your service? Your choice is saved for next time.</p>
  <div className="display-setup-choices" role="group" aria-label="Display layout">{layouts.map(([value,title,description])=><button key={value} className="composer-button display-setup-choice" aria-pressed={count===value} onClick={()=>setCount(Number(value))}>

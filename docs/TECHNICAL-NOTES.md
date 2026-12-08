@@ -40,11 +40,12 @@ Generated applications and archives are under ignored `release/`. The source is 
 ## Local Docker hub
 
 ```sh
+export LUCENT_ALLOWED_HOSTS=192.168.1.20:8080
 docker compose -f compose.yaml -f compose.lan.yaml up --build -d
 docker compose exec lucent node server/setup-code.cjs
 ```
 
-Open `http://HOST-LAN-ADDRESS:8080/local-library` and pair. Replace the address with the host’s actual LAN address. A named volume retains documents/media/pairings; stopping the container keeps it. The default compose file binds loopback; the explicit LAN override binds all interfaces. Keep it on a trusted LAN without internet port forwarding. No inference model is bundled in Docker.
+Replace the example with the host’s actual LAN address and port, then open `http://HOST-LAN-ADDRESS:8080/local-library` and pair. The LAN override requires this explicit host allowlist; it no longer accepts all hosts by default. A named volume retains documents/media/pairings; stopping the container keeps it. The default compose file binds loopback; the explicit LAN override binds all interfaces. Its HTTP connection is unencrypted: keep it on a private LAN without internet port forwarding, or configure [trusted HTTPS](SECURE-SELF-HOSTING.md). No inference model is bundled in Docker.
 
 Receivers open `/local-display` and use separate read-only display credentials. Docker does not position native output windows. See [display setup](../DISPLAY-SETUP.md) and [hub implementation details](../MULTI-TV-LOCAL-HUB.md).
 

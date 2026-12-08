@@ -1,3 +1,4 @@
+import {createAudienceChannel} from '../lib/audience-channel';
 import {ensureHubMedia} from '../lib/local-media';
 import {hubConnection} from '../lib/hub-client';
 import { formatSlideContent } from '../lib/slide-content';
@@ -82,10 +83,11 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
   const slide = rawSlide ? {...rawSlide,content:formatSlideContent(rawSlide,remaining),musician_text:rawSlide.type==='countdown'?'':rawSlide.musician_text,style:{...rawSlide.style,cue_key:rawSlide.id,...(rawSlide.style?.background_media?.kind==='video'?{media_time:mediaCue.current.id===mediaKey&&mediaCue.current.started?Math.min(86400,Math.max(0,(timerNow-mediaCue.current.started)/1000)):0}:{})}} : rawSlide;
   useLayoutEffect(() => { snapshotRef.current = { content: slide?.content || '', blank: state.blank || !slide || slide.type === 'blank', style: slide?.style }; }, [slide, state.blank]);
   useEffect(() => {
-    if (typeof BroadcastChannel === 'undefined') { setAudienceStatus('This browser does not support a separate audience channel.'); return; }
+    if (typeof BroadcastChannel === 'undefined'&&!window['lucentDesktop']?.audience) { setAudienceStatus('This browser does not support a separate audience channel.'); return; }
     let channel;
-    try { channel = new BroadcastChannel(`lucent-audience-${session}`); }
+    try { channel = createAudienceChannel(session); }
     catch { setAudienceStatus('Audience channel could not be opened.'); return; }
+    const offWindow=window['lucentDesktop']?.audience?.onWindowState(session,closed=>{if(popupRef.current)popupRef.current.closed=closed;if(closed)setAudienceStatus('Audience window closed. Reopen it to resume output.');});
     channelRef.current = channel;
     sequenceRef.current = 0; healthRef.current = createAudienceHealth(); popupRef.current = null;
     const publish = (stop = false, replyTo = null) => {
@@ -111,12 +113,14 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
     const resume = event => { if (event.persisted) { setSession(localId()); setAudienceStatus('Browser restored the operator page. Reopen the audience window for a fresh session.'); } };
     window.addEventListener('pageshow', resume);
     window.addEventListener('pagehide', stop);
-    return () => { stop(); clearInterval(timer); window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', resume); publishRef.current = null; channelRef.current = null; channel.onmessage = null; channel.close(); };
+    return () => { stop(); offWindow?.(); clearInterval(timer); window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', resume); publishRef.current = null; channelRef.current = null; channel.onmessage = null; channel.close(); };
   }, [session]);
   useEffect(() => { publishRef.current?.(); }, [state.index, state.blank, slide?.content]);
-  function openAudience() {
+  async function openAudience() {
     if (!channelRef.current) { setAudienceStatus('Audience channel is unavailable.'); return; }
-    const result = requestAudienceWindow({ origin: window.location.origin, session, openWindow: (...args) => window.open(...args) });
+    let result;const native=window['lucentDesktop']?.audience;
+    if(native?.open){try{await native.open(session);result={opened:true,popup:{closed:false},message:'Window requested. Waiting for an audience acknowledgment.'};}catch{result={opened:false,message:'Audience window could not be opened. Reopen the presenter and retry.'};}}
+    else result=requestAudienceWindow({origin:window.location.origin,session,openWindow:(...args)=>window.open(...args)});
     setAudienceStatus(result.message);
     if (result.opened) { popupRef.current = result.popup; healthRef.current.requested(); publishRef.current?.(); }
   }

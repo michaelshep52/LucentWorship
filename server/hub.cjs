@@ -144,3 +144,6 @@ exports.hubHttpHandler=function(hub,{minimumCredentialGeneration=0}={}){let infl
  catch(error){if(!res.destroyed)respond(error.status||400,{error:error.status?error.message:'Hub operation failed. Local documents were retained.'});}finally{clearTimeout(timer);inflight--;}return true;
 };
 };
+
+// Shared native relay validation; this is not an HTTP command.
+exports.sanitizeAudienceFrame=frame;

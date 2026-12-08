@@ -1,3 +1,4 @@
+import {createAudienceChannel} from '../lib/audience-channel';
 import { localId } from '../lib/local-id';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import LocalSlideOutput from '../components/LocalSlideOutput';
@@ -9,9 +10,9 @@ export default function LocalAudience() {
   useEffect(() => {
     const session = new URLSearchParams(window.location.hash.slice(1)).get('session');
     // Invalid/unsupported/closed sessions remain black, with no operator text projected.
-    if (!/^[0-9a-f-]{36}$/i.test(session || '') || typeof BroadcastChannel === 'undefined') return;
+    if (!/^[0-9a-f-]{36}$/i.test(session || '') || typeof BroadcastChannel === 'undefined'&&!window['lucentDesktop']?.audience) return;
     let channel;
-    try { channel = new BroadcastChannel(`lucent-audience-${session}`); } catch { return; }
+    try { channel = createAudienceChannel(session); } catch { return; }
     let current = suspendAudienceState(emptyAudienceState(), localId());
     const send = message => { try { channel.postMessage(message); } catch { current = suspendAudienceState(current, localId()); setDisplay(current); } };
     const requestFresh = () => { if (!current.stopped && !document.hidden) send({ version: 1, session, type: 'request', requestId: current.awaitingToken || undefined }); };

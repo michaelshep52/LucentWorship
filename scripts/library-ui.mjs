@@ -1,0 +1,5 @@
+/** Rehearsals follow the visible menus on the active preparation route. */
+export async function openLibraryTools(page){const dialog=page.getByRole('dialog',{name:'Library tools',exact:true});if(!await dialog.isVisible())await page.getByRole('button',{name:'Library tools',exact:true}).click();return dialog;}
+export async function closeLibraryTools(page){const dialog=page.getByRole('dialog',{name:'Library tools',exact:true});if(await dialog.isVisible())await dialog.getByRole('button',{name:'Close add options',exact:true}).click();}
+export async function clickContentAction(page,name){const direct=page.getByRole('button',{name,exact:true});if(await direct.isVisible()){await direct.click();return;}const trigger=page.getByRole('button',{name:/^More (song|service|scripture|animation) actions$/});await trigger.click();await page.getByRole('menuitem',{name,exact:true}).click();}
+export async function showOfflineDetails(page){const toggle=page.getByRole('button',{name:'Offline status details',exact:true});if(await toggle.count()&&await toggle.getAttribute('aria-expanded')!=='true')await toggle.click();}

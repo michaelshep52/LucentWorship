@@ -1,6 +1,6 @@
 # A trusted HTTPS hub
 
-For a private LAN, the desktop hub can run offline. Its native phone/display connection is HTTP and should only be used on a network you control. HTTPS self-hosting is the option for protecting transport; this does not make an internet-facing deployment reviewed or supported.
+The desktop hub can run offline. Current native builds use HTTPS for phone and browser-display control, with one-time trust enrollment; their AirPlay/Chromecast media feeds are separately scoped HTTP endpoints. The optional Docker LAN override uses HTTP unless TLS is configured. Use these only on a private network you control. HTTPS self-hosting protects the container's transport; this does not make an internet-facing deployment reviewed or supported.
 
 The container supports these settings:
 

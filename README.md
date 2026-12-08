@@ -42,7 +42,7 @@ Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linu
 
 **Have music in Google Docs or Slides?** In this development branch, **Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks downloaded from Google. Preview them, then attach both to one editable, offline song. For many files, use **Import several files → Select all → Import selected** to save editable drafts. Automatic checks and optional local AI flag issues for later review; exact duplicates are skipped. [Import steps and limits](docs/IMPORT-GOOGLE.md). This feature is not in the published preview downloads yet.
 
-Already imported? **Repair with local AI** repairs safe title, chart and layout issues in one batch, with original backups and Undo. Select the original exports to recover supported backgrounds. **Bulk background** applies a moving look or your own media to selected songs, slides or services.
+Already imported? Open the **⋯ menu beside New and Import** for **Repair with local AI**, **Bulk background** and library checks. Safe repairs keep original backups and Undo; selecting the original exports can recover supported backgrounds. Songs open by clicking their cards, and search covers the whole library. Backups, restore and update settings are together under **Library tools**.
 
 For a phone/iPad, enable phone access in **Connections**, open the displayed link on the same Wi-Fi and enter the pairing code. Keep the host awake and running; no internet is needed. For network screens, choose **Connect network displays** and enter the read-only code in each receiver’s browser. This works without extra host video outputs when each screen has a compatible receiver. **[Connect monitors, TVs and phones →](DISPLAY-SETUP.md)**
 
@@ -50,7 +50,7 @@ Use **Export service with media** or **Back up library with media** to include y
 
 ## Updates
 
-Desktop Lucent checks GitHub for newer downloads when online. Choose **Download update**, **Keep current version**, or **Not now**. You can turn checks off under **Updates**. Nothing installs automatically or interrupts a live service; back up, quit the old app and install the new download when ready. Phones use the version running on their host.
+Desktop Lucent checks GitHub for newer downloads when online. Choose **Download update**, **Keep current version**, or **Not now**. You can turn checks off under **Library tools → Updates**. Nothing installs automatically or interrupts a live service; back up, quit the old app and install the new download when ready. Phones use the version running on their host.
 
 ## More information
 

@@ -1,3 +1,5 @@
+import {MAX_BACKUP_BYTES,MAX_BACKUP_RECORDS,assertBackupTextSizes} from './backup-limits.js';
+export {MAX_BACKUP_BYTES,MAX_BACKUP_SET_BYTES} from './backup-limits.js';
 import {sha256} from '../media-core.js';
 import { localId } from '../local-id.js';
 /** Local-first document repository. No account, network, or Supabase dependency.
@@ -42,7 +44,7 @@ function requireRevision(revision) {
 }
 const BACKUP_FORMAT = 'lucent-local-library';
 const BACKUP_VERSION = 1;
-export const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
+
 function parseBackup(text) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > MAX_BACKUP_BYTES) throw new Error('Backup must be JSON text no larger than 16 MiB.');
   let backup;
@@ -66,6 +68,7 @@ function parseBackup(text) {
 function parseBackupFiles(input) {
   const texts = typeof input === 'string' ? [input] : input;
   if (!Array.isArray(texts) || !texts.length || texts.length > 1024) throw new Error('Select one complete backup, including all of its parts.');
+  assertBackupTextSizes(texts);
   const parts = texts.map(parseBackup);
   const first = parts[0];
   if (first.version === 1) {
@@ -78,6 +81,7 @@ function parseBackupFiles(input) {
     indices.add(part.partIndex);
     for (const record of part.records) {
       if (keys.has(record.key)) throw new Error('Backup contains duplicate document identities across parts.');
+      if(records.length>=MAX_BACKUP_RECORDS)throw new Error('Backup set exceeds 50,000 records. Nothing was restored.');
       keys.add(record.key); records.push(record);
     }
   }
@@ -168,6 +172,7 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
     async exportBackupFiles() {
       // One transaction gives every file the same consistent library snapshot.
       const records = await driver.transaction('readonly', async tx => structuredClone(await tx.getAll()));
+      if(records.length>MAX_BACKUP_RECORDS)throw new Error('Backup set exceeds 50,000 records. Export individual services or keep a full profile backup.');
       records.sort((a, b) => a.key.localeCompare(b.key));
       const exportedAt = now(), backupId = localId();
       const groups = [[]]; let bytes = 1024;
