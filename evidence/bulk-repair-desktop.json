@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-08T01:29:00.212Z",
+  "date": "2026-12-08T01:58:01.061Z",
   "status": "passed",
-  "version": "0.1.0-preview.9",
+  "version": "0.1.0-preview.10",
   "results": [
     "Full Mac package uses the actual bundled local model to approve a bulk repair of a legacy song and dated service, removes source-proven title headings, links original charts and restores embedded backgrounds with atomic originals",
     "Actual 1080p audience playback of the repaired service shows clean editable lyrics over its recovered source image; song headings, chords and private notes remain offstage",
@@ -9,7 +9,7 @@
   ],
   "errors": [],
   "externalRequests": [],
-  "appAsarSha256": "9e0267a37641a79cc8e07c83f45ffe29279c71a0510a732571f51ee3b7b6e33b",
+  "appAsarSha256": "ce020a0db900000cbc0914e99281c64ac95e88248237397a3e8fb22d570efda8",
   "limits": [
     "Isolated original synthetic files and profile only; not the working user library.",
     "Actual bundled local AI on Apple Silicon macOS. Physical display hardware and other OS builds are not verified here.",

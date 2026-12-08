@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "scope": "Authorized working library; aggregate results only. Private snapshots and file titles remain outside the repository.",
+  "date": "2026-12-08T02:04:50.920776+00:00",
+  "version": "0.1.0-preview.10",
+  "appAsarSha256": "ce020a0db900000cbc0914e99281c64ac95e88248237397a3e8fb22d570efda8",
+  "audit": {
+    "status": "passed",
+    "changed": 426,
+    "originalRestorePoints": 662,
+    "exactBaselineOriginals": 426,
+    "counts": {
+      "songs": {
+        "active": 277,
+        "checked": 270,
+        "status": {
+          "ready": 76,
+          "attention": 194
+        },
+        "itemsWithRemainingReason": {
+          "missingChords": 167,
+          "layout": 33,
+          "held": 10,
+          "headers": 12,
+          "backgrounds": 6
+        }
+      },
+      "setlists": {
+        "active": 166,
+        "checked": 156,
+        "status": {
+          "attention": 155,
+          "ready": 1
+        },
+        "itemsWithRemainingReason": {
+          "missingChords": 150,
+          "headers": 140,
+          "held": 154,
+          "backgrounds": 92,
+          "layout": 46
+        }
+      }
+    },
+    "manualAndArchivedOriginalsPreserved": true,
+    "preferencesPreserved": 4,
+    "originalMediaPreserved": 4,
+    "totalMediaAvailable": 184,
+    "allSavedBackgroundReferencesAvailable": true,
+    "matchesPrivateRehearsal": true,
+    "noNewSongsOrServices": true
+  },
+  "operations": {
+    "ai": {
+      "checked": 426,
+      "changed": 375,
+      "songsChanged": 223,
+      "servicesChanged": 152,
+      "ready": 73,
+      "remaining": 353,
+      "removedHeaders": 4985,
+      "linkedChordPages": 1827,
+      "reflowedCharts": 69,
+      "recoveredBackgroundPages": 8936,
+      "aiGroups": 54,
+      "deferred": 51
+    },
+    "sourceVerifiedRetry": {
+      "checked": 426,
+      "changed": 287,
+      "songsChanged": 136,
+      "servicesChanged": 151,
+      "ready": 77,
+      "remaining": 349,
+      "removedHeaders": 501,
+      "linkedChordPages": 182,
+      "reflowedCharts": 9,
+      "recoveredBackgroundPages": 4075,
+      "aiGroups": 0,
+      "method": "Source-verified automatic retry of AI-deferred plans plus repeat-run safety metadata"
+    }
+  },
+  "totals": {
+    "uniqueImportedRecordsRepaired": 426,
+    "removedMetadataHeadings": 5486,
+    "linkedExistingChordPages": 2009,
+    "reflowedWideCharts": 78,
+    "fullyClearedPreviouslyFlaggedSongs": 22,
+    "remainingFlaggedSongs": 194
+  },
+  "coldBackupsVerified": [
+    "before",
+    "first-pass",
+    "after"
+  ],
+  "limits": [
+    "Missing source charts are not generated. Ambiguous/dense/hidden/image-only pages and unsupported backgrounds retain notes.",
+    "Source-background recovery totals are per operation and may include reapplying an existing solid background; do not sum them as unique pages.",
+    "No cloud library, publication, deployment, main branch, backend, physical casting or other OS verification is implied."
+  ]
+}

@@ -41,3 +41,15 @@ Evidence: `evidence/bulk-repair-model.json`, `evidence/bulk-repair-desktop.json`
 Before installation, the full repair ran on a **separate cold-profile copy** using the authorized source exports. It repaired 426 imported records, kept 426 exact originals, preserved manual/archived documents and original media, and made no external requests. These aggregate rehearsal counts are separate from the final working-library audit. Private snapshots and reports remain outside the repository under Lucent Import Backups.
 
 This verifies the Apple Silicon Mac package and local browser engines. It does not establish other OS packages, physical phone/receiver behavior, device restart, or production readiness. Missing source chords are not generated; ambiguous text/images and unsupported backgrounds stay flagged for an operator.
+
+## Installed working-library result
+
+The checked `0.1.0-preview.10` package was installed while Lucent was closed. The profile matched its verified cold checkpoint before and after installation. The previous apps are retained privately for recovery.
+
+The actual local AI processed 54 groups: 375 items were repaired and 51 plans deferred. A separately rehearsed, source-verified automatic retry completed those plans and added repeat-run heading protection. **426 unique imported records** changed (270 songs and 156 dated services). Across both operations: **5,486** metadata headings removed, **2,009** existing chord pages linked, **78** wide charts reflowed. Background recovery counts overlap between operations; they are not a unique-page total.
+
+The final cold audit passed: all 426 original baseline records are recoverable, with 662 original/intermediate restore points in total. All 7 manual songs, 10 manual services, 38 presentations, archived sources, 4 saved preference values and 4 original media records were preserved. All saved media references are available and checksum-verified; 184 media assets are stored. No songs or services were created by repair. The working text, chart, order and appearance result matches the private full-library rehearsal.
+
+There are **76 imported songs ready / 194 with remaining checks**. This fully cleared 22 of the previous 216 flagged songs. Remaining reasons overlap: 167 songs lack some exact chart mappings, 33 contain dense cues, 12 have uncertain headings, 10 retain offstage pages and 6 have background notes. Imported service decks have their own review notes; they are not counted as flagged songs. None of these unresolved inputs was fabricated or silently discarded.
+
+Aggregate evidence: `evidence/bulk-repair-working-library.json`. Verified before/first-pass/after profiles, exact originals, snapshots, audit details and the remaining-checks JSON/CSV are kept under the operation folder in `~/Library/Application Support/Lucent Import Backups/`. They are excluded from Git.
