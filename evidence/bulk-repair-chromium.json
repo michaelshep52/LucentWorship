@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08T01:27:53.335Z",
+  "status": "passed",
+  "results": [
+    "Fresh offline DOCX/PPTX import omits proven repeated title boxes, keeps editable lyrics/chords, and owns the original embedded raster background",
+    "One bulk repair restores a synthetic legacy import from its checksum-matched source, fixes title/chord mapping/backgrounds and saves an atomic original; Undo restores the exact original",
+    "Bulk background selects matching songs and updates all their slides without changing text, survives offline reload and plays the chosen native motion; narrow-screen controls and separate audience remain safe",
+    "Local AI approves validated candidate IDs through the paired host; the application applies no model-generated lyrics or chords and keeps original restore points"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "Original synthetic exports only. Browser AI is a constrained local test double; actual bundled model is checked in the Mac package.",
+    "The first imports, automatic repair/Undo and background application ran after the server stopped; paired AI needs its local host.",
+    "Physical phones and display hardware are not verified by this rehearsal."
+  ]
+}

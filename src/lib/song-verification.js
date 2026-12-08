@@ -10,7 +10,10 @@ export function songVerification(document){
   if(!page.musician_text?.trim())missingChords++;
   if(!fitSlideText(page.lyrics,{font_px:document.background_style?.font_px||56}).fits||page.musician_text?.trim()&&!fitSlideText(page.musician_text,{musician:true,font_px:document.background_style?.font_px||56}).fits)layout++;
  }
- return {version:2,status:playable&&missingChords===0&&layout===0&&held===0?'ready':'attention',playable,missingChords,layout,held};
+ const repair=document.import_review?.repair;
+ if(repair?.version===1)held=(document.import_review?.heldSlides||[]).filter(page=>!page.restored&&(page.lyrics?.trim()||/image|table|chart|embedded|no editable lyrics|hidden/i.test(page.reason||''))).length;
+ const headers=repair?.uncertainHeaders||0,backgrounds=repair?.backgroundIssues||0;
+ return {version:3,status:playable&&missingChords===0&&layout===0&&held===0&&!headers&&!backgrounds?'ready':'attention',playable,missingChords,layout,held,headers,backgrounds};
 }
 /** Match only exact lyric pages with one unique chart; never guess a chord or overwrite one. */
 export function chartIndex(records,targets=records){

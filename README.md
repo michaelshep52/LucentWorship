@@ -42,6 +42,8 @@ Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linu
 
 **Have music in Google Docs or Slides?** In this development branch, **Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks downloaded from Google. Preview them, then attach both to one editable, offline song. For many files, use **Import several files → Select all → Import selected** to save editable drafts. Automatic checks and optional local AI flag issues for later review; exact duplicates are skipped. [Import steps and limits](docs/IMPORT-GOOGLE.md). This feature is not in the published preview downloads yet.
 
+Already imported? **Repair with local AI** repairs safe title, chart and layout issues in one batch, with original backups and Undo. Select the original exports to recover supported backgrounds. **Bulk background** applies a moving look or your own media to selected songs, slides or services.
+
 For a phone/iPad, enable phone access in **Connections**, open the displayed link on the same Wi-Fi and enter the pairing code. Keep the host awake and running; no internet is needed. For network screens, choose **Connect network displays** and enter the read-only code in each receiver’s browser. This works without extra host video outputs when each screen has a compatible receiver. **[Connect monitors, TVs and phones →](DISPLAY-SETUP.md)**
 
 Use **Export service with media** or **Back up library with media** to include your uploaded files. Keep a backup before a service. AI drafts always need review; the bundled model is currently included only in the Apple Silicon Mac download. The rest of the local workflow works without AI.

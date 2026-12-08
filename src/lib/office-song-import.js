@@ -9,7 +9,7 @@ export async function inspectOfficeSongFile(file, { bytes: supplied, signal } = 
   if(signal?.aborted)throw new DOMException('Import inspection cancelled.','AbortError');
   if (typeof window === 'undefined') {
     const { inspectOfficeSongBytes } = await import('./office-song-import-core.js');
-    return inspectOfficeSongBytes(bytes, file.name);
+    const {recoverOfficeVisuals}=await import('./office-visual-recovery.js');return recoverOfficeVisuals(bytes,inspectOfficeSongBytes(bytes, file.name));
   }
   if (typeof Worker === 'undefined') throw Error('Update your browser or use the desktop app to inspect Office exports safely.');
   return new Promise((resolve, reject) => {

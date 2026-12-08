@@ -25,13 +25,13 @@ export async function readLibraryFile(file,destination,{signal}={}){
   if(value?.kind!=='local-presentation'||value.schemaVersion!==1)throw Error('Choose a Lucent slide document. For complete backups or ZIP packages use Restore backup / Import complete ZIP.');
   const doc=presentationDocument(value);title=doc.title;slides=doc.slides.map(slide=>({...slide,id:localId()}));source={sha256,name:file.name.slice(0,255),kind:'slides'};
  }else{
-  const parsed=await inspectSongExportFile(file,{signal,requireFingerprint:true});title=parsed.title;source=parsed.source;warnings=parsed.warnings||[];
+  const parsed=await inspectSongExportFile(file,{signal,requireFingerprint:true,cleanHeadings:false});title=parsed.title;source=parsed.source;warnings=parsed.warnings||[];
   if(parsed.kind==='deck')for(const page of parsed.slides){
    // Generic Scripture/animation imports preserve literal visible text, including bracketed references.
    const text=page.blocks.map(block=>block.text).join('\n');
    const included=page.decision==='include'&&text.trim();
    if(!included){held.push({number:page.number,label:page.label,lyrics:text,reason:page.warnings.join(' ')});slides.push({...newLocalSlide('blank'),label:page.label});continue;}
-   const parts=readablePages(text);for(const[i,part]of parts.entries())slides.push({...newLocalSlide(),content:part.lyrics,label:(page.label+(i?` · continued ${i+1}`:'')).slice(0,200)});
+   const parts=readablePages(text);for(const[i,part]of parts.entries())slides.push({...newLocalSlide(),content:part.lyrics,...(page.background_style?{style:{...newLocalSlide().style,...page.background_style}}:{}),label:(page.label+(i?` · continued ${i+1}`:'')).slice(0,200)});
    warnings.push(...page.warnings);
   }else{
    if(parsed.chartText.length>250000)throw Error('Split this text document into smaller files.');

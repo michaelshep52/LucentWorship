@@ -1,9 +1,11 @@
+import {sha256} from '../media-core.js';
 import { localId } from '../local-id.js';
 /** Local-first document repository. No account, network, or Supabase dependency.
  * Driver transactions must serialize read/write work and roll back on failure.
  * Media bytes are deliberately outside this document-only foundation.
  */
-const COLLECTIONS = new Set(['songs', 'presentations', 'scripture', 'setlists']);
+const fingerprint=value=>sha256(new TextEncoder().encode(JSON.stringify(value)));
+const COLLECTIONS = new Set(['songs', 'presentations', 'scripture', 'setlists', 'restorepoints']);
 export class RevisionConflictError extends Error {
   constructor() { super('This item changed. Reload it before saving.'); this.name = 'RevisionConflictError'; }
 }
@@ -97,6 +99,29 @@ export function createLocalLibrary(driver, { now = () => new Date().toISOString(
     const document = documentCopy(remote.document); if (document.id !== remote.id) throw new Error('Hub document identity does not match.'); return { key, document };
   };
   return {
+    /** An original and its replacement commit together; quota errors and stale edits change neither. */
+    async saveWithRestorePoint(collection,id,document,{expectedRevision,batchId}) {
+      if(!['songs','presentations','setlists'].includes(collection)||typeof batchId!=='string'||!batchId||batchId.length>100)throw Error('Choose a supported local batch.');
+      requireRevision(expectedRevision);if(document?.id!==undefined&&document.id!==id)throw Error('Document ID does not match its local ID.');const key=keyFor(collection,id),stored=documentCopy({...document,id}),backupId=localId();
+      return commit(async tx=>{
+        const previous=await tx.get(key);if(!previous||previous.deleted||previous.revision!==expectedRevision)throw new RevisionConflictError();
+        const backup=documentCopy({id:backupId,kind:'local-restore-point',schemaVersion:1,batchId,sourceCollection:collection,sourceId:id,afterRevision:expectedRevision+1,afterFingerprint:fingerprint(stored),original:previous});
+        const point={key:keyFor('restorepoints',backupId),collection:'restorepoints',id:backupId,revision:1,deleted:false,updatedAt:now(),document:backup};
+        const record={...previous,document:stored,revision:expectedRevision+1,updatedAt:now()};await tx.put(point);await tx.put(record);return {record,restorePoint:point};
+      },'maintenance');
+    },
+    /** Later edits must never be overwritten by undoing an older repair. */
+    async restorePoint(id) {
+      const key=keyFor('restorepoints',id);return commit(async tx=>{
+        const point=await tx.get(key),data=point?.document;if(!point||point.deleted||data?.kind!=='local-restore-point'||data.schemaVersion!==1)throw Error('This restore point is no longer available.');
+        if(!['songs','presentations','setlists'].includes(data.sourceCollection))throw Error('Unsupported restore point.');
+        const sourceKey=keyFor(data.sourceCollection,data.sourceId),current=await tx.get(sourceKey);
+        if(!current||current.deleted||current.revision!==data.afterRevision&&(!data.afterFingerprint||fingerprint(current.document)!==data.afterFingerprint))throw new RevisionConflictError();
+        if(data.original?.key!==sourceKey||data.original.id!==data.sourceId||data.original.collection!==data.sourceCollection)throw Error('Invalid restore point identity.');
+        const document=documentCopy(data.original.document);if(document.id!==data.sourceId)throw Error('Invalid original document identity.');
+        const restored={...current,document,revision:current.revision+1,updatedAt:now()};await tx.put(restored);await tx.put({...point,deleted:true,revision:point.revision+1,updatedAt:now()});return restored;
+      },'maintenance');
+    },
     /** Create a service and archive its misclassified song in one atomic transaction. */
     /** @param {string} songId @param {string} serviceId @param {any} document @param {{expectedRevision:number}} options */
     async moveSongToService(songId,serviceId,document,{expectedRevision}) {

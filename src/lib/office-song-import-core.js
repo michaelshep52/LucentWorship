@@ -13,7 +13,7 @@ const first = (node, ns, name) => all(node, ns, name)[0];
 const attr = (node, ns, name) => node?.getAttributeNS(ns, name) || '';
 const filenameTitle = name => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 200) || 'Imported song';
 
-function xml(text, part) {
+export function xml(text, part) {
   if (!text || /<!\s*(DOCTYPE|ENTITY)/i.test(text)) throw Error(`Missing or unsafe XML in ${part}. Export a fresh DOCX or PPTX file.`);
   let document;
   try { document = new DOMParser({ onError: () => { throw Error('Invalid XML'); } }).parseFromString(text, 'application/xml'); }
@@ -99,7 +99,7 @@ function docx(contents, names, fileName) {
   return { kind: 'chart', fileName, title: song.title, song, chartText: texts.rows, tableTexts: blocks.some(block => typeof block !== 'string') ? texts : null, warnings: [...warnings] };
 }
 
-function drawingText(body) {
+export function drawingText(body) {
   return all(body, A, 'p').map(paragraph => {
     let text = '';
     function visit(node) {
@@ -154,7 +154,7 @@ function pptx(contents, names, fileName) {
       const text = first(shape, P, 'txBody');
       if (text) {
         const value = drawingText(text);
-        if (value.trim()) blocks.push({ id: `shape-${blocks.length}`, text: value, selected: true });
+        if (value.trim()) blocks.push({ id: `shape-${blocks.length}`, text: value, selected: true,placeholder:placeholder?.getAttribute('type')||'',...(!grouped&&offset&&extent?{box:{x:Number(offset.getAttribute('x')),y:Number(offset.getAttribute('y')),width:Number(extent.getAttribute('cx')),height:Number(extent.getAttribute('cy'))}}:{}) });
       }
     }
     const imageCount = all(slide, P, 'pic').length;
@@ -171,7 +171,7 @@ function pptx(contents, names, fileName) {
     if (lyrics.length > 180) warnings.push('Long lyric slide: its manual page division is preserved. Review text size before presenting.');
     slides.push({ number: index + 1, label: `Slide ${index + 1}`, lyrics, blocks, warnings, decision: lyrics.trim() && !hidden ? 'include' : '', musician_text: '' });
   }
-  return { kind: 'deck', fileName, title: filenameTitle(fileName), slides, warnings: ['Only visible slide text is imported. Speaker notes, master/layout text, media, animations and original backgrounds are excluded. Review every slide before saving.', ...(names.some(name => /vbaProject/i.test(name)) ? ['Macros were ignored.'] : [])] };
+  return { kind: 'deck', fileName, title: filenameTitle(fileName),slideSize:{width:slideWidth,height:slideHeight}, slides, warnings: ['Editable visible slide text is imported. Speaker notes and hidden/master text stay offstage. Supported embedded backgrounds can be recovered; external media and PowerPoint object animations are not imported.', ...(names.some(name => /vbaProject/i.test(name)) ? ['Macros were ignored.'] : [])] };
 }
 
 export function inspectOfficeSongBytes(bytes, fileName) {

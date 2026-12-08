@@ -42,13 +42,14 @@ export function readOfficeArchive(bytes, select) {
     if (expanded > MAX_OFFICE_EXPANDED_BYTES || compressed > bytes.length || original === 0xffffffff || local + 30 > start || u32(local) !== 0x04034b50) throw Error('Office exports may expand to at most 64 MiB. Use a smaller export.');
     const data = local + 30 + u16(local + 26) + u16(local + 28);
     if (u16(local + 6) !== flags || u16(local + 8) !== method || data + compressed > start || u16(local + 26) !== nameLength || !bytes.subarray(local + 30, local + 30 + nameLength).every((byte, i) => byte === bytes[offset + 46 + i])) throw Error('The Office archive has inconsistent file headers.');
-    if (select(name)) {
-      xmlTotal += original;
-      if (original > MAX_XML_BYTES || xmlTotal > 16 * 1024 * 1024) throw Error('The Office export contains too much XML text. Split it into smaller files.');
+    const selection=select(name);
+    if (selection) {
+      const binary=selection==='bytes';if(!binary)xmlTotal += original;
+      if (!binary&&(original > MAX_XML_BYTES || xmlTotal > 16 * 1024 * 1024)) throw Error('The Office export contains too much XML text. Split it into smaller files.');
       const input = bytes.subarray(data, data + compressed);
       const output = method === 0 ? input : inflateSync(input, { out: new Uint8Array(original) });
       if (output.length !== original || crc32(output) !== crc) throw Error(`The Office export has a damaged part: ${name}. Download it again.`);
-      contents[name] = decoder.decode(output);
+      contents[name] = binary?output.slice():decoder.decode(output);
     }
     offset = next;
   }

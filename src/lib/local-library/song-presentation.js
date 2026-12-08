@@ -19,7 +19,7 @@ export function buildSongRehearsal(document, sectionOrder, { requireChords = fal
     const slides = deck.slides.map((slide, index) => {
       if (requireChords && !slide.blank && !slide.musician_text.trim()) throw Error(`Add matching chords for lyric slide ${index + 1} of “${document.title}” in Songs before presenting. Your full chord chart is preserved below the lyric deck.`);
       if(requireChords&&!slide.blank)checkReadable(slide.lyrics,slide.musician_text,document,`lyric slide ${index+1}`);
-      return { id: `lyric-deck-${index}`, type: slide.blank ? 'blank' : 'text', content: slide.blank ? '' : slide.lyrics, musician_text: slide.blank ? '' : slide.musician_text, subtext: '', background_color: '#000000', font_px: PRESENTATION_FONT_PX, text_align: 'center', ...(document.background_style ? { style: normalizeAudienceStyle(document.background_style) } : {}), source_song: true, section_label: slide.label, source_section_index: 0, source_page: index + 1 };
+      return { id: `lyric-deck-${index}`, type: slide.blank ? 'blank' : 'text', content: slide.blank ? '' : slide.lyrics, musician_text: slide.blank ? '' : slide.musician_text, subtext: '', background_color: '#000000', font_px: PRESENTATION_FONT_PX, text_align: 'center', ...((document.background_style||slide.background_style) ? { style: normalizeAudienceStyle({...document.background_style,...slide.background_style}) } : {}), source_song: true, section_label: slide.label, source_section_index: 0, source_page: index + 1 };
     });
     return { title: document.title.trim(), slides, scope: 'text-only-rehearsal' };
   }
