@@ -84,3 +84,21 @@ test('new dated service imports without an archived-song link are included in bu
 test('undoing a later batch allows an earlier undo only when the complete current content matches that batch result',async()=>{
  const{library}=memory(),old=await library.save('songs','one',chart(),{expectedRevision:0});const repair=await library.saveWithRestorePoint('songs','one',{...old.document,title:'Repaired'},{expectedRevision:1,batchId:'repair'});const background=await library.saveWithRestorePoint('songs','one',{...repair.record.document,background_style:motionBackground()},{expectedRevision:2,batchId:'background'});await library.restorePoint(background.restorePoint.id);await library.restorePoint(repair.restorePoint.id);assert.deepEqual((await library.get('songs','one')).document,old.document);
 });
+
+test('a real lyric beginning with its song title survives repeated repair, save/reopen and source-free repair',()=>{
+ const source=parsed(),body='Synthetic Repair Song\nThese are original lyric words';source.slides[0].blocks[1].text=body;const doc=deck();doc.lyric_deck.slides[0].lyrics=doc.title+'\n'+body;
+ const first=repairSong(doc,{source});assert.equal(first.document.lyric_deck.slides[0].lyrics,body);const reopened={...first.document,lyric_deck:copySongLyricDeck(first.document.lyric_deck)};
+ assert.equal(repairSong(reopened,{source}).document.lyric_deck.slides[0].lyrics,body);assert.equal(repairSong(reopened).document.lyric_deck.slides[0].lyrics,body);
+ // A preview.9 repair has no per-page marker yet. Match the source body before touching it.
+ delete reopened.lyric_deck.slides[0].metadata_title_removed;assert.equal(repairSong(reopened,{source}).document.lyric_deck.slides[0].lyrics,body);
+});
+
+test('removing an audience metadata heading never removes a title-matching lyric from an already clean chart',()=>{
+ const source=parsed(),body='Synthetic Repair Song\nThese are original lyric words';source.slides[0].blocks[1].text=body;const doc=deck();doc.lyric_deck.slides[0].lyrics=doc.title+'\n'+body;doc.lyric_deck.slides[0].musician_text='[C]Synthetic Repair Song\nThese are original lyric words';
+ const fixed=repairSong(doc,{source});assert.equal(fixed.document.lyric_deck.slides[0].lyrics,body);assert.equal(fixed.document.lyric_deck.slides[0].musician_text,doc.lyric_deck.slides[0].musician_text);
+});
+test('an earlier split service body keeps title-matching lyric lines on every continued cue',()=>{
+ const source=parsed(),body='Synthetic Repair Song\nThese are original lyric words\nSynthetic Repair Song\nHere are more original words';source.slides[0].blocks[1].text=body;
+ const document={kind:'local-setlist',schemaVersion:1,title:'12 7 26',items:[{id:'item',title:'Imported service',sourceCollection:'presentations',sourceId:'source',sourceRevision:1,operator_notes:'',slides:[{id:'one',type:'text',content:body.split('\n').slice(0,2).join('\n'),musician_text:'',label:'Synthetic Repair Song • Slide 1',source_number:1,source_song:true,operator_notes:'',style:motionBackground()},{id:'two',type:'text',content:body.split('\n').slice(2).join('\n'),musician_text:'',label:'Synthetic Repair Song • Slide 1 · continued 2',source_number:1,source_song:true,operator_notes:'',style:motionBackground()}]}],import_review:{repair:{version:1,removedHeaders:1},heldSlides:[]}};
+ const options={source,knownTitles:new Set(['synthetic repair song'])},first=repairImportedService(document,options);assert.equal(first.removed,0);assert.equal(first.document.items[0].slides.map(page=>page.content).join('\n'),body);assert.ok(first.document.items[0].slides.every(page=>page.metadata_title_removed));const again=repairImportedService(first.document,options);assert.equal(again.removed,0);assert.equal(again.document.items[0].slides.map(page=>page.content).join('\n'),body);
+});

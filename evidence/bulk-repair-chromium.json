@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-08T01:27:53.335Z",
+  "date": "2026-12-08T01:56:03.225Z",
   "status": "passed",
   "results": [
     "Fresh offline DOCX/PPTX import omits proven repeated title boxes, keeps editable lyrics/chords, and owns the original embedded raster background",

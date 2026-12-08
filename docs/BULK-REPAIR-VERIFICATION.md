@@ -1,6 +1,6 @@
 # Bulk repair and backgrounds — verification
 
-Checked on December 7, 2026 (America/New_York), on `codex/google-export-imports-20261206`. Local Mac package version: `0.1.0-preview.9`. This update has not been published.
+Checked on December 7, 2026 (America/New_York), on `codex/google-export-imports-20261206`. Local Mac package version: `0.1.0-preview.10`. This update has not been published.
 
 ## Behavior
 
@@ -12,9 +12,9 @@ Checked on December 7, 2026 (America/New_York), on `codex/google-export-imports-
 
 ## Automated checks
 
-`npm test` — **334 passed**, no skipped/failed tests. `npm run typecheck`, `npm run lint`, `npm run build` — passed. The production build verified all **22** offline shell files. Existing chunk-size and unsigned packaging notices remain.
+`npm test` — **337 passed**, no skipped/failed tests. `npm run typecheck`, `npm run lint`, `npm run build` — passed. The production build verified all **22** offline shell files. Existing chunk-size and unsigned packaging notices remain.
 
-New regressions cover atomic rollback, stale writes, exact original backups/portable restore, local-only sync, sequential Undo protection, embedded/inherited/external media, source-proven headings, body/title-only preservation, ambiguous/different-title chart matches, anchored reflow, invalid AI IDs, failure/retry/idempotence, direct dated imports, background ownership and unresolved flags surviving rechecks.
+Repeat-run regressions preserve real lyric lines that equal the song title, including continued service cues and older repairs without a per-page heading marker. New regressions also cover atomic rollback, stale writes, exact original backups/portable restore, local-only sync, sequential Undo protection, embedded/inherited/external media, source-proven headings, body/title-only preservation, ambiguous/different-title chart matches, anchored reflow, invalid AI IDs, failure/retry/idempotence, direct dated imports, background ownership and unresolved flags surviving rechecks.
 
 ## Browser rehearsal
 

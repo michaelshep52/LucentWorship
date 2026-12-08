@@ -40,7 +40,7 @@ export function matchDeckChords(slides, document) {
 
 export function importedLyricDeck(slides) {
   if (slides.some(slide => !['include', 'blank', 'skip'].includes(slide.decision))) throw Error('Review every slide: include editable lyrics, keep a blank cue or skip it explicitly.');
-  return copySongLyricDeck({ schemaVersion: 1, slides: slides.filter(slide => slide.decision !== 'skip').map(slide => ({ label: slide.label, lyrics: slide.decision === 'blank' ? '' : stripChordsFromLyrics(slide.lyrics), musician_text: slide.decision === 'blank' ? '' : slide.musician_text || '', blank: slide.decision === 'blank',source_number:slide.number,...(slide.background_style?{background_style:slide.background_style}:{}) })) });
+  return copySongLyricDeck({ schemaVersion: 1, slides: slides.filter(slide => slide.decision !== 'skip').map(slide => ({ label: slide.label, lyrics: slide.decision === 'blank' ? '' : stripChordsFromLyrics(slide.lyrics), musician_text: slide.decision === 'blank' ? '' : slide.musician_text || '', blank: slide.decision === 'blank',source_number:slide.number,...(slide.metadata_title_removed?{metadata_title_removed:true}:{}),...(slide.background_style?{background_style:slide.background_style}:{}) })) });
 }
 
 /** Updating an occupied slot is opt-in; revision enforcement is still owned by the repository. */
