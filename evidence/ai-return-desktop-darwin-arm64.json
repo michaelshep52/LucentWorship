@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-12T17:43:20.976Z",
+  "status": "passed",
+  "version": "0.1.0-preview.12",
+  "results": [
+    "The actual bundled Mac model is available; the visible song builder prepares the saved synthetic song, preserves its original lyrics/chords and opens an editable moving-background version",
+    "The real Scripture and animation builders create exact bundled verses and an editable countdown/welcome, with an owned picture and a generated looping video saved locally",
+    "The service builder uses the real model; a complete saved service plays clean lyrics, motion, picture and video on an isolated audience, and local live rehearsal refuses competing model work",
+    "Native quit/relaunch retains all four AI workflows, the full service and owned video; original synthetic content remains unchanged and no cloud request was made"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "appAsarSha256": "0525435db506982e21d92f0c56a4b82319ffffb54b57ddbcb3ebb6ebfcb37ca5",
+  "limits": [
+    "Actual bundled model on Apple Silicon macOS; only synthetic music/media and public-domain Bible text.",
+    "Separate temporary profile; no user library was accessed.",
+    "No physical receiver, phone-in-hand enrollment, other OS or OS restart is proved."
+  ]
+}

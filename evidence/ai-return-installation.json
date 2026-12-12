@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-12T17:54:32.091Z",
+  "status": "passed",
+  "version": "0.1.0-preview.12",
+  "appAsarSha256": "0525435db506982e21d92f0c56a4b82319ffffb54b57ddbcb3ebb6ebfcb37ca5",
+  "profileUnchangedDuringInstall": true,
+  "previousAppRetained": true,
+  "coldBackupVerified": true,
+  "preservation": {
+    "status": "passed",
+    "documentsAndMediaUnchanged": true,
+    "browserPreferencesUnchanged": true,
+    "displaySetupUnchanged": true,
+    "updatePreferenceUnchanged": true,
+    "hubCredentialsAndDataUnchanged": true,
+    "activeCounts": {
+      "presentations": 38,
+      "restorepoints": 662,
+      "setlists": 166,
+      "songs": 277
+    },
+    "documentRows": 1299,
+    "mediaRows": 184,
+    "savedPreferenceKeys": 4
+  },
+  "normalUIObserved": {
+    "songs": 277,
+    "services": 166,
+    "displayCount": 2,
+    "appearance": "light",
+    "paired": true,
+    "visibleSongAI": true,
+    "bundledModelAvailable": true
+  },
+  "archive": {
+    "file": "Lucent-0.1.0-preview.12-macOS-Apple-Silicon.zip",
+    "bytes": 1235699452,
+    "sha256": "3785af3b452d751479cf11d3fb3c528142a631f972c68d9bb5e2dfadcbb16c0a",
+    "integrityVerified": true
+  },
+  "limits": [
+    "Private snapshots and the previous installed app remain outside the repository.",
+    "No private song content was used for AI tests. No publication, deployment or backend change."
+  ]
+}

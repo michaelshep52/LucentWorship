@@ -36,13 +36,13 @@ Desktop requirements: macOS 13+, 64-bit Windows 10+, or a current supported Linu
 
 1. **Install/open:** Mac—open the DMG and drag Lucent to Applications. Windows—extract the whole ZIP and open **Lucent Worship Local.exe**. Linux—extract the archive and run **Lucent Worship Local** from its folder.
 2. **Choose your displays:** select one display, two matching lyric displays, or three including chords. This is remembered until you change Display settings.
-3. **Prepare content:** use Songs, Scriptures or Animations to create/save content. Songs have paired lyrics and chord slides. Add a background, moving effect or your own media.
+3. **Prepare content:** use Songs, Scriptures or Animations to create/save content. **Build with AI** is visible in each library and editor, including Services. Songs have paired lyrics and chord slides. Add a background, moving effect or your own media.
 4. **Save a service:** choose **Services → New service → Add content**, arrange the running order and save.
 5. **Present:** choose **Open presenter**, open your output windows in Connections, then **Go Live** and show your first slide. Preview stays private; the shared controls keep the outputs together.
 
 **Have music in Google Docs or Slides?** In this development branch, **Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks downloaded from Google. Preview them, then attach both to one editable, offline song. For many files, use **Import several files → Select all → Import selected** to save editable drafts. Automatic checks and optional local AI flag issues for later review; exact duplicates are skipped. [Import steps and limits](docs/IMPORT-GOOGLE.md). This feature is not in the published preview downloads yet.
 
-Already imported? Open the **⋯ menu beside New and Import** for **Repair with local AI**, **Bulk background** and library checks. Safe repairs keep original backups and Undo; selecting the original exports can recover supported backgrounds. Songs open by clicking their cards, and search covers the whole library. Backups, restore and update settings are together under **Library tools**.
+Already imported? Open **⋯** for **Repair with local AI**, **Bulk background** and library checks. Safe repairs keep original backups and Undo; selecting the original exports can recover supported backgrounds. Songs open by clicking their cards, and search covers the whole library. Backups, restore and update settings are together under **Library tools**.
 
 For a phone/iPad, enable phone access in **Connections**, open the displayed link on the same Wi-Fi and enter the pairing code. Keep the host awake and running; no internet is needed. For network screens, choose **Connect network displays** and enter the read-only code in each receiver’s browser. This works without extra host video outputs when each screen has a compatible receiver. **[Connect monitors, TVs and phones →](DISPLAY-SETUP.md)**
 

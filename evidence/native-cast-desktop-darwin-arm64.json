@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-08T03:37:24.203Z",
+  "date": "2026-12-12T17:44:08.214Z",
   "status": "passed",
   "validationVersion": 2,
   "sourceCommit": null,
-  "appVersion": "0.1.0-preview.11",
-  "appAsarSha256": "ad0293a3c280684c22f789260745f5716941fe1f05810d735edbd9097da049c0",
-  "helperSha256": "d34347fa038264007fa0a4e3599381757e8d422a6285f3783ee4af95621b31de",
+  "appVersion": "0.1.0-preview.12",
+  "appAsarSha256": "0525435db506982e21d92f0c56a4b82319ffffb54b57ddbcb3ebb6ebfcb37ca5",
+  "helperSha256": "de6e7301b82998865003c522e2a131685e372aa3be1b6eea78c01aa3c6de95f1",
   "encodedPixelsVerified": true,
   "pixels": [
     {
@@ -15,7 +15,7 @@
         34,
         51
       ],
-      "whitePixels": 10107
+      "whitePixels": 10091
     },
     {
       "role": "aux",

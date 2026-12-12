@@ -37,6 +37,8 @@ Packaging defaults to the current OS and CPU. Cross-packaging is also possible w
 
 Generated applications and archives are under ignored `release/`. The source is MIT licensed; dependencies, model and catalog retain their own licenses. Packaging regenerates [dependency notices](../THIRD-PARTY-NOTICES.md). Apps are unsigned; no signing identity or paid Apple membership is included.
 
+For a local app rehearsal without making extra archive/disk-image copies, run `npm run build` followed by `node scripts/package-desktop.mjs --app-only`. The resulting application is the same bundled app; this option skips ZIP/DMG/tar creation. Native casting builds require Go 1.27.5 or newer; the download workflows pin that security update.
+
 ## Local Docker hub
 
 ```sh

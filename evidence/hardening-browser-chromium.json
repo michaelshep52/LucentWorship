@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-08T03:33:41.015Z",
+  "date": "2026-12-12T17:27:38.937Z",
   "status": "passed",
   "results": [
-    "Fresh preparation opens with three clear library actions and quiet offline status; maintenance and backups are available through visible menus",
+    "Fresh preparation opens with visible New, Import and Build with AI actions and quiet offline status; maintenance and backups are available through visible menus",
     "With the server stopped before first import, the actual Library tools rejects a malicious ZIP, then restores four editable synthetic records and their owned background safely",
     "A second full-library restore is refused on a populated library with no overwrite or duplicate service",
     "Keyboard menus restore focus; batch background editing and protected Undo remain discoverable and work offline",

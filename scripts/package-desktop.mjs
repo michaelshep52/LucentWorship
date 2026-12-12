@@ -9,6 +9,7 @@ const {version:appVersion}=JSON.parse(await readFile('distribution/version.json'
 if(!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(appVersion))throw Error('Invalid release version.');
 const argument=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.slice(name.length+3);
 const platform=argument('platform')||process.platform,arch=argument('arch')||process.arch;
+const appOnly=process.argv.includes('--app-only');
 if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch))throw Error('Choose darwin/win32/linux and arm64/x64.');
 if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistant/manifest.json');}catch{throw Error('The Mac assistant bundle is missing. Run npm run assistant:fetch before packaging.');}}
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
@@ -33,11 +34,14 @@ for(const path of paths){
  }
  if(platform==='darwin'&&process.platform==='darwin'){
   const appBundle=path+'/Lucent Worship Local.app';await makePortableBundle(appBundle,arch==='arm64'?[{source:resolve('release/local-assistant'),target:appBundle+'/Contents/Resources/local-assistant'}]:[]);
+  if(appOnly){console.log('App-only build ready; ZIP/DMG creation skipped.');continue;}
   const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',path+'/Lucent Worship Local.app',zip]);console.log(zip);
   const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
  }else if(platform==='linux'){
+  if(appOnly)continue;
   const archive=path+'.tar.gz';execFileSync('tar',['-czf',archive,'-C',dirname(path),basename(path)],{env:{...process.env,COPYFILE_DISABLE:'1'}});console.log(archive);
  }else if(platform==='win32'){
+  if(appOnly)continue;
   const archive=path+'.zip';await rm(archive,{force:true});if(process.platform==='win32')execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command','Compress-Archive -LiteralPath $env:LUCENT_ARCHIVE_SOURCE -DestinationPath $env:LUCENT_ARCHIVE_DESTINATION -Force'],{env:{...process.env,LUCENT_ARCHIVE_SOURCE:path,LUCENT_ARCHIVE_DESTINATION:archive}});else execFileSync('zip',['-q','-r',archive,basename(path)],{cwd:dirname(path)});console.log(archive);
  }
 }

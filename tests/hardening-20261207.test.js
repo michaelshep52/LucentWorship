@@ -4,6 +4,14 @@ import {inspectLocalLibraryBackup} from '../src/lib/local-library/repository.js'
 const require=createRequire(import.meta.url),{navigationAllowed,createReceiverGrant,receiverRequestAllowed}=require('../desktop/renderer-policy.cjs'),{createNativeAudienceBridge}=require('../desktop/native-audience.cjs'),{sanitizeAudienceFrame}=require('../server/hub.cjs');
 const origin='http://127.0.0.1:47831',session='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',key='a'.repeat(64),mediaId='b'.repeat(64),ref={id:mediaId,size:4,type:'image/png',kind:'image',name:'Synthetic background'},state=(n=1)=>({version:1,session,type:'state',sequence:n,replyTo:null,blank:false,content:'Synthetic current lyrics',style:{background_media:ref}});
 function bridge(){let now=0;const sent=[],controls=[],requests=[];const api=createNativeAudienceBridge({sanitizeFrame:sanitizeAudienceFrame,sendOperator:message=>controls.push(message),requestMedia:request=>requests.push(request),clock:()=>now});api.attach(10,session,message=>sent.push(message));return {api,sent,controls,requests,setTime:t=>now=t};}
+test('a fresh local rehearsal blocks model work even while blank, and stop or expiry releases that gate',async()=>{
+ const {createAssistant}=require('../server/assistant.cjs'),b=bridge();
+ const assistant=createAssistant({directory:'/synthetic-model-never-opened',isLive:()=>b.api.isLive()});
+ assert.equal(b.api.isLive(),false);b.api.publish(session,{...state(),blank:true});
+ await assert.rejects(assistant.plan({prompt:'Synthetic draft',catalog:[]}),/Stop the live rehearsal/);
+ b.setTime(3999);assert.equal(b.api.isLive(),true);b.setTime(4000);assert.equal(b.api.isLive(),false);
+ b.setTime(-1);assert.equal(b.api.isLive(),false);b.setTime(0);b.api.publish(session,{...state(2),type:'stop'});assert.equal(b.api.isLive(),false);b.api.close();assistant.stop();
+});
 test('backup selections reject aggregate overload before any file is read and retain UTF-8 file boundaries',async()=>{
  let reads=0;const file={size:MAX_BACKUP_BYTES,text:async()=>{reads++;return '{}';}};await assert.rejects(readDocumentBackupFiles(Array(17).fill(file)),/256 MiB/);assert.equal(reads,0);assert.throws(()=>assertBackupFileSizes([{size:MAX_BACKUP_BYTES+1}]),/16 MiB/);assert.throws(()=>assertBackupFileSizes(Array(1025).fill(file)),/1,024/);
  assert.deepEqual(await readDocumentBackupFiles([{size:3,text:async()=>'€'}]),['€']);await assert.rejects(readDocumentBackupFiles([{size:1,text:async()=>'€'}]),/changed/);

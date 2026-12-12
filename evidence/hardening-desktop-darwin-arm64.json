@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-08T03:39:27.823Z",
+  "date": "2026-12-12T17:43:54.132Z",
   "status": "passed",
-  "version": "0.1.0-preview.11",
+  "version": "0.1.0-preview.12",
   "results": [
     "The final Mac operator remains sandboxed with context isolation, no renderer Node and denied device permissions",
     "Actual native audience has separate in-memory storage, no operator secret or library documents, and receives only clean current lyrics plus the assigned checksum-verified background",
@@ -13,7 +13,7 @@
   "errors": [],
   "externalRequests": [],
   "unrelatedServerRequests": 0,
-  "appAsarSha256": "ad0293a3c280684c22f789260745f5716941fe1f05810d735edbd9097da049c0",
+  "appAsarSha256": "0525435db506982e21d92f0c56a4b82319ffffb54b57ddbcb3ebb6ebfcb37ca5",
   "limits": [
     "Separate synthetic profile only; user library not accessed.",
     "No real receiver casting, phone certificate enrollment, other OS or independent penetration test is established."
