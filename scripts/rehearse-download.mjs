@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {assertPortableBundle} from './portable-bundle.mjs';
 import {createAssistant} from '../server/assistant.cjs';
+import {verifyDesktopFuses} from './desktop-fuses.mjs';
 /** Run the native rehearsal from the actual extracted download, not its packaging folder. */
 import {execFileSync,spawn} from 'node:child_process';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
@@ -26,6 +27,7 @@ try{
   else execFileSync('tar',['-xzf',archive,'-C',temporary],{stdio:'inherit'});
   executablePath=join(temporary,`Lucent Worship Local-${platform}-${arch}`,platform==='win32'?'Lucent Worship Local.exe':'Lucent Worship Local');
  }
+ await verifyDesktopFuses(executablePath,platform,arch);
  const child=spawn(process.execPath,['scripts/library-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
  const status=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>resolve(code));});
  if(status!==0)throw Error('The extracted download failed its native service rehearsal.');

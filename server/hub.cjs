@@ -28,6 +28,8 @@ function frame(value){
  return {content:value.blank?'':value.content,blank:value.blank,style:appearance(value.blank?undefined:value.style)};
 }
 const black=()=>({content:'',blank:true,style:appearance()});
+// Playback position advances within a cue; it is not a new slide identity.
+const cueIdentity=value=>JSON.stringify({...value,style:{...value.style,media_time:undefined}});
 exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wallClock=()=>Date.now(),openDisplays=null,assistant=null,onDisplayCountChange=null}={}){
  mkdirSync(directory,{recursive:true,mode:0o700});try{chmodSync(directory,0o700);}catch{}
  const db=new DatabaseSync(path.join(directory,'hub.sqlite'),{timeout:5000});
@@ -79,10 +81,11 @@ exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wall
   if(operation==='display.read'){
    const {role,identity}=auth(credential);if(!['audience','aux','musician'].includes(role))throw failure(403,'Use a read-only display link.');
    if(typeof args.viewerId!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(args.viewerId))throw failure(400,'Invalid screen identity.');
-   if(viewers.size>=100&&!viewers.has(args.viewerId))for(const[id,viewer]of viewers)if(clock()-viewer.last>10000)viewers.delete(id);
-   if(!nativeViewers.has(identity)&&(viewers.size<100||viewers.has(args.viewerId)))viewers.set(args.viewerId,{id:args.viewerId,role,last:clock(),sequence:Number.isSafeInteger(args.sequence)?args.sequence:-1,error:typeof args.error==='string'?args.error.slice(0,200):'',ready:args.ready===true,visible:args.visible===true,epoch:typeof args.epoch==='string'?args.epoch:null,runId:typeof args.runId==='string'?args.runId:null});
+   const viewerKey=identity+':'+args.viewerId;
+   if(viewers.size>=100&&!viewers.has(viewerKey))for(const[id,viewer]of viewers)if(clock()-viewer.last>10000)viewers.delete(id);
+   if(!nativeViewers.has(identity)&&(viewers.size<100||viewers.has(viewerKey)))viewers.set(viewerKey,{id:args.viewerId,role,last:clock(),sequence:Number.isSafeInteger(args.sequence)?args.sequence:-1,error:typeof args.error==='string'?args.error.slice(0,200):'',ready:args.ready===true,visible:args.visible===true,epoch:typeof args.epoch==='string'?args.epoch:null,runId:typeof args.runId==='string'?args.runId:null});
    const current=fresh();const output=current?(role==='audience'?live.audience:role==='aux'?live.aux:live.musician):black();
-   if(output.style?.background_media&&args.mediaProtocol!==1){const viewer=viewers.get(args.viewerId);if(viewer){viewer.ready=false;viewer.error='Refresh this display to load media backgrounds.';}return {hubId,epoch,role,runId:current?live.runId:null,sequence:current?live.sequence:-1,...black()};}
+   if(output.style?.background_media&&args.mediaProtocol!==1){const viewer=viewers.get(viewerKey);if(viewer){viewer.ready=false;viewer.error='Refresh this display to load media backgrounds.';}return {hubId,epoch,role,runId:current?live.runId:null,sequence:current?live.sequence:-1,...black()};}
    return {hubId,epoch,role,runId:current?live.runId:null,sequence:current?live.sequence:-1,...(role==='aux'&&[1,2].includes(getDisplaySetup().count)?black():output)};
   }
   const user=owner(credential);
@@ -118,29 +121,40 @@ exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wall
    if(typeof args.runId!=='string'||!/^[a-zA-Z0-9-]{1,100}$/.test(args.runId))throw failure(400,'Invalid live session.');
    if(fresh()&&live.owner===user.identity&&live.runId===args.runId)return {runId:live.runId,epoch};
    if(fresh()&&(live.owner!==user.identity||live.runId!==args.runId)&&!args.takeover)throw failure(409,'Another operator is controlling the displays. Use Take over display outputs only when intended.');
-   live={owner:user.identity,runId:args.runId,sequence:0,last:clock(),audience:black(),aux:black(),musician:black()};return {runId:live.runId,epoch};
+   live={owner:user.identity,runId:args.runId,sequence:0,frameSequence:{audience:0,aux:0,musician:0},last:clock(),audience:black(),aux:black(),musician:black()};return {runId:live.runId,epoch};
   }
   if(operation==='live.publish'){
    if(!fresh()||live.owner!==user.identity||args.runId!==live.runId)throw failure(409,'Display control changed or the hub restarted. Go Live again.');
    if(!Number.isSafeInteger(args.sequence)||args.sequence<=live.sequence)throw failure(409,'Old display update was refused.');
-   const audience=frame(args.audience),aux=frame(args.aux),musician=frame(args.musician||black());live={...live,sequence:args.sequence,last:clock(),audience,aux,musician};return {sequence:live.sequence,epoch};
+   const audience=frame(args.audience),aux=frame(args.aux),musician=frame(args.musician||black()),frames={audience,aux,musician},frameSequence={...live.frameSequence};
+   // Identical transport heartbeats do not invalidate a displayed cue. A changed
+   // role frame does, even when another role's content remains unchanged.
+   for(const role of ['audience','aux','musician'])if(cueIdentity(frames[role])!==cueIdentity(live[role]))frameSequence[role]=args.sequence;
+   live={...live,sequence:args.sequence,frameSequence,last:clock(),...frames};return {sequence:live.sequence,epoch};
   }
   if(operation==='live.stop'){if(live&&live.owner===user.identity&&args.runId===live.runId)live=null;return {stopped:true};}
-  if(operation==='live.status')return {active:Boolean(fresh()),runId:fresh()?live.runId:null,program:fresh()?{audience:live.audience,aux:live.aux,musician:live.musician,sequence:live.sequence,remainingMs:Math.max(0,4000-(clock()-live.last))}:null,viewers:[...viewers.values()].map(viewer=>({id:viewer.id,role:viewer.role,ageMs:Math.max(0,clock()-viewer.last),sequence:viewer.sequence,error:viewer.error,ready:viewer.ready,visible:viewer.visible,current:Boolean(fresh()&&viewer.epoch===epoch&&viewer.runId===live.runId&&viewer.sequence>0&&viewer.sequence<=live.sequence)}))};
+  if(operation==='live.status')return {active:Boolean(fresh()),runId:fresh()?live.runId:null,program:fresh()?{audience:live.audience,aux:live.aux,musician:live.musician,sequence:live.sequence,remainingMs:Math.max(0,4000-(clock()-live.last))}:null,viewers:[...viewers.values()].map(viewer=>({id:viewer.id,role:viewer.role,ageMs:Math.max(0,clock()-viewer.last),sequence:viewer.sequence,error:viewer.error,ready:viewer.ready,visible:viewer.visible,current:Boolean(fresh()&&viewer.epoch===epoch&&viewer.runId===live.runId&&viewer.sequence>0&&viewer.sequence>=live.frameSequence[viewer.role]&&viewer.sequence<=live.sequence)}))};
   throw failure(404,'Unknown hub action.');
  }
  return {command,hubId,createNativeViewerKeys:credential=>{owner(credential);const keys=createViewerLinks();for(const role of ['audience','aux','musician'])nativeViewers.add(hash(keys[role]));return keys;},revokeNativeViewerKeys:keys=>{for(const role of ['audience','aux','musician'])if(typeof keys?.[role]==='string'){nativeViewers.delete(hash(keys[role]));db.prepare("DELETE FROM credentials WHERE hash=? AND role!='operator'").run(hash(keys[role]));}for(const code of Object.values(keys?.joinCodes||{}))if(typeof code==='string')db.prepare('DELETE FROM display_pairing WHERE hash=?').run(hash(code));},listDevices:credential=>{const current=owner(credential).identity;return db.prepare("SELECT hash AS id,role,label,createdAt FROM credentials WHERE role='operator' ORDER BY rowid DESC").all().map(device=>({...device,current:device.id===current}));},revokeDevice:(id,credential)=>{const current=owner(credential).identity;if(typeof id!=='string'||!/^([a-f0-9]{64})$/.test(id))throw failure(400,'Choose a paired device.');if(id===current)throw failure(409,'Keep this host paired. You can remove other devices here.');db.prepare('DELETE FROM credentials WHERE hash=?').run(id);if(live?.owner===id)live=null;viewers.clear();return {revoked:true};},getDisplaySetup,setDisplaySetup,isLive:()=>Boolean(fresh()),close:()=>db.close(),createPairCode:issuePairCode};
 };
-exports.hubHttpHandler=function(hub,{minimumCredentialGeneration=0}={}){let inflight=0;return async(req,res,url)=>{
+exports.hubHttpHandler=function(hub,{minimumCredentialGeneration=0,trustedProxyPeers=[],loopbackProxy=false}={}){
+ if(!Array.isArray(trustedProxyPeers)||trustedProxyPeers.some(peer=>typeof peer!=='string'||!require('node:net').isIP(peer)))throw Error('Trusted proxies must be explicit IP addresses.');
+ const proxies=new Set(trustedProxyPeers);let inflight=0;return async(req,res,url)=>{
  if(url.pathname!=='/api/hub/command')return false;
  const respond=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}).end(JSON.stringify(value));};
+ const peer=(req.socket.remoteAddress||'').replace(/^::ffff:/,''),secure=req.socket.encrypted===true||proxies.has(peer)&&req.headers['x-forwarded-proto']==='https';
+ // Docker's loopback-only port publication crosses its bridge. This exception
+ // is configured only when *every* allowed Host is loopback, never for LAN mode.
+ const localProxy=loopbackProxy===true&&/^(localhost|127(?:\.\d{1,3}){3}|\[::1\])(?::\d+)?$/i.test(req.headers.host||'');
+ if(!secure&&!localProxy&&!/^(127(?:\.\d{1,3}){3}|::1)$/.test(peer)){res.setHeader('Connection','close');respond(426,{error:'Use HTTPS for phone, library and display control. Open the secure address shown by Lucent.'});return true;}
  if(req.method!=='POST'){respond(405,{error:'Use POST for hub actions.'});return true;}
  if(req.headers['sec-fetch-site']==='cross-site'||req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`&&req.headers.origin!==`https://${req.headers.host}`){respond(403,{error:'Use the hub address directly.'});return true;}
  if(!/^application\/json(?:\s*;|$)/i.test(String(req.headers['content-type']))){respond(415,{error:'JSON required.'});return true;}
  if(inflight>=32){res.setHeader('Retry-After','1');respond(503,{error:'The local hub is busy. Retry shortly.'});return true;}
  if(Number(req.headers['content-length'])>3*1024*1024){res.setHeader('Connection','close');respond(413,{error:'Hub request exceeds 3 MiB.'});return true;}
  inflight++;const timer=setTimeout(()=>req.destroy(),10000);timer.unref?.();
- try{let bytes=0;const chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>3*1024*1024)throw failure(413,'Hub request exceeds 3 MiB.');chunks.push(chunk);}clearTimeout(timer);const body=JSON.parse(Buffer.concat(chunks).toString());if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.operation!=='string'||body.operation.length>80||body.args!==undefined&&(!body.args||typeof body.args!=='object'||Array.isArray(body.args)))throw failure(400,'Invalid hub request.');const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'')?.[1]||'';const result=await hub.command(body.operation,body.args,bearer,{peer:req.socket.remoteAddress,secure:req.socket.encrypted===true,minimumCredentialGeneration});respond(200,{result});}
+ try{let bytes=0;const chunks=[];for await(const chunk of req){bytes+=chunk.length;if(bytes>3*1024*1024)throw failure(413,'Hub request exceeds 3 MiB.');chunks.push(chunk);}clearTimeout(timer);const body=JSON.parse(Buffer.concat(chunks).toString());if(!body||typeof body!=='object'||Array.isArray(body)||typeof body.operation!=='string'||body.operation.length>80||body.args!==undefined&&(!body.args||typeof body.args!=='object'||Array.isArray(body.args)))throw failure(400,'Invalid hub request.');const bearer=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'')?.[1]||'';const result=await hub.command(body.operation,body.args,bearer,{peer:req.socket.remoteAddress,secure,minimumCredentialGeneration:Math.max(minimumCredentialGeneration,secure?2:0)});respond(200,{result});}
  catch(error){if(!res.destroyed)respond(error.status||400,{error:error.status?error.message:'Hub operation failed. Local documents were retained.'});}finally{clearTimeout(timer);inflight--;}return true;
 };
 };

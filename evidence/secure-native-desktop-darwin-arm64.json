@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-12T17:44:13.938Z",
+  "date": "2026-12-12T20:56:47.701Z",
   "validationVersion": 2,
-  "appVersion": "0.1.0-preview.12",
-  "appAsarSha256": "0525435db506982e21d92f0c56a4b82319ffffb54b57ddbcb3ebb6ebfcb37ca5",
+  "appVersion": "0.1.0-preview.13",
+  "appAsarSha256": "3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5",
   "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
   "encodedPixelsVerified": false,
   "status": "passed",

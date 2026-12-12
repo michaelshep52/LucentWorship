@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-12T21:09:36.465117+00:00",
+  "status": "passed",
+  "version": "0.1.0-preview.13",
+  "appAsarSha256": "3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5",
+  "profileUnchangedDuringInstall": true,
+  "previousAppRetained": true,
+  "coldBackupVerified": true,
+  "preservation": {
+    "status": "passed",
+    "documentsAndMediaUnchanged": true,
+    "browserPreferencesUnchanged": true,
+    "displaySetupUnchanged": true,
+    "updatePreferenceUnchanged": true,
+    "hubCredentialsAndDataUnchanged": true,
+    "activeCounts": {
+      "presentations": 38,
+      "restorepoints": 662,
+      "setlists": 166,
+      "songs": 277
+    },
+    "documentRows": 1299,
+    "mediaRows": 184,
+    "savedPreferenceKeys": 4
+  },
+  "archive": {
+    "status": "passed",
+    "file": "Lucent-0.1.0-preview.13-macOS-Apple-Silicon.zip",
+    "sha256": "f9d141c947934dfe4c357187e719bf8b36968a02521911c56cd7187b64f1766a",
+    "runtimeFilesMatch": [
+      "Contents/Resources/app.asar",
+      "Contents/Info.plist",
+      "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+      "Contents/Resources/native-cast/LucentCast",
+      "Contents/Resources/local-assistant/manifest.json"
+    ],
+    "portableSymlinks": 32
+  },
+  "normalUiObserved": {
+    "services": 166,
+    "songs": 277,
+    "displayCount": 2,
+    "theme": "light",
+    "paired": true,
+    "visibleSongAi": true,
+    "bundledModelStatus": "Qwen2.5 1.5B Instruct Q4_K_M available"
+  },
+  "privateBackupOperation": "security-lockdown-20261212T204017Z",
+  "limits": [
+    "Only read-only normal-library UI inspection; no real content generated, repaired or reimported.",
+    "No publication, backend operation, OS security relaxation or pairing/settings change."
+  ]
+}

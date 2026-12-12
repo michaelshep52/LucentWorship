@@ -1,5 +1,5 @@
 const {createNativeAudienceBridge}=require('./native-audience.cjs');
-const {createReceiverGrant,receiverRequestAllowed,navigationAllowed}=require('./renderer-policy.cjs');
+const {hubOrigin,createReceiverGrant,receiverRequestAllowed,navigationAllowed}=require('./renderer-policy.cjs');
 const {createNativeChromecast}=require('./native-chromecast.cjs');
 const {createNativeAirPlay}=require('./native-airplay.cjs');
 const {ensurePhoneIdentity,trustDownloadHandler,privateIP}=require('./secure-phone.cjs');
@@ -93,6 +93,7 @@ else {
     ipcMain.handle('lucent:audience-media-reply',(event,{requestId,result})=>{trusted(event);return nativeAudience.reply(requestId,result);});
     ipcMain.handle('lucent:hub-request',async(event,args)=>{
       try{if(event.senderFrame!==event.sender.mainFrame)throw Error('Only a main frame can use its assigned connection.');const senderURL=new URL(event.senderFrame.url),receiver=senderURL.origin===origin&&senderURL.pathname==='/local-display',grant=receiverGrants.get(event.sender);if(receiver){if(!receiverRequestAllowed(grant,args))throw Error('This output can only read its assigned hub and credential.');}else trusted(event);if(typeof args.url!=='string'||args.url.length>2048||typeof args.token!=='string'||args.token&&!/^[a-f0-9]{64}$/.test(args.token))throw Error('Invalid connection request.');const target=new URL(args.url);if(!['http:','https:'].includes(target.protocol)||target.username||target.password||target.search||target.hash||target.pathname!=='/')throw new Error('Use a hub address only.');
+       hubOrigin(args.url);
        const operations=['media.stat','media.get','media.put','display.read','display.pair','info','pair','pair.create','viewers.create','viewers.revoke','inventory','document.get','document.put','host.open-displays','display.setup.get','display.setup.set','assistant.status','assistant.plan','assistant.cancel','live.start','live.publish','live.stop','live.status'];if(!operations.includes(args.operation))throw new Error('Unknown hub action.');
        const body=JSON.stringify({operation:args.operation,args:args.args});if(Buffer.byteLength(body)>3*1024*1024)throw new Error('Hub request is too large.');
        const response=await fetch(new URL('/api/hub/command',target.origin),{method:'POST',headers:{'Content-Type':'application/json',...(args.token?{Authorization:'Bearer '+args.token}:{})},body,redirect:'error',signal:AbortSignal.timeout(args.operation==='assistant.plan'?190000:7000)});

@@ -1,6 +1,6 @@
 import {setOperatorTheme} from './test-display-setup.mjs';
 import assert from 'node:assert/strict';
-import {_electron,chromium} from 'playwright';
+import {chromium} from 'playwright';import {_electron} from './desktop-rehearsal.mjs';
 import {mkdtemp,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';

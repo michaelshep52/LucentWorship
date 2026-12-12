@@ -1,6 +1,6 @@
 /** Verified TLS/controller/output rehearsal from the extracted desktop beta. No user profile or receiver access. */
 import assert from 'node:assert/strict';
-import {_electron,chromium} from 'playwright';
+import {chromium} from 'playwright';import {_electron} from './desktop-rehearsal.mjs';
 import {mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve,dirname} from 'node:path';

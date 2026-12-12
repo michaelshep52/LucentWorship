@@ -1,6 +1,7 @@
 import './third-party-notices.mjs';
 import {build as bundle} from 'esbuild';
 import {makePortableBundle,assertPortableBundle} from './portable-bundle.mjs';
+import {hardenDesktop} from './desktop-fuses.mjs';
 import { packager } from '@electron/packager';
 import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
 import { resolve, basename, dirname } from 'node:path';
@@ -11,6 +12,7 @@ const argument=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.
 const platform=argument('platform')||process.platform,arch=argument('arch')||process.arch;
 const appOnly=process.argv.includes('--app-only');
 if(!['darwin','win32','linux'].includes(platform)||!['arm64','x64'].includes(arch))throw Error('Choose darwin/win32/linux and arm64/x64.');
+if(platform==='darwin'&&process.platform!=='darwin')throw Error('Build macOS packages on macOS so native helpers and security signatures can be verified.');
 if(platform==='darwin'&&arch==='arm64'){try{await access('release/local-assistant/manifest.json');}catch{throw Error('The Mac assistant bundle is missing. Run npm run assistant:fetch before packaging.');}}
 const stage=resolve(`release/desktop-source-${platform}-${arch}`);
 await rm(stage,{recursive:true,force:true});await mkdir(stage,{recursive:true});
@@ -29,11 +31,13 @@ if(platform==='darwin'&&process.platform==='darwin'){
 const paths=await packager({dir:stage,out:resolve('release'),name:'Lucent Worship Local',platform,arch,electronVersion:electron.version,...(platform==='darwin'?{icon:resolve('desktop/assets/lucent.icns')}:platform==='win32'?{icon:resolve('desktop/assets/lucent.ico')}:{ }),asar:true,overwrite:true,...((platform==='darwin'&&arch==='arm64')||nativeResource.length?{extraResource:[...(platform==='darwin'&&arch==='arm64'?[resolve('release/local-assistant')]:[]),...nativeResource]}:{}),appBundleId:'org.lucentworship.local',appCategoryType:'public.app-category.music',...(platform==='darwin'?{extendInfo:{NSLocalNetworkUsageDescription:'Lucent connects your phone, tablet and displays on your local network to share saved services and control lyrics without internet access.'}}:{})});
 for(const path of paths){
  console.log(path);
+ if(platform!=='darwin')await hardenDesktop(path+(platform==='win32'?'/Lucent Worship Local.exe':'/Lucent Worship Local'),platform,arch);
  if(platform==='win32'){
   for(const [source,name]of [['release/START-HERE.html','START-HERE.html'],['docs/CHURCH-BETA.md','CHURCH-BETA.md'],['release/Church-Beta-Demo.lucent.zip','Church-Beta-Demo.lucent.zip']])await cp(source,path+'/'+name);
  }
  if(platform==='darwin'&&process.platform==='darwin'){
   const appBundle=path+'/Lucent Worship Local.app';await makePortableBundle(appBundle,arch==='arm64'?[{source:resolve('release/local-assistant'),target:appBundle+'/Contents/Resources/local-assistant'}]:[]);
+  await hardenDesktop(appBundle,platform,arch);
   if(appOnly){console.log('App-only build ready; ZIP/DMG creation skipped.');continue;}
   const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',path+'/Lucent Worship Local.app',zip]);console.log(zip);
   const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});

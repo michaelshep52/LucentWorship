@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-12T20:58:44.138Z",
+  "status": "passed",
+  "version": "0.1.0-preview.13",
+  "results": [
+    "The real download ignores Run-as-Node, NODE_OPTIONS, extra CA environment overrides and main-process inspection; unknown TLS trust still fails closed",
+    "All visible AI tools and a complete offline fixture work in the fused app; clean audience media, isolation, denied privileges, Next and Blank remain intact",
+    "Verified HTTPS pairs an isolated phone, completes real local-model inference, rejects unknown roots/read-only privileges, separates two lyric outputs and chords despite a name collision, and immediately revokes the phone",
+    "The actual fused app reopens its saved service and picture after quit/relaunch with no cloud requests or renderer errors",
+    "Replacing bundled startup code makes the real Mac app terminate without executing it or opening a library/network listener"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "appAsarSha256": "3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5",
+  "limits": [
+    "Actual fused Apple Silicon download, no main-process inspection adapter. Renderer CDP used only for this isolated rehearsal.",
+    "HTTPS phone requests are programmatic; no phone hardware enrollment or physical receiver was exercised.",
+    "Unsigned app integrity is defense in depth, not protection against an attacker who can replace the entire application."
+  ]
+}

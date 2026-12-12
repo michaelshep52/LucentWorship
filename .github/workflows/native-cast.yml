@@ -23,9 +23,11 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - run: npm ci
-      - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=low
       - run: npm test
       - run: go test ./...
+        working-directory: desktop/cast-helper
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
         working-directory: desktop/cast-helper
       - run: npm run lint
       - run: npm run typecheck

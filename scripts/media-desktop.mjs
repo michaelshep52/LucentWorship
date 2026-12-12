@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {_electron} from 'playwright';
+import {_electron} from './desktop-rehearsal.mjs';
 import {readFile,mkdtemp,writeFile} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {unzipSync,strFromU8} from 'fflate';
 const executablePath=resolve('release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local'),profile=await mkdtemp(join(tmpdir(),'lucent-media-native-')),results=[];let app,page,completed=false;const pass=message=>{results.push(message);console.log('PASS',message);};
 async function launch(){app=await _electron.launch({executablePath,env:{...process.env,LUCENT_TEST_PROFILE:profile}});page=await app.firstWindow();page.setDefaultTimeout(20000);page.on('dialog',dialog=>dialog.accept());await page.getByRole('heading',{name:'Lucent local library',exact:true}).waitFor();}

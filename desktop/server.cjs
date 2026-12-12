@@ -6,7 +6,10 @@ const { resolve, extname, sep } = require('node:path');
 
 exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.1', allowedHosts = null, requestHandler = null, localPeersOnly=false, tlsOptions=null } = {}) {
   const base = await realpath(resolve(root));
-  const server = (tlsOptions?createSecureServer:createServer)({...tlsOptions,minVersion:'TLSv1.2',maxHeaderSize:16384},async (req, res) => {
+  const server = (tlsOptions?createSecureServer:createServer)({...tlsOptions,minVersion:'TLSv1.2',handshakeTimeout:10000,maxHeaderSize:16384},async (req, res) => {
+    // Headers have arrived. Hub bodies have their own deadline; a completed
+    // request may legitimately wait for local inference before its response.
+    req.setTimeout(0);
     for(const [key,value]of Object.entries(securityHeaders))res.setHeader(key,value);if(req.socket.encrypted)res.setHeader('Strict-Transport-Security','max-age=86400');
     if(localPeersOnly&&!isLocalPeer(req.socket.remoteAddress)){res.writeHead(403).end();return;}
     const origin = `http://127.0.0.1:${server.address().port}`;
@@ -34,6 +37,8 @@ exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.
     } catch { res.writeHead(404).end('Local app file not found. Restore matching app files or rebuild this package; library data is stored separately.'); }
   });
   server.headersTimeout=10000;server.requestTimeout=15000;server.keepAliveTimeout=5000;server.maxRequestsPerSocket=1000;server.maxConnections=256;
+  // Includes idle/partial headers and unfinished TLS sockets, not only parsed requests.
+  server.setTimeout(15000,socket=>socket.destroy());
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, host, resolve); });
   return server;
 };

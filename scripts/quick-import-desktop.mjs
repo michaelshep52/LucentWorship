@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {_electron} from 'playwright';
+import {_electron} from './desktop-rehearsal.mjs';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';
 import {demoDocx,demoPptx,chartLyrics} from '../tests/fixtures/office-exports.mjs';

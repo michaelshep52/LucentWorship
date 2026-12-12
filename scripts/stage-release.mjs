@@ -1,10 +1,13 @@
 import {copyFile,mkdir,readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import os from 'node:os';import {createHash} from 'node:crypto';
+import {verifyDesktopFuses} from './desktop-fuses.mjs';
 const {version}=JSON.parse(await readFile('distribution/version.json','utf8'));
 const platform=process.platform,arch=process.arch;
 const names={darwin:{arm64:'macOS-Apple-Silicon',x64:'macOS-Intel'},win32:{arm64:'Windows-ARM64',x64:'Windows-x64'},linux:{arm64:'Linux-ARM64',x64:'Linux-x64'}};
 const label=names[platform]?.[arch];if(!label)throw Error('Unsupported package target.');
+const packaged=`release/Lucent Worship Local-${platform}-${arch}`;
+const fuses=await verifyDesktopFuses(platform==='darwin'?packaged+'/Lucent Worship Local.app':packaged+(platform==='win32'?'/Lucent Worship Local.exe':'/Lucent Worship Local'),platform,arch);
 const extension=platform==='darwin'?'dmg':platform==='win32'?'zip':'tar.gz';
 const source=`release/Lucent Worship Local-${platform}-${arch}.${extension}`;
 const file=`Lucent-${version}-${label}.${extension}`;
@@ -30,5 +33,5 @@ if(platform==='win32'){
 }
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),fuses,nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);
