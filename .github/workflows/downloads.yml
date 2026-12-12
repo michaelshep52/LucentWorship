@@ -8,7 +8,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, codex/downloads-20261202]
+    branches: [main, codex/downloads-20261202, codex/google-export-imports-20261206]
     paths:
       - distribution/version.json
       - .github/workflows/downloads.yml
@@ -48,7 +48,7 @@ jobs:
   source:
     needs: release-plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -68,6 +68,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: Create the offline demo and setup guide
+        run: node scripts/church-beta-demo.mjs && node scripts/church-beta-guide.mjs
       - run: npm run test:library
       - run: npm run test:updates
       - run: npm run test:network-displays
@@ -76,16 +78,24 @@ jobs:
       - run: node scripts/security-browser.mjs
       - run: node scripts/secure-connections-browser.mjs
       - run: npm run test:content-ai
+      - run: npm run test:google-import
+      - run: npm run test:song-polish-bulk
+      - run: npm run test:quick-import
+      - run: node scripts/hardening-browser.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: service-fixture
-          path: release/library-fixtures-chromium.zip
+          path: |
+            release/library-fixtures-chromium.zip
+            release/Church-Beta-Demo.lucent.zip
+            release/START-HERE.html
+          if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: source-evidence
-          path: evidence/library-browser-chromium.json
+          path: evidence/*chromium.json
           retention-days: 7
   desktop:
     if: github.event_name != 'pull_request' && needs.release-plan.outputs.needed == 'true'
@@ -129,18 +139,26 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - run: npm ci
+      - name: Install the phone rehearsal browser
+        if: runner.os == 'Windows'
+        run: npx playwright install chromium
       - name: Linux desktop dependencies
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb libgtk-3-0 libnss3 libgbm1 libasound2t64
       - name: Bundle the verified offline assistant on Apple Silicon
         if: matrix.platform == 'darwin' && matrix.arch == 'arm64'
         run: npm run assistant:fetch
-      - run: npm run desktop:package
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: service-fixture
           path: release
+      - run: npm run desktop:package
+      - name: Install native video verification tool
+        if: matrix.platform == 'darwin'
+        run: command -v ffmpeg || brew install ffmpeg
       - name: Rehearse the packaged service and outputs
+        env:
+          LUCENT_VERIFY_VIDEO_PIXELS: '1'
         run: |
           if [ '${{ runner.os }}' = Linux ]; then
             xvfb-run -a node scripts/rehearse-download.mjs
@@ -150,14 +168,6 @@ jobs:
       - name: Verify native Mac security boundaries
         if: matrix.platform == 'darwin'
         run: node scripts/security-desktop.mjs
-      - name: Install native video verification tool
-        if: matrix.platform == 'darwin'
-        run: command -v ffmpeg || brew install ffmpeg
-      - name: Rehearse secure phone control and native AirPlay pipeline
-        if: matrix.platform == 'darwin'
-        env:
-          LUCENT_VERIFY_VIDEO_PIXELS: '1'
-        run: node scripts/secure-native-desktop.mjs
       - run: node scripts/stage-release.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -169,7 +179,13 @@ jobs:
         if: always()
         with:
           name: evidence-${{ matrix.platform }}-${{ matrix.arch }}
-          path: evidence/library-desktop-*.json
+          path: |
+            evidence/library-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/phone-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/native-cast-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/secure-native-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/security-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/assistant-download-smoke.json
           retention-days: 7
   docker:
     if: github.event_name != 'pull_request' && needs.release-plan.outputs.needed == 'true'
@@ -207,10 +223,12 @@ jobs:
           if ! sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-start.log 2>&1; then sed '/Initial setup code:/d' /tmp/lucent-start.log; exit 1; fi
           curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
           docker volume inspect lucent_lucent-data >/dev/null
+          node scripts/docker-rehearsal.mjs prepare
           sh release/Lucent-Docker/Stop-Lucent.command
           if ! sh release/Lucent-Docker/Start-Lucent.command > /tmp/lucent-restart.log 2>&1; then sed '/Initial setup code:/d' /tmp/lucent-restart.log; exit 1; fi
           curl --fail --silent http://127.0.0.1:8080/local-library >/dev/null
           docker volume inspect lucent_lucent-data >/dev/null
+          node scripts/docker-rehearsal.mjs verify
           sh release/Lucent-Docker/Stop-Lucent.command
       - run: mkdir -p release/public && cp release/Lucent-Docker.zip release/public/Lucent-${{ needs.release-plan.outputs.version }}-Docker.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -218,6 +236,12 @@ jobs:
           name: download-docker
           path: release/public/*
           compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: evidence-docker
+          path: evidence/docker-download.json
           retention-days: 7
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish == true

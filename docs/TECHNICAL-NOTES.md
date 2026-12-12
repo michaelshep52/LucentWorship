@@ -42,12 +42,11 @@ For a local app rehearsal without making extra archive/disk-image copies, run `n
 ## Local Docker hub
 
 ```sh
-export LUCENT_ALLOWED_HOSTS=192.168.1.20:8080
-docker compose -f compose.yaml -f compose.lan.yaml up --build -d
+docker compose up --build -d
 docker compose exec lucent node server/setup-code.cjs
 ```
 
-Replace the example with the host’s actual LAN address and port, then open `http://HOST-LAN-ADDRESS:8080/local-library` and pair. The LAN override requires this explicit host allowlist; it no longer accepts all hosts by default. A named volume retains documents/media/pairings; stopping the container keeps it. The default compose file binds loopback; the explicit LAN override binds all interfaces. Its HTTP connection is unencrypted: keep it on a private LAN without internet port forwarding, or configure [trusted HTTPS](SECURE-SELF-HOSTING.md). No inference model is bundled in Docker.
+Open `http://127.0.0.1:8080/local-library` on the same computer and pair with the setup code. The download launchers use this loopback-only setup. A named volume retains documents, media and pairings when the container stops. For phones or network receivers, first configure [trusted HTTPS](SECURE-SELF-HOSTING.md) with an exact host allowlist; plaintext LAN commands are refused. The optional LAN override exposes the port but does not configure certificates. No inference model is bundled in Docker.
 
 Receivers open `/local-display` and use separate read-only display credentials. Docker does not position native output windows. See [display setup](../DISPLAY-SETUP.md) and [hub implementation details](../MULTI-TV-LOCAL-HUB.md).
 
@@ -74,6 +73,6 @@ Builds finalize macOS ad-hoc signatures in a clean temporary directory because s
 
 ## Publish a preview
 
-The [download workflow](../.github/workflows/downloads.yml) runs source checks, then native archive rehearsals on six OS/CPU runners and separate container health checks. It stages only successful native downloads, publishes the versioned preview and includes checksums plus platform verification JSON. Its publish job alone gets repository write permission.
+The [download workflow](../.github/workflows/downloads.yml) runs source checks, then native archive rehearsals on six OS/CPU runners and separate container checks. A branch push builds and verifies artifacts without publishing. Only an explicit manual run with `publish` selected can publish the versioned preview with checksums and platform verification JSON. Its publish job alone gets repository write permission.
 
 For another preview, bump `distribution/version.json`, update the release notes and push to main (or run the workflow manually). A published version is never rebuilt in place; existing releases are skipped. Installed desktop apps offer newly published compatible versions on their next online check, not every source-only Git commit. Do not overwrite an existing release’s binaries under the same version. Historical verification reports describe their own checkpoints; use the release’s JSON/source commit and workflow run for its exact provenance.
