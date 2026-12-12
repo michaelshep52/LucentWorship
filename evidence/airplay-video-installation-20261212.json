@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "appAsarSha256": "a64ddc226ef7bdb7987c6e4a32ad13d7c20fe16d73080f712037fb99d72727e5",
+  "helperSha256": "3b09ac86461b009f9c3c99ad03f0a18c547c0ea0818c72363dc893cb9928a274",
+  "documentsAndMediaUnchanged": true,
+  "savedSettingsUnchanged": true,
+  "hubLibraryAndSettingsUnchanged": true,
+  "documentRows": 1299,
+  "mediaRows": 184,
+  "savedPreferenceKeys": 4,
+  "coldBackupVerified": true,
+  "previousAppRetained": true,
+  "notes": [
+    "The app reopened during replacement; raw cache/log files changed, so preservation was verified by reading every library record, media digest and saved setting from isolated before/after copies.",
+    "One physical AirPlay TV showed the service; two simultaneous TVs did not pass."
+  ]
+}

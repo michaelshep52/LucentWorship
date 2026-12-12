@@ -198,6 +198,7 @@ try {
   assert.deepEqual(errors, []); assert.deepEqual(external, []); pass('No cloud credentials, external file requests or browser errors'); complete = true;
 } catch (error) {
   console.error('FAIL', error.message);
+  for(const c of contexts)for(const p of c.pages())console.error('SURFACE',await p.evaluate(()=>({path:location.pathname,hidden:document.hidden,body:document.body.innerText.slice(-900)})).catch(()=>({closed:true})));
   console.error((await page.locator('[role="dialog"]').allInnerTexts()).join('\n').slice(-9000));
   await page.screenshot({ path: `evidence/google-import-${engine}-failure.png`, fullPage: true });
   throw error;

@@ -19,7 +19,7 @@ if(platform==='darwin'){
  secureNative=JSON.parse(await readFile(`evidence/secure-native-desktop-darwin-${arch}.json`,'utf8'));
  const resources=`release/Lucent Worship Local-darwin-${arch}/Lucent Worship Local.app/Contents/Resources`;
  const asarHash=createHash('sha256').update(await readFile(resources+'/app.asar')).digest('hex'),helperHash=createHash('sha256').update(await readFile(resources+'/Lucent Native.app/Contents/MacOS/LucentNative')).digest('hex');
- if(secureNative.status!=='passed'||secureNative.validationVersion!==2||!Array.isArray(secureNative.results)||secureNative.results.length<13||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
+ if(secureNative.status!=='passed'||secureNative.validationVersion!==3||secureNative.videoPresentationVerified!==true||!Array.isArray(secureNative.results)||secureNative.results.length<13||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
 }
 let phone=null,nativeCast=null;
 if(platform==='win32'){

@@ -108,7 +108,7 @@ else {
     ipcMain.handle('lucent:enable-hub',async(event,options={})=>{trusted(event);await startPhoneAccess();rememberPhoneAccess=options.rememberPhoneAccess===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});let paired=false;if(options.credential)try{hub.listDevices(options.credential);paired=true;}catch{}const networks=secureNetworks();return {securePhone:securePhoneInfo(),url:origin,paired,code:paired?null:hub.createPairCode(),addresses:networks.map(network=>network.url),networks,rememberPhoneAccess};});
     airplay=createNativeAirPlay({
       helper:path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'../release/native'),'Lucent Native.app/Contents/MacOS/LucentNative'),
-      root:path.join(__dirname,'dist'),networks:()=>networkAddresses(os.networkInterfaces(),47834),
+      root:path.join(__dirname,'dist'),port:47834+testOffset,networks:()=>networkAddresses(os.networkInterfaces(),47834+testOffset),
       onDiagnostic:process.env.LUCENT_TEST_PROFILE?value=>{globalThis.nativeCastTestDiagnostic=value;}:null,
       createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys),
       createRenderer:async(role,key,onPaint,onCrash)=>{
