@@ -154,8 +154,17 @@ jobs:
           path: release
       - run: npm run desktop:package
       - name: Install native video verification tool
-        if: matrix.platform == 'darwin'
+        if: matrix.platform == 'darwin' && matrix.arch == 'arm64'
         run: command -v ffmpeg || brew install ffmpeg
+      - name: Install checksum-pinned Intel Mac video verifier
+        if: matrix.platform == 'darwin' && matrix.arch == 'x64'
+        run: |
+          curl --fail --location --proto '=https' --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"
+          echo '9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  '"$RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
+          /usr/bin/ditto -x -k "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP/ffmpeg-verifier"
+          chmod +x "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
+          echo "$RUNNER_TEMP/ffmpeg-verifier" >> "$GITHUB_PATH"
       - name: Install checksum-pinned Windows video verifier
         if: runner.os == 'Windows'
         shell: pwsh
