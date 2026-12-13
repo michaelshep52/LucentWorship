@@ -40,8 +40,14 @@ try{
  do{retried=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));if(retried.outputs.every(output=>output.playbackReady&&output.videoReady&&output.playbackSeconds>0.3))break;await page.waitForTimeout(200);}while(Date.now()<retryUntil);
  assert.ok(retried.outputs.every(output=>output.playbackReady&&output.videoReady&&output.playbackSeconds>0.3));assert.equal(retried.outputs[0].processId,originalWorkers[0]);assert.notEqual(retried.outputs[1].processId,originalWorkers[1]);assert.equal(retried.outputs[2].processId,originalWorkers[2]);assert.equal(app.windows().length,3);routeRecoveryVerified=true;
  pass('Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers');
- await page.evaluate(()=>window.lucentDesktop.disableHub());await page.close();const newOperator=app.waitForEvent('window');await app.evaluate(({app})=>app.emit('activate'));page=await newOperator;page.setDefaultTimeout(30000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();const background=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));assert.equal(background.state,'ready');assert.deepEqual(background.outputs.map(output=>output.processId),retried.outputs.map(output=>output.processId));await page.evaluate(credential=>window.lucentDesktop.enableHub({credential,rememberPhoneAccess:false}),setup.credential);
- pass('Closing and reopening the operator with phone access off retains all AirPlay players without opening another library');
+ await page.evaluate(()=>window.lucentDesktop.disableHub());await page.close();const newOperator=app.waitForEvent('window');await app.evaluate(({app})=>app.emit('activate'));page=await newOperator;page.setDefaultTimeout(30000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();const background=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));assert.equal(background.state,'ready');assert.deepEqual(background.outputs.map(output=>output.processId),retried.outputs.map(output=>output.processId));
+ // This deliberately removes the sole publisher's HTTPS listener. Its live
+ // lease must expire and blank safely; restoring phone access needs Go Live
+ // again, just as the real controller does. Never relax the four-second lease.
+ for(const window of windows)await window.waitForFunction(()=>document.querySelector('[aria-label="display program"]')?.innerText==='');
+ await page.evaluate(credential=>window.lucentDesktop.enableHub({credential,rememberPhoneAccess:false}),setup.credential);await invoke('live.start',{runId:'synthetic-native',mediaProtocol:1});await publish();
+ for(let index=0;index<windows.length;index++)await windows[index].waitForFunction(text=>document.querySelector('[aria-label="display program"]')?.innerText===text,texts[index]);
+ pass('Closing and reopening the operator with phone access off retains all players; the lost publisher blanks safely and Go Live restores both feeds');
 
  if(process.env.LUCENT_VERIFY_VIDEO_PIXELS==='1'){
   const diagnostic=await app.evaluate(()=>globalThis.nativeCastTestDiagnostic),decode=promisify(execFile),checks=[];
