@@ -346,7 +346,13 @@ func extractUpdate(p *updatePlan, destination string) error {
 			if err != nil {
 				return err
 			}
-			err = a.entry(entry.Name, entry.Mode(), int64(entry.UncompressedSize64), "", source)
+			name := entry.Name
+			// .NET's Windows ZIP writer uses relative backslashes. Normalize
+			// them before the same traversal, drive, UNC and duplicate checks.
+			if p.Platform == "windows" {
+				name = strings.ReplaceAll(name, "\\", "/")
+			}
+			err = a.entry(name, entry.Mode(), int64(entry.UncompressedSize64), "", source)
 			closeErr := source.Close()
 			if err != nil {
 				return err

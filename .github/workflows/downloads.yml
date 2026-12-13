@@ -195,6 +195,9 @@ jobs:
       - name: Verify native Mac security boundaries
         if: matrix.platform == 'darwin'
         run: node scripts/security-desktop.mjs
+      - name: Verify the actual hardened Mac app rejects altered startup code
+        if: matrix.platform == 'darwin' && matrix.arch == 'arm64'
+        run: node scripts/security-lockdown-desktop.mjs
       - name: Verify automatic replacement preserves the saved service and settings
         if: runner.os != 'Linux'
         run: |
@@ -222,6 +225,7 @@ jobs:
             evidence/native-cast-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/secure-native-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/security-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/security-lockdown-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/automatic-update-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/assistant-download-smoke.json
           retention-days: 7

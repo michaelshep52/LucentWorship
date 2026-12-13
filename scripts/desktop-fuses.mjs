@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 export function desktopFuseConfig(platform,arch){
  return {
   version:FuseVersion.V1,strictlyRequireAllFuses:true,
-  resetAdHocDarwinSignature:platform==='darwin'&&arch==='arm64',
+  resetAdHocDarwinSignature:platform==='darwin',
   [FuseV1Options.RunAsNode]:false,
   // Lucent stores no cookies. This does not encrypt IndexedDB or backups;
   // enabling it on an unsigned Mac app can also cause Keychain prompts.

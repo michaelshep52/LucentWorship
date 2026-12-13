@@ -1,6 +1,8 @@
 package main
 
 import (
+	"archive/zip"
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"os"
@@ -224,5 +226,76 @@ func TestUpdateStagedTamperingCannotReplaceApp(t *testing.T) {
 	}
 	if err := validateUpdateApp(p.Installed, p.CurrentVersion); err != nil {
 		t.Fatal("changed current app")
+	}
+}
+
+func TestWindowsZIPSeparatorsAreNormalizedWithoutPermittingEscapes(t *testing.T) {
+	for _, kind := range []string{"valid", "traversal", "drive", "unc", "duplicate"} {
+		t.Run(kind, func(t *testing.T) {
+			root := t.TempDir()
+			source := filepath.Join(root, "source")
+			syntheticUpdateApp(t, source, "0.2.0")
+			var buffer bytes.Buffer
+			writer := zip.NewWriter(&buffer)
+			err := filepath.WalkDir(source, func(name string, entry os.DirEntry, err error) error {
+				if err != nil {
+					return err
+				}
+				if entry.IsDir() {
+					return nil
+				}
+				relative, _ := filepath.Rel(source, name)
+				header := &zip.FileHeader{Name: "App\\" + strings.ReplaceAll(filepath.ToSlash(relative), "/", "\\"), Method: zip.Deflate}
+				header.SetMode(0700)
+				out, err := writer.CreateHeader(header)
+				if err != nil {
+					return err
+				}
+				data, err := os.ReadFile(name)
+				if err != nil {
+					return err
+				}
+				_, err = out.Write(data)
+				return err
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			bad := ""
+			switch kind {
+			case "traversal":
+				bad = "App\\..\\escaped"
+			case "drive":
+				bad = "C:\\outside"
+			case "unc":
+				bad = "\\\\server\\share"
+			case "duplicate":
+				relative, _ := filepath.Rel(source, updateExecutable(source))
+				bad = "App/" + filepath.ToSlash(relative)
+			}
+			if bad != "" {
+				out, err := writer.Create(bad)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, _ = out.Write([]byte("x"))
+			}
+			if err = writer.Close(); err != nil {
+				t.Fatal(err)
+			}
+			archive := filepath.Join(root, "download")
+			_ = os.WriteFile(archive, buffer.Bytes(), 0600)
+			p := &updatePlan{Archive: archive, ArchiveRoot: "App", Platform: "windows", Version: "0.2.0"}
+			err = extractUpdate(p, filepath.Join(root, "staged"))
+			if kind == "valid" && err != nil {
+				t.Fatal(err)
+			}
+			if kind != "valid" && err == nil {
+				t.Fatal("accepted an unsafe Windows ZIP path")
+			}
+			if _, err = os.Stat(filepath.Join(root, "escaped")); !os.IsNotExist(err) {
+				t.Fatal("archive escaped staging")
+			}
+		})
 	}
 }

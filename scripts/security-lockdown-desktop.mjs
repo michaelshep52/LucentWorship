@@ -11,13 +11,14 @@ import {createServer,connect} from 'node:net';
 import https from 'node:https';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {getRawHeader,statFile} from '@electron/asar';
+import {getRawHeader,statFile,extractFile} from '@electron/asar';
 import {verifyDesktopFuses} from './desktop-fuses.mjs';
 import {initialNativeDisplayLayout} from './test-display-setup.mjs';
 import {openLibraryTools,closeLibraryTools} from './library-ui.mjs';
 import {hardeningLibrary,lyric,upcoming} from '../tests/fixtures/hardening-library.mjs';
 const {ensurePhoneIdentity}=createRequire(import.meta.url)('../desktop/secure-phone.cjs');
 const bundle=resolve('release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app'),binary=join(bundle,'Contents/MacOS/Lucent Worship Local'),profile=await mkdtemp(join(tmpdir(),'lucent-lockdown-')),origin='http://127.0.0.1:48711',phonePort=48713,results=[],errors=[],external=[];
+const candidateVersion=JSON.parse(extractFile(join(bundle,'Contents/Resources/app.asar'),'package.json').toString('utf8')).version;
 let browser,child,page,output,complete=false,diagnostics='',badTLS,hits=0;
 const pass=message=>{results.push(message);console.log('PASS',message);};
 async function port(){const s=createServer();await new Promise(resolve=>s.listen(0,'127.0.0.1',resolve));const n=s.address().port;await new Promise(resolve=>s.close(resolve));return n;}
@@ -67,5 +68,5 @@ try{
  pass('Replacing bundled startup code makes the real Mac app terminate without executing it or opening a library/network listener');complete=true;
 }finally{
  await close();await new Promise(resolve=>badTLS?badTLS.close(resolve):resolve());
- await writeFile('evidence/security-lockdown-desktop-darwin-arm64.json',JSON.stringify({date:new Date().toISOString(),status:complete?'passed':'failed',version:'0.1.0-preview.13',results,errors,externalRequests:external,appAsarSha256:createHash('sha256').update(await readFile(join(bundle,'Contents/Resources/app.asar'))).digest('hex'),limits:['Actual fused Apple Silicon download, no main-process inspection adapter. Renderer CDP used only for this isolated rehearsal.','HTTPS phone requests are programmatic; no phone hardware enrollment or physical receiver was exercised.','Unsigned app integrity is defense in depth, not protection against an attacker who can replace the entire application.']},null,2)+'\n');
+ await writeFile('evidence/security-lockdown-desktop-darwin-arm64.json',JSON.stringify({date:new Date().toISOString(),status:complete?'passed':'failed',version:candidateVersion,results,errors,externalRequests:external,appAsarSha256:createHash('sha256').update(await readFile(join(bundle,'Contents/Resources/app.asar'))).digest('hex'),limits:['Actual fused Apple Silicon download, no main-process inspection adapter. Renderer CDP used only for this isolated rehearsal.','HTTPS phone requests are programmatic; no phone hardware enrollment or physical receiver was exercised.','Unsigned app integrity is defense in depth, not protection against an attacker who can replace the entire application.']},null,2)+'\n');
 }
