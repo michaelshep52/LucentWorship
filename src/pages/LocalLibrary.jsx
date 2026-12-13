@@ -81,10 +81,16 @@ export default function LocalLibrary() {
       if (!active) { opened.close(); return; }
       const repo = createLocalLibrary(opened, { onCommit: detail => { window.dispatchEvent(new CustomEvent('lucent-library-committed', { detail })); changes?.postMessage(detail); } });
       const rows = await repo.list('songs', { includeDeleted: true });
+      // Confirm the upgraded app can read every saved collection before its
+      // installer considers startup complete. This never writes library data.
+      for(const collection of ['setlists','presentations'])await repo.list(collection,{includeDeleted:true});
+      await window['lucentDesktop']?.updates?.('library-ready');
       if (active) { setLibrary(repo); setSongs(rows); setMessage('Local library ready. No sign-in or cloud library is required on this screen.'); }
     }).catch(reason => { if (active) { setError(reason.message); setMessage('Local library is unavailable. Nothing was sent to a server.'); } });
     return () => { active = false; alive.current = false; driver?.close(); changes?.close(); };
   }, []);
+
+  useEffect(()=>{window['lucentDesktop']?.updates?.('editing',{busy:dirty||busy||workspaceState.dirty||workspaceState.busy||workspaceState.live||Boolean(rehearsal)}).catch(()=>{});},[dirty,busy,workspaceState.dirty,workspaceState.busy,workspaceState.live,rehearsal]);
 
   useEffect(() => {
     const protect = event => { if (dirty || busy) { event.preventDefault(); event.returnValue = ''; } };

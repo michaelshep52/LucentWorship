@@ -16,12 +16,17 @@ const {createAssistant}=require('./assistant.cjs');
 const {existsSync,chmodSync}=require('node:fs');
 const {verifyBundledShell}=require('./integrity.cjs');
 const {createUpdateChecker}=require('./updates.cjs');
+const {createUpdateInstaller,updateStartup,installedRoot}=require('./update-installer.cjs');
 // Test runs use an isolated profile, never the operator's real library.
 if (process.env.LUCENT_TEST_PROFILE) app.setPath('userData', process.env.LUCENT_TEST_PROFILE);
+const updateBase=process.env.LUCENT_TEST_PROFILE?path.join(path.dirname(app.getPath('userData')),path.basename(app.getPath('userData'))+'-updates'):path.join(app.getPath('appData'),'Lucent Update Recovery');
+let updateHealth=null,updateStartupError=null,updateBusy=false;
+if(app.isPackaged)try{const fs=require('node:fs');updateHealth=updateStartup({base:fs.existsSync(updateBase)?fs.realpathSync(updateBase):updateBase,installed:fs.realpathSync(installedRoot(process.execPath,process.platform)),profile:fs.existsSync(app.getPath('userData'))?fs.realpathSync(app.getPath('userData')):app.getPath('userData'),version:app.getVersion()});}catch(error){updateStartupError=error;}
 const requestedTestOffset=Number(process.env.LUCENT_TEST_PORT_OFFSET||0),testOffset=process.env.LUCENT_TEST_PROFILE&&Number.isInteger(requestedTestOffset)&&requestedTestOffset>=0&&requestedTestOffset<=1000?requestedTestOffset:0;
 const appPort=47831+testOffset,phonePort=47833+testOffset,setupPort=47832+testOffset,castPort=47835+testOffset;
 let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay, chromecast; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
-if (!app.requestSingleInstanceLock()) app.quit();
+if(updateStartupError){dialog.showErrorBox('Lucent update',updateStartupError.message);app.exit(1);}
+else if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (operator) { operator.restore(); operator.focus(); } else if(createOperator) createOperator(); });
   app.whenReady().then(async () => {
@@ -100,9 +105,12 @@ else {
        const chunks=[];let bytes=0;for await(const chunk of response.body){bytes+=chunk.length;if(bytes>8*1024*1024)throw new Error('Hub response is too large.');chunks.push(chunk);}const result=JSON.parse(Buffer.concat(chunks).toString());if(receiver&&args.operation==='display.pair'&&response.ok&&/^[a-f0-9]{64}$/.test(result.result?.token||'')&&['audience','aux','musician'].includes(result.result?.role))grant.token=result.result.token;return {...result,status:response.status};
       }catch{return {error:'Hub connection failed. Check the address, pairing and network.',status:503};}
     });
-    const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:()=>Boolean(hub?.isLive()),openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
+    const updateBlocked=()=>Boolean(updateBusy||hub?.isLive()||nativeAudience.isLive());
+    const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:updateBlocked,openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
+    const updater=createUpdateInstaller({base:updateBase,profile:app.getPath('userData'),installed:installedRoot(process.execPath,process.platform),helper:path.join(process.resourcesPath,'native-cast',process.platform==='win32'?'LucentCast.exe':'LucentCast'),helperSHA256:app.isPackaged?require('./update-helper.json').sha256:null,version:app.getVersion(),isBlocked:updateBlocked,quit:()=>app.quit()});
+    const updateStatus=()=>({...updates.status(),installation:updater.status()});
     ipcMain.handle('lucent:device-access',(event,{operation,args={}})=>{trusted(event);if(operation==='list')return hub.listDevices(args.credential);if(operation==='revoke')return hub.revokeDevice(args.id,args.credential);throw Error('Unknown device access action.');});
-    ipcMain.handle('lucent:updates',async(event,{operation,args={}})=>{trusted(event);if(operation==='status')return updates.status();if(operation==='check')return updates.check({automatic:args.automatic===true});if(operation==='settings')return updates.settings(args.enabled);if(operation==='dismiss')return updates.dismiss();if(operation==='download')return updates.open();if(operation==='notes')return updates.open(true);throw Error('Unknown update action.');});
+    ipcMain.handle('lucent:updates',async(event,{operation,args={}})=>{trusted(event);if(operation==='library-ready'){await updateHealth?.ready();return true;}if(operation==='editing'){updateBusy=args.busy===true;return true;}if(operation==='status')return updateStatus();if(operation==='check'){await updates.check({automatic:args.automatic===true});return updateStatus();}if(operation==='settings'){updates.settings(args.enabled);return updateStatus();}if(operation==='dismiss'){updates.dismiss();return updateStatus();}if(operation==='prepare'){await updater.prepare(updates.status().candidate);return updateStatus();}if(operation==='install'){await updater.install();return updateStatus();}if(operation==='cancel'){await updater.cancel();return updateStatus();}if(operation==='recovery'){const folder=updater.recovery();if(folder)shell.showItemInFolder(folder);return updateStatus();}if(operation==='download'){await updates.open();return updateStatus();}if(operation==='notes'){await updates.open(true);return updateStatus();}throw Error('Unknown update action.');});
     ipcMain.handle('lucent:display-setup',async(event,{operation,args})=>{trusted(event);if(operation==='get')return hub.getDisplaySetup();if(operation==='set')return hub.setDisplaySetup(args);throw Error('Unknown display setup action.');});
     ipcMain.handle('lucent:assistant',async(event,{operation,args})=>{trusted(event);if(operation==='status')return assistant.status();if(operation==='cancel')return assistant.cancel();if(operation==='plan')return assistant.plan(args);throw Error('Unknown assistant action.');});
     ipcMain.handle('lucent:enable-hub',async(event,options={})=>{trusted(event);await startPhoneAccess();rememberPhoneAccess=options.rememberPhoneAccess===true;writeHubSettings(app.getPath('userData'),{rememberPhoneAccess});let paired=false;if(options.credential)try{hub.listDevices(options.credential);paired=true;}catch{}const networks=secureNetworks();return {securePhone:securePhoneInfo(),url:origin,paired,code:paired?null:hub.createPairCode(),addresses:networks.map(network=>network.url),networks,rememberPhoneAccess};});

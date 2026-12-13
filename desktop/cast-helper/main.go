@@ -200,6 +200,13 @@ func run(configurationFile string) error {
 	}
 }
 func main() {
+	if len(os.Args) == 3 && (os.Args[1] == "update-stage" || os.Args[1] == "update-apply") {
+		if err := runUpdate(os.Args[1], os.Args[2]); err != nil {
+			emit(map[string]any{"type": "error", "message": err.Error()})
+			os.Exit(1)
+		}
+		return
+	}
 	if len(os.Args) != 3 || os.Args[1] != "connect" {
 		fmt.Fprintln(os.Stderr, "Use Lucent to select Cast receivers.")
 		os.Exit(2)

@@ -3,10 +3,13 @@ import {build as bundle} from 'esbuild';
 import {makePortableBundle,assertPortableBundle} from './portable-bundle.mjs';
 import {hardenDesktop} from './desktop-fuses.mjs';
 import { packager } from '@electron/packager';
-import { mkdir, cp, writeFile, readFile, rm, symlink, access } from 'node:fs/promises';
+import { mkdir, cp, writeFile, readFile, rm, symlink, access,mkdtemp } from 'node:fs/promises';
 import { resolve, basename, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-const {version:appVersion}=JSON.parse(await readFile('distribution/version.json','utf8'));
+import {createHash} from 'node:crypto';
+import {tmpdir} from 'node:os';
+const {version:releaseVersion}=JSON.parse(await readFile('distribution/version.json','utf8'));
+const appVersion=process.argv.includes('--upgrade-fixture')?'0.0.0-upgrade-fixture':releaseVersion;
 if(!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(appVersion))throw Error('Invalid release version.');
 const argument=name=>process.argv.find(value=>value.startsWith('--'+name+'='))?.slice(name.length+3);
 const platform=argument('platform')||process.platform,arch=argument('arch')||process.arch;
@@ -22,9 +25,11 @@ await cp('server/hub.cjs',stage+'/hub.cjs');await cp('server/assistant.cjs',stag
 for(const file of ['LICENSE','THIRD-PARTY-NOTICES.md','THIRD-PARTY-LICENSES.txt'])try{await access(file);await cp(file,stage+'/'+file);}catch{/* License selection may still be pending in a private working copy. */}
 await writeFile(stage+'/package.json',JSON.stringify({name:'lucent-worship-local',productName:'Lucent Worship Local',version:appVersion,license:'MIT',main:'main.cjs',private:true}));
 await bundle({entryPoints:['desktop/cast-discovery.cjs'],bundle:true,platform:'node',format:'cjs',target:'node24',outfile:stage+'/cast-discovery.cjs',external:['./secure-phone.cjs'],legalComments:'eof'});
+await bundle({entryPoints:['desktop/update-installer.cjs'],bundle:true,platform:'node',format:'cjs',target:'node24',outfile:stage+'/update-installer.cjs',external:['./updates.cjs'],legalComments:'eof'});
 const electron=JSON.parse(await readFile('node_modules/electron/package.json','utf8'));
 let nativeResource=[];
-if(['win32','darwin'].includes(platform)){execFileSync(process.execPath,['scripts/build-cast-helper.mjs','--platform='+platform,'--arch='+arch],{stdio:'inherit'});nativeResource.push(resolve(`release/cast-resources/${platform}-${arch}/native-cast`));}
+execFileSync(process.execPath,['scripts/build-cast-helper.mjs','--platform='+platform,'--arch='+arch],{stdio:'inherit'});nativeResource.push(resolve(`release/cast-resources/${platform}-${arch}/native-cast`));
+await writeFile(stage+'/update-helper.json',JSON.stringify({sha256:createHash('sha256').update(await readFile(`release/cast-resources/${platform}-${arch}/native-cast/${platform==='win32'?'LucentCast.exe':'LucentCast'}`)).digest('hex')}));
 if(platform==='darwin'&&process.platform==='darwin'){
  const helper=resolve('release/native/Lucent Native.app');await mkdir(helper+'/Contents/MacOS',{recursive:true});await cp('desktop/native/Info.plist',helper+'/Contents/Info.plist');execFileSync('xcrun',['swiftc','-O','-module-cache-path',resolve('release/native/module-cache'),'-target',(arch==='x64'?'x86_64':arch)+'-apple-macosx13.0','desktop/native/LucentCast.swift','-o',helper+'/Contents/MacOS/LucentNative'],{stdio:'inherit'});nativeResource.push(helper);
 }
@@ -39,8 +44,11 @@ for(const path of paths){
   const appBundle=path+'/Lucent Worship Local.app';await makePortableBundle(appBundle,arch==='arm64'?[{source:resolve('release/local-assistant'),target:appBundle+'/Contents/Resources/local-assistant'}]:[]);
   await hardenDesktop(appBundle,platform,arch);
   if(appOnly){console.log('App-only build ready; ZIP/DMG creation skipped.');continue;}
-  const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',path+'/Lucent Worship Local.app',zip]);console.log(zip);
-  const imageRoot=resolve(`release/dmg-source-${arch}`);await rm(imageRoot,{recursive:true,force:true});await mkdir(imageRoot,{recursive:true});await cp(path+'/Lucent Worship Local.app',imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(imageRoot,{recursive:true,force:true});
+  // Archive a clean build copy outside file-provider folders. Finder decoration
+  // can reappear there after signing; it must not become sealed app resources.
+  const cleanRoot=await mkdtemp(resolve(tmpdir(),'lucent-archive-')),cleanApp=cleanRoot+'/Lucent Worship Local.app';await cp(appBundle,cleanApp,{recursive:true,verbatimSymlinks:true});execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',cleanApp],{stdio:'inherit'});
+  const zip=path+'.zip';execFileSync('/usr/bin/ditto',['-c','-k','--sequesterRsrc','--keepParent',cleanApp,zip]);console.log(zip);
+  const imageRoot=cleanRoot+'/image';await mkdir(imageRoot,{recursive:true});await cp(cleanApp,imageRoot+'/Lucent Worship Local.app',{recursive:true,verbatimSymlinks:true});await assertPortableBundle(imageRoot+'/Lucent Worship Local.app');await symlink('/Applications',imageRoot+'/Applications');const image=path+'.dmg';execFileSync('/usr/bin/hdiutil',['create','-volname','Lucent Worship','-srcfolder',imageRoot,'-ov','-format','UDZO',image],{stdio:'inherit'});console.log(image);await rm(cleanRoot,{recursive:true,force:true});
  }else if(platform==='linux'){
   if(appOnly)continue;
   const archive=path+'.tar.gz';execFileSync('tar',['-czf',archive,'-C',dirname(path),basename(path)],{env:{...process.env,COPYFILE_DISABLE:'1'}});console.log(archive);

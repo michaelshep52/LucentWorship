@@ -31,7 +31,15 @@ if(platform==='win32'){
  if(nativeCast.status!=='passed'||nativeCast.validationVersion!==2||nativeCast.appVersion!==version||nativeCast.appAsarSha256!==asarHash||nativeCast.helperSha256!==helperHash||!nativeCast.encodedPixelsVerified||nativeCast.results.length<9)throw Error('This exact Windows native Cast renderer/helper build must pass before publication.');
 
 }
+let automaticUpdate=null;
+if(['darwin','win32'].includes(platform)){
+ automaticUpdate=JSON.parse(await readFile(`evidence/automatic-update-${platform}-${arch}.json`,'utf8'));
+ const resources=platform==='darwin'?packaged+'/Lucent Worship Local.app/Contents/Resources':packaged+'/resources';
+ const asarHash=createHash('sha256').update(await readFile(resources+'/app.asar')).digest('hex'),helperHash=createHash('sha256').update(await readFile(resources+'/native-cast/'+(platform==='win32'?'LucentCast.exe':'LucentCast'))).digest('hex');
+ if(automaticUpdate.status!=='passed'||automaticUpdate.validationVersion!==1||automaticUpdate.version!==version||automaticUpdate.appAsarSha256!==asarHash||automaticUpdate.helperSHA256!==helperHash||automaticUpdate.results?.length<2)throw Error('This exact app must pass automatic upgrade and saved-library preservation before staging.');
+}
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
+if(platform==='darwin')await copyFile(`release/Lucent Worship Local-${platform}-${arch}.zip`,resolve('release/public',`Lucent-${version}-${label}.zip`));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),fuses,nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),fuses,nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,automaticUpdate,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);

@@ -63,6 +63,8 @@ jobs:
       - run: npm audit --audit-level=low
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
         working-directory: desktop/cast-helper
+      - run: go test ./...
+        working-directory: desktop/cast-helper
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
@@ -123,7 +125,7 @@ jobs:
             platform: linux
             arch: arm64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
@@ -152,7 +154,13 @@ jobs:
         with:
           name: service-fixture
           path: release
-      - run: npm run desktop:package
+      - run: npm run build
+      - name: Build an older-version isolated upgrade fixture
+        if: runner.os != 'Linux'
+        run: node scripts/update-fixture-app.mjs
+      - run: node scripts/package-desktop.mjs
+      - name: Reject an altered update against this exact packaged app
+        run: node scripts/update-archive-helper-tests.mjs
       - name: Install native video verification tool
         if: matrix.platform == 'darwin' && matrix.arch == 'arm64'
         run: command -v ffmpeg || brew install ffmpeg
@@ -187,6 +195,16 @@ jobs:
       - name: Verify native Mac security boundaries
         if: matrix.platform == 'darwin'
         run: node scripts/security-desktop.mjs
+      - name: Verify automatic replacement preserves the saved service and settings
+        if: runner.os != 'Linux'
+        run: |
+          if [ '${{ matrix.platform }}' = darwin ]; then
+            export LUCENT_UPDATE_OLD_APP="release/upgrade-fixture/Lucent Worship Local.app"
+          else
+            export LUCENT_UPDATE_OLD_APP="release/upgrade-fixture"
+          fi
+          export LUCENT_UPDATE_ARCHIVE="release/Lucent Worship Local-${{ matrix.platform }}-${{ matrix.arch }}.zip"
+          node scripts/auto-update-desktop.mjs
       - run: node scripts/stage-release.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -204,6 +222,7 @@ jobs:
             evidence/native-cast-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/secure-native-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/security-desktop-${{ matrix.platform }}-${{ matrix.arch }}.json
+            evidence/automatic-update-${{ matrix.platform }}-${{ matrix.arch }}.json
             evidence/assistant-download-smoke.json
           retention-days: 7
   docker:
