@@ -174,13 +174,39 @@
           "sha256": "888f2183f596a2c695d85921db3ab8207e9434f6f9154bd2a71065b894eb1a44"
         }
       ]
+    },
+    "evidence-darwin-x64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16658279685,
+      "archiveSHA256": "a97fefca5226803f0f83f35087d87710b1881e5a12d567e9658db5fc90f79ba1",
+      "reports": [
+        {
+          "file": "darwin-x64/airplay-player-isolation-darwin-x64.json",
+          "sha256": "25cef84bcf588162519ee788f81b4a3f392f9abf2b04e59bc827d1530ae83507"
+        },
+        {
+          "file": "darwin-x64/automatic-update-darwin-x64.json",
+          "sha256": "2a99a9625fc18b2768240792fa42c7c6ae3f52fdc2ae6ff69d23cf992382878d"
+        },
+        {
+          "file": "darwin-x64/library-desktop-darwin-x64.json",
+          "sha256": "08c354e811bc033a683e4aa311a91e56a1c534865a76954d2138088d9dc27bb2"
+        },
+        {
+          "file": "darwin-x64/secure-native-desktop-darwin-x64.json",
+          "sha256": "c84727292b4de6e8fa54d1fc369a09db9f39913d6f46cfa2042ff14aaa1624aa"
+        },
+        {
+          "file": "darwin-x64/security-desktop-darwin-x64.json",
+          "sha256": "01097b4ef9dfa1b49fecc8239ec2c887071764db29a99d839ce09ef5441b6341"
+        }
+      ]
     }
   },
-  "status": "partial",
-  "passedGroups": 7,
-  "passedReports": 29,
-  "missingFinalGroups": [
-    "darwin-x64"
-  ],
-  "limitation": "Intel candidate rehearsal blocked by upstream HTTP 429 in both attempts; see run-summary.json. Physical TVs were not selected."
+  "status": "passed",
+  "passedGroups": 8,
+  "passedReports": 34,
+  "missingFinalGroups": [],
+  "limitation": "Software checks only: no physical TVs, receiver timing or OS restart verified."
 }

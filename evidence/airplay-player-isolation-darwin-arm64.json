@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-13T02:35:29.106Z",
+  "date": "2026-12-13T05:32:27.833Z",
   "status": "passed",
   "validationVersion": 1,
   "nativeBoundaryVerified": true,
   "bundleSignatureVerified": true,
   "helperSHA256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d",
   "initialWorkerIDs": [
-    59627,
-    59628,
-    59629
+    64029,
+    64030,
+    64031
   ],
   "recoveredWorkerIDs": [
-    59627,
-    59658,
-    59629
+    64029,
+    64062,
+    64031
   ],
   "results": [
     "The real native helper rejects public/DNS-suffix hosts, non-video URLs, query credentials, shared-player configs and oversized configuration before creating a player.",

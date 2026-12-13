@@ -357,64 +357,64 @@
       "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
       "runID": 49064005835,
       "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49064005835",
-      "status": "completed with failure after one failed-job retry; all candidate targets except Intel passed; Intel blocked by external verifier HTTP 429 in both attempts",
+      "status": "completed successfully after Intel-only retries; all six desktop targets, source and Docker passed; publication skipped",
       "jobs": [
         {
-          "id": 150926933805,
+          "id": 150947455579,
           "name": "desktop (macos-15-intel, darwin, x64)",
           "status": "completed",
-          "conclusion": "failure"
-        },
-        {
-          "id": 150926934115,
-          "name": "source",
-          "status": "completed",
           "conclusion": "success"
         },
         {
-          "id": 150926934616,
-          "name": "desktop (macos-26, darwin, arm64)",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "id": 150926934639,
-          "name": "docker",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "id": 150926934962,
-          "name": "desktop (windows-2022, win32, x64)",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "id": 150926935149,
-          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "id": 150926961125,
-          "name": "desktop (windows-11-arm, win32, arm64)",
-          "status": "completed",
-          "conclusion": "success"
-        },
-        {
-          "id": 150926967143,
+          "id": 150947455693,
           "name": "release-plan",
           "status": "completed",
           "conclusion": "success"
         },
         {
-          "id": 150926974626,
+          "id": 150947455938,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456198,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456224,
           "name": "desktop (ubuntu-24.04, linux, x64)",
           "status": "completed",
           "conclusion": "success"
         },
         {
-          "id": 150928187500,
+          "id": 150947456370,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456547,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456586,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947496878,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150949296411,
           "name": "publish",
           "status": "completed",
           "conclusion": "skipped"
@@ -446,6 +446,15 @@
           "pinSHA256": "9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a",
           "checksumCheckKept": true,
           "note": "No candidate Intel native-player, security, service or update report was produced. The retained assistant report belongs to the older-version fixture and is not a candidate platform pass."
+        },
+        {
+          "platform": "darwin-x64",
+          "jobID": 150945890335,
+          "step": "Run node scripts/package-desktop.mjs",
+          "observed": "Pinned verifier download passed; hdiutil disk-image creation failed with Resource busy before candidate rehearsal.",
+          "resolution": "One Intel-only rerun passed packaging and every subsequent candidate gate without changing source or weakening checks.",
+          "successfulJobID": 150947455579,
+          "successfulArtifactID": 16658279685
         }
       ]
     }

@@ -1,75 +1,96 @@
 {
-  "status": "incomplete",
+  "status": "passed",
   "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
   "runtimeSourceCommit": "7a9fbb92c3810bf63b462b594395e83866216b9f",
   "runID": 49064005835,
   "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49064005835",
-  "workflowConclusion": "failure",
-  "attempt": 2,
+  "workflowConclusion": "success",
+  "attempt": 4,
   "version": "0.1.0-preview.14",
   "jobs": [
     {
-      "id": 150926933805,
+      "id": 150947455579,
       "name": "desktop (macos-15-intel, darwin, x64)",
       "status": "completed",
-      "conclusion": "failure"
-    },
-    {
-      "id": 150926934115,
-      "name": "source",
-      "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 150926934616,
-      "name": "desktop (macos-26, darwin, arm64)",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 150926934639,
-      "name": "docker",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 150926934962,
-      "name": "desktop (windows-2022, win32, x64)",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 150926935149,
-      "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 150926961125,
-      "name": "desktop (windows-11-arm, win32, arm64)",
-      "status": "completed",
-      "conclusion": "success"
-    },
-    {
-      "id": 150926967143,
+      "id": 150947455693,
       "name": "release-plan",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 150926974626,
+      "id": 150947455938,
+      "name": "desktop (windows-2022, win32, x64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150947456198,
+      "name": "docker",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150947456224,
       "name": "desktop (ubuntu-24.04, linux, x64)",
       "status": "completed",
       "conclusion": "success"
     },
     {
-      "id": 150928187500,
+      "id": 150947456370,
+      "name": "desktop (windows-11-arm, win32, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150947456547,
+      "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150947456586,
+      "name": "desktop (macos-26, darwin, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150947496878,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150949296411,
       "name": "publish",
       "status": "completed",
       "conclusion": "skipped"
     }
   ],
   "artifacts": [
+    {
+      "id": 16658588490,
+      "name": "download-darwin-x64",
+      "bytes": 280202262,
+      "created": "2026-12-13T05:37:48Z",
+      "expired": false
+    },
+    {
+      "id": 16658537391,
+      "name": "evidence-darwin-x64",
+      "bytes": 391,
+      "created": "2026-12-13T05:28:38Z",
+      "expired": false
+    },
+    {
+      "id": 16658279685,
+      "name": "evidence-darwin-x64",
+      "bytes": 4777,
+      "created": "2026-12-13T05:37:49Z",
+      "expired": false
+    },
     {
       "id": 16655987053,
       "name": "evidence-darwin-x64",
@@ -185,24 +206,22 @@
   ],
   "passed": [
     "Source: 368 Node tests, lint, typecheck, production build, dependency audit, Go tests/vulnerability check and browser rehearsals.",
-    "Apple Silicon packaged service, secure phone/native recovery, independent native players, desktop security, actual fused-app checks, automatic update preservation and bundled-assistant smoke test.",
+    "Apple Silicon and Intel Mac packaged service, secure phone/native recovery, independent native players, desktop security and automatic update preservation; Apple Silicon additionally passed actual fused-app and bundled-assistant checks.",
     "Windows x64 and ARM64 package, secure phone, native Cast fixture and automatic-update preservation rehearsals.",
     "Linux x64 and ARM64 packaged-service rehearsals.",
     "Docker downloadable-image smoke test."
   ],
   "limits": [
-    "Final Intel Mac verification did not run: both attempts failed downloading the checksum-pinned video verifier with HTTP 429, before the candidate app rehearsal. The earlier complete Intel pass used the same runtime code but an older test harness and is not a final-source pass.",
-    "The partial Intel artifact contains only the older-version fixture assistant smoke report; it is excluded from the 29 final passed reports.",
+    "Earlier Intel attempts failed on upstream HTTP 429, then disk-image creation reported Resource busy. The final Intel retry completed all candidate gates; no checksum, security or playback assertion was bypassed.",
     "No physical AirPlay receiver was selected. Two simultaneous TVs, receiver timing and OS restart remain unverified.",
     "Windows Cast fixture tests do not prove physical Chromecast TV playback.",
-    "Release publication was skipped. Installed preview.13 and the normal library remain untouched."
+    "Release publication was skipped. This workflow did not change main or a live backend."
   ],
   "evidence": {
     "passedCollection": "collection.json",
-    "groups": 7,
-    "reports": 29,
-    "missingFinalGroup": "darwin-x64",
-    "intelPrerequisiteFailure": "../ci-attempt-25/darwin-x64/prerequisite-failure.json",
-    "profilePreservation": "../saved-profile-preservation.json"
+    "groups": 8,
+    "reports": 34,
+    "earlierIntelFailure": "../ci-attempt-25/darwin-x64/prerequisite-failure.json",
+    "laterMacInstallation": "../../mac-ready-20261213/installation.json"
   }
 }

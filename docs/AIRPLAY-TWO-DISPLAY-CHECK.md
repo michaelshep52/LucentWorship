@@ -12,7 +12,7 @@ This uses Apple's public [player-bound route picker](https://developer.apple.com
 
 ## Next venue test
 
-Use the candidate Mac DMG, rather than the previously installed preview.13. The local Apple Silicon archive is `release/Lucent Worship Local-darwin-arm64.dmg`; verified downloadable archives are recorded in their workflow run. Use the archive for installation rather than the intermediate app in the build folder. This work does not install over the normal app or migrate a saved library.
+Use the verified preview.14 Mac candidate; preview.13 lacks the separate-player changes. The local Apple Silicon archive is `release/Lucent Worship Local-darwin-arm64.dmg`; verified downloadable archives are recorded in their workflow run. Use the archive for installation rather than the intermediate app in the build folder. The [December 13 installation and saved-library comparison](../MAC-READY-VERIFICATION-2026-12-13.md) passed on this Mac; it is ready for the next physical two-TV rehearsal.
 
 1. Choose **Displays → Two matching displays**. Open a saved or synthetic service, then its presenter and **Connections**.
 2. Under AirPlay, choose **Choose AirPlay receivers**. In **Display 1**, select the left TV.

@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-13T05:44:54.597247+00:00",
+  "status": "passed",
+  "sourceCommit": "ee69dfb16216fdf402c3a2be525a3e878a084374",
+  "runtimeSourceCommit": "7a9fbb92c3810bf63b462b594395e83866216b9f",
+  "version": "0.1.0-preview.14",
+  "nodeTests": {
+    "passed": 368,
+    "failed": 0,
+    "skipped": 0
+  },
+  "lint": "passed",
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "verifiedOfflineShellFiles": 22,
+  "npmAdvisories": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "goVersion": "go1.27.5 darwin/arm64",
+  "goTests": "passed",
+  "goVulnerabilityFindings": 0,
+  "diskImageIntegrity": "passed",
+  "installerHashesMatchPreviousNativeEvidence": true,
+  "desktopFuses": "passed",
+  "fullBundleSignature": "passed",
+  "initialInstalledVersionObservedInUI": "0.1.0-preview.14",
+  "normalUIServiceCountObserved": 166,
+  "normalUIDisplayLayoutObserved": 2,
+  "privateColdBackupsVerified": true,
+  "previousInstalledAppRetained": true,
+  "serviceSoakHarnessSHA256": "179397483adc544c198203252c2ed853cd1a55c9192d11186956b7f8bc06e952",
+  "limits": [
+    "All physical TV, receiver-latency, phone-in-hand trust enrollment and OS-restart checks remain separate.",
+    "No new release, main merge, live backend change or public library upload was performed.",
+    "Detailed library audits, snapshots and content ZIP remain private; only aggregate outcomes are retained here."
+  ],
+  "retainedServiceSoakHarnessSHA256": "24b209cefa950b415d0ec2574286bf3fc571cf18f2aaca6f9b2f69d5da6e1f7c",
+  "retainedHarnessDifference": "Trailing whitespace removed from one blank line; executable statements unchanged."
+}

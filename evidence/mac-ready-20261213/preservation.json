@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "phase": "after",
+  "documentsAndMediaUnchanged": true,
+  "browserPreferencesUnchanged": true,
+  "displaySetupUnchanged": true,
+  "updatePreferenceUnchanged": true,
+  "hubCredentialsAndDataUnchanged": true,
+  "activeCounts": {
+    "presentations": 38,
+    "restorepoints": 662,
+    "setlists": 166,
+    "songs": 277
+  },
+  "documentRows": 1299,
+  "mediaRows": 184,
+  "savedPreferenceKeys": 4
+}
