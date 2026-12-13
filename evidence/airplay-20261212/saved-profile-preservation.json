@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-13T02:41:44.197207+00:00",
+  "status": "passed",
+  "before": {
+    "profileSHA256": "0e97ef83fa6a3a483f2343033f01e6dfe9fafcad5f93ffdc8b0752da9be3f177",
+    "profileFiles": 642,
+    "profileBytes": 143502531,
+    "installedAppAsarSHA256": "a64ddc226ef7bdb7987c6e4a32ad13d7c20fe16d73080f712037fb99d72727e5"
+  },
+  "after": {
+    "profileSHA256": "0e97ef83fa6a3a483f2343033f01e6dfe9fafcad5f93ffdc8b0752da9be3f177",
+    "profileFiles": 642,
+    "profileBytes": 143502531,
+    "installedAppAsarSHA256": "a64ddc226ef7bdb7987c6e4a32ad13d7c20fe16d73080f712037fb99d72727e5"
+  },
+  "installedAppWasClosed": true,
+  "notes": [
+    "Read-only file hashing; no real database was opened, changed or restored.",
+    "All app rehearsals selected disposable profiles. The installed app remains preview.13.",
+    "Only aggregate hashes/counts are retained; no saved music, private paths or credentials are exported."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-13T03:50:47.815Z",
+  "status": "passed",
+  "validationVersion": 1,
+  "nativeBoundaryVerified": true,
+  "bundleSignatureVerified": true,
+  "helperSHA256": "a3747d4556eb832de44b692967cc4eb68dc2fe471fafa2b73e82076642da1649",
+  "initialWorkerIDs": [
+    10927,
+    10929,
+    10928
+  ],
+  "recoveredWorkerIDs": [
+    10927,
+    11246,
+    10928
+  ],
+  "results": [
+    "The real native helper rejects public/DNS-suffix hosts, non-video URLs, query credentials, shared-player configs and oversized configuration before creating a player.",
+    "Three distinct native helper processes decode live H.264 video; lyrics share only the encoder and chords use a separate feed.",
+    "Choosing display 2 hides the previous picker while all three original players continue advancing.",
+    "A real player termination and targeted retry replace only display 2; display 1 and the chord player retain their processes and advancing video.",
+    "Disconnect stops every owned helper, revokes only the native credentials and closes the temporary video endpoint."
+  ],
+  "limits": [
+    "Generated pixels and temporary native players only; no installed app or saved library opened.",
+    "No physical AirPlay receiver was selected. Isolation and decoded playback are proved; simultaneous wireless TV playback still requires venue rehearsal.",
+    "A private signature-verified helper copy has identical executable bytes; the source download is not changed."
+  ]
+}

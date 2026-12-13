@@ -12,14 +12,16 @@ This uses Apple's public [player-bound route picker](https://developer.apple.com
 
 ## Next venue test
 
-Use the candidate Mac build, rather than the previously installed preview.13. Builds are under `release/Lucent Worship Local-darwin-arm64/` for Apple Silicon; verified downloadable archives are recorded in their workflow run. This work does not install over the normal app or migrate a saved library.
+Use the candidate Mac DMG, rather than the previously installed preview.13. The local Apple Silicon archive is `release/Lucent Worship Local-darwin-arm64.dmg`; verified downloadable archives are recorded in their workflow run. Use the archive for installation rather than the intermediate app in the build folder. This work does not install over the normal app or migrate a saved library.
 
 1. Choose **Displays → Two matching displays**. Open a saved or synthetic service, then its presenter and **Connections**.
 2. Under AirPlay, choose **Choose AirPlay receivers**. In **Display 1**, select the left TV.
 3. Choose **Choose display 2 →**, then select the right TV. Choose **Back to Lucent**. Closing a receiver picker keeps its video running.
 4. **Go Live → Show**. Check both TVs show the same lyric. Test **Next**, **Previous** and **Blank** from the phone.
 5. If one TV loses its picture, use that display's **Retry this display** and choose its receiver again. Check the other TV stays on its current cue throughout.
-6. Check both cards and both physical TVs, then **Disconnect wireless outputs**. Repeat after reconnecting. Keep the host awake.
+6. Close a receiver picker and confirm both actual pictures keep playing. Check both cards and TVs, then **Disconnect wireless outputs**. Repeat after reconnecting. Keep the host awake.
+
+If phone access is interrupted, output goes black when its live session expires. Restore phone access and use **Go Live → Show** again. The players can remain open while the expired program is black.
 
 For three outputs, save **Three displays** first, choose the two lyric TVs and assign the musician TV in **Display 3 · Lyrics + chords**. A two-display layout omits the third card and its player.
 

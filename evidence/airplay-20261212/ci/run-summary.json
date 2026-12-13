@@ -1,0 +1,208 @@
+{
+  "status": "incomplete",
+  "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+  "runtimeSourceCommit": "7a9fbb92c3810bf63b462b594395e83866216b9f",
+  "runID": 49064005835,
+  "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49064005835",
+  "workflowConclusion": "failure",
+  "attempt": 2,
+  "version": "0.1.0-preview.14",
+  "jobs": [
+    {
+      "id": 150926933805,
+      "name": "desktop (macos-15-intel, darwin, x64)",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 150926934115,
+      "name": "source",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926934616,
+      "name": "desktop (macos-26, darwin, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926934639,
+      "name": "docker",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926934962,
+      "name": "desktop (windows-2022, win32, x64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926935149,
+      "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926961125,
+      "name": "desktop (windows-11-arm, win32, arm64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926967143,
+      "name": "release-plan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150926974626,
+      "name": "desktop (ubuntu-24.04, linux, x64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150928187500,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16655987053,
+      "name": "evidence-darwin-x64",
+      "bytes": 391,
+      "created": "2026-12-13T04:18:34Z",
+      "expired": false
+    },
+    {
+      "id": 16655960456,
+      "name": "evidence-darwin-arm64",
+      "bytes": 6996,
+      "created": "2026-12-13T04:11:37Z",
+      "expired": false
+    },
+    {
+      "id": 16655865339,
+      "name": "download-win32-arm64",
+      "bytes": 161878216,
+      "created": "2026-12-13T04:05:15Z",
+      "expired": false
+    },
+    {
+      "id": 16655760742,
+      "name": "evidence-win32-arm64",
+      "bytes": 3912,
+      "created": "2026-12-13T04:05:16Z",
+      "expired": false
+    },
+    {
+      "id": 16655491162,
+      "name": "evidence-win32-x64",
+      "bytes": 3898,
+      "created": "2026-12-13T04:04:17Z",
+      "expired": false
+    },
+    {
+      "id": 16655486393,
+      "name": "download-linux-arm64",
+      "bytes": 130642863,
+      "created": "2026-12-13T04:01:40Z",
+      "expired": false
+    },
+    {
+      "id": 16655272945,
+      "name": "download-darwin-arm64",
+      "bytes": 2500891215,
+      "created": "2026-12-13T04:11:36Z",
+      "expired": false
+    },
+    {
+      "id": 16655266508,
+      "name": "source-evidence",
+      "bytes": 20424,
+      "created": "2026-12-13T04:00:33Z",
+      "expired": false
+    },
+    {
+      "id": 16655162312,
+      "name": "download-win32-x64",
+      "bytes": 164530974,
+      "created": "2026-12-13T04:04:16Z",
+      "expired": false
+    },
+    {
+      "id": 16655048945,
+      "name": "evidence-docker",
+      "bytes": 497,
+      "created": "2026-12-13T04:01:48Z",
+      "expired": false
+    },
+    {
+      "id": 16655029090,
+      "name": "download-docker",
+      "bytes": 128318381,
+      "created": "2026-12-13T04:01:47Z",
+      "expired": false
+    },
+    {
+      "id": 16655029071,
+      "name": "evidence-linux-arm64",
+      "bytes": 1091,
+      "created": "2026-12-13T04:01:41Z",
+      "expired": false
+    },
+    {
+      "id": 16655019013,
+      "name": "evidence-linux-x64",
+      "bytes": 1088,
+      "created": "2026-12-13T04:02:10Z",
+      "expired": false
+    },
+    {
+      "id": 16654902679,
+      "name": "service-fixture",
+      "bytes": 6471,
+      "created": "2026-12-13T04:00:32Z",
+      "expired": false
+    },
+    {
+      "id": 16654839608,
+      "name": "download-linux-x64",
+      "bytes": 130034992,
+      "created": "2026-12-13T04:02:08Z",
+      "expired": false
+    },
+    {
+      "id": 16654753641,
+      "name": "evidence-darwin-x64",
+      "bytes": 391,
+      "created": "2026-12-13T04:06:13Z",
+      "expired": false
+    }
+  ],
+  "passed": [
+    "Source: 368 Node tests, lint, typecheck, production build, dependency audit, Go tests/vulnerability check and browser rehearsals.",
+    "Apple Silicon packaged service, secure phone/native recovery, independent native players, desktop security, actual fused-app checks, automatic update preservation and bundled-assistant smoke test.",
+    "Windows x64 and ARM64 package, secure phone, native Cast fixture and automatic-update preservation rehearsals.",
+    "Linux x64 and ARM64 packaged-service rehearsals.",
+    "Docker downloadable-image smoke test."
+  ],
+  "limits": [
+    "Final Intel Mac verification did not run: both attempts failed downloading the checksum-pinned video verifier with HTTP 429, before the candidate app rehearsal. The earlier complete Intel pass used the same runtime code but an older test harness and is not a final-source pass.",
+    "The partial Intel artifact contains only the older-version fixture assistant smoke report; it is excluded from the 29 final passed reports.",
+    "No physical AirPlay receiver was selected. Two simultaneous TVs, receiver timing and OS restart remain unverified.",
+    "Windows Cast fixture tests do not prove physical Chromecast TV playback.",
+    "Release publication was skipped. Installed preview.13 and the normal library remain untouched."
+  ],
+  "evidence": {
+    "passedCollection": "collection.json",
+    "groups": 7,
+    "reports": 29,
+    "missingFinalGroup": "darwin-x64",
+    "intelPrerequisiteFailure": "../ci-attempt-25/darwin-x64/prerequisite-failure.json",
+    "profilePreservation": "../saved-profile-preservation.json"
+  }
+}

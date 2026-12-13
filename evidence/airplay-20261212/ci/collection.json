@@ -1,0 +1,186 @@
+{
+  "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+  "runID": 49064005835,
+  "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49064005835",
+  "artifacts": {
+    "source-evidence": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655266508,
+      "archiveSHA256": "11b1284f1d2e18648cd56e8bc92e8adc07aa823384143860eca1bfd641784392",
+      "reports": [
+        {
+          "file": "source/display-polish-chromium.json",
+          "sha256": "b22d0eead9aabb9cd256d9f73f3ce96251cc15d9b66c3c1cc7047d3035c972ee"
+        },
+        {
+          "file": "source/google-export-import-chromium.json",
+          "sha256": "bad9e545e11f82338eda5d8d8cda23c204494f5927f5cc1ae7d688aed7f3b33d"
+        },
+        {
+          "file": "source/hardening-browser-chromium.json",
+          "sha256": "ed7c5434bf9c9603b40b522a26e2b34d98e8f7c06fee3d60de11b4d0eb7b843b"
+        },
+        {
+          "file": "source/library-browser-chromium.json",
+          "sha256": "e5501ba64129be9b637ac24e02d9eade8de164a5dfa0a9ff8301e82227c91c30"
+        },
+        {
+          "file": "source/live-picker-chromium.json",
+          "sha256": "4114ec8bc404c23b064c4eab3ae36d796b9ff5e0751c51836c655c7e58dbf533"
+        },
+        {
+          "file": "source/network-displays-chromium.json",
+          "sha256": "4b3dae2f56ec3e2611a4bbf54a89f0f600926967c33d3be1fba5530b0371dd91"
+        },
+        {
+          "file": "source/purple-assistant-chromium.json",
+          "sha256": "25250e966e260d4bcbb9d1f3f0ed872530eb55c71ed1b0f18c36637124ac6146"
+        },
+        {
+          "file": "source/quick-import-chromium.json",
+          "sha256": "ba05551fb4a0fe7b0308ea64de4103160dd02190144a867bf8f80df9fe2b212e"
+        },
+        {
+          "file": "source/secure-connections-chromium.json",
+          "sha256": "aae9675f7854883bbac5ca31db0990992f09f483790a3245e38be7f0837ba543"
+        },
+        {
+          "file": "source/security-browser-chromium.json",
+          "sha256": "1eda6b642307f864843a5b01c1a22eb6539cc46216b1fc9c9cb803898648f0a1"
+        },
+        {
+          "file": "source/song-polish-bulk-chromium.json",
+          "sha256": "ca97ce1cea4750e17f19f633f540599c46711ffb0b61facacb638c66a85c169a"
+        }
+      ]
+    },
+    "evidence-docker": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655048945,
+      "archiveSHA256": "6f780cfcb42ad62c0c5b9c36656643e3c5c6cf5db333e1a884303365f18e4a6c",
+      "reports": [
+        {
+          "file": "docker/docker-download.json",
+          "sha256": "e4b95e46676364aa0b21d76373bb58121736243674cd634aa6bd9b91f2ce5628"
+        }
+      ]
+    },
+    "evidence-linux-x64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655019013,
+      "archiveSHA256": "30e5de27e932b1d72f67e0da6019b4e67dfde9ca773957ce67cf4ad5eb8ded39",
+      "reports": [
+        {
+          "file": "linux-x64/library-desktop-linux-x64.json",
+          "sha256": "2975b7e1625250013b0d3b53907e3628883b5e441bb03794b4235cb184729483"
+        }
+      ]
+    },
+    "evidence-linux-arm64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655029071,
+      "archiveSHA256": "059d92307ed6da8d3d5d829aac97e75d652915bc695d495c95dca54a09a17839",
+      "reports": [
+        {
+          "file": "linux-arm64/library-desktop-linux-arm64.json",
+          "sha256": "5a0e88b0c810b24d7c7efd9e832fa9e5aaa8c32b6470109613e008628fcac8a9"
+        }
+      ]
+    },
+    "evidence-win32-x64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655491162,
+      "archiveSHA256": "7b6d1622560ab812b8046193ca1e6f2ee75f6c2582ddacd91b4f9d65accfe473",
+      "reports": [
+        {
+          "file": "win32-x64/automatic-update-win32-x64.json",
+          "sha256": "e08b5fe4e28442631aebfbb46796792e6ee0cb0a26bae96070d7019429792d8d"
+        },
+        {
+          "file": "win32-x64/library-desktop-win32-x64.json",
+          "sha256": "c28cce79daa06201f694a844091f2f39401fe42f2e7173786439cbe676653ce6"
+        },
+        {
+          "file": "win32-x64/native-cast-desktop-win32-x64.json",
+          "sha256": "7132ae29ee9364b03c25b62b4bcc341b0f0ac89ef7876d7a2d473cde2f635a13"
+        },
+        {
+          "file": "win32-x64/phone-desktop-win32-x64.json",
+          "sha256": "90b87116e5c1c9bf7d2bb4afacc9c7b5f5239ad0a9d4101c473af02a8865ea8b"
+        }
+      ]
+    },
+    "evidence-win32-arm64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655760742,
+      "archiveSHA256": "592fe87eae8181235e0b24cbf7a8d605f5d3b29f8ecde9d2848f28aea7a3e006",
+      "reports": [
+        {
+          "file": "win32-arm64/automatic-update-win32-arm64.json",
+          "sha256": "3574926aeefb3639e80bd0b00eb53bb1b5b40841670809a9be2cd296613cef58"
+        },
+        {
+          "file": "win32-arm64/library-desktop-win32-arm64.json",
+          "sha256": "b1a54e56eea0754cf2203fed480a7336378ca4664e8861d0ac49ec75d2dd3dde"
+        },
+        {
+          "file": "win32-arm64/native-cast-desktop-win32-arm64.json",
+          "sha256": "9083136b3c9aff96378d5f35e41e00811976ba5c64197602d9e77a4e16d20394"
+        },
+        {
+          "file": "win32-arm64/phone-desktop-win32-arm64.json",
+          "sha256": "fa89286cfea9e49e7ebd3390668cc51aad0dcdb6c03203a3bd77f3ea42d82ca1"
+        }
+      ]
+    },
+    "evidence-darwin-arm64": {
+      "runID": 49064005835,
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "artifactID": 16655960456,
+      "archiveSHA256": "e4892c338cc59d16bccdb97a785677e0803280c5acac9a0618377e1cb96f0aff",
+      "reports": [
+        {
+          "file": "darwin-arm64/airplay-player-isolation-darwin-arm64.json",
+          "sha256": "5e504c16cd9dc1dfcbe9e9ced307dcc8809a81828f7874bc2dd89d815fc05d34"
+        },
+        {
+          "file": "darwin-arm64/assistant-download-smoke.json",
+          "sha256": "4067eb2c27b79b5c5df6913273eb1a7eb3f37cc05fe437274ca01aa3dce41f44"
+        },
+        {
+          "file": "darwin-arm64/automatic-update-darwin-arm64.json",
+          "sha256": "0431822f67de8fed94737a7afe11281fd0beb7c79cb76aaa2f68ad81de19819a"
+        },
+        {
+          "file": "darwin-arm64/library-desktop-darwin-arm64.json",
+          "sha256": "38caf9edd52639a629a2cddb0ad3157239a86c47d530c0926fb1f9af47f12cc2"
+        },
+        {
+          "file": "darwin-arm64/secure-native-desktop-darwin-arm64.json",
+          "sha256": "d9f2e92505f1a3c2bd2f6fde7b168c37c1b27dd4eca2f67795dea31f5555991b"
+        },
+        {
+          "file": "darwin-arm64/security-desktop-darwin-arm64.json",
+          "sha256": "e683541ea25e8f25ffa91e2cb442c4e761fad98d63b9c1364ec9880e1747eeb3"
+        },
+        {
+          "file": "darwin-arm64/security-lockdown-desktop-darwin-arm64.json",
+          "sha256": "888f2183f596a2c695d85921db3ab8207e9434f6f9154bd2a71065b894eb1a44"
+        }
+      ]
+    }
+  },
+  "status": "partial",
+  "passedGroups": 7,
+  "passedReports": 29,
+  "missingFinalGroups": [
+    "darwin-x64"
+  ],
+  "limitation": "Intel candidate rehearsal blocked by upstream HTTP 429 in both attempts; see run-summary.json. Physical TVs were not selected."
+}

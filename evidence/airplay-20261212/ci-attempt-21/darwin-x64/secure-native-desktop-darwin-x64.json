@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-13T03:03:52.498Z",
+  "validationVersion": 4,
+  "videoPresentationVerified": false,
+  "routeWorkerIsolationVerified": true,
+  "routeRecoveryVerified": true,
+  "appVersion": "0.1.0-preview.14",
+  "appAsarSha256": "fd35192139eefecc9e28c58bd5e1ee7a97ddfb61dc8bf01f1ea13e5d85c8788a",
+  "helperSha256": "cf5aad624192fa91f757df882ac66c77f7bf1ef90607ee9592b82d0251e10884",
+  "encodedPixelsVerified": true,
+  "status": "failed",
+  "results": [
+    "Actual packaged phone server requires verified HTTPS; setup-only HTTP cannot control the hub",
+    "The secure network listener rejects legacy credentials that could have travelled over HTTP",
+    "Native AirPlay picker starts three assigned players from two isolated live renderers; encoder feeds never falsely count as physical displays",
+    "All three native video views present and advance decoded H.264/HLS frames; AVPlayerItem readiness alone does not pass",
+    "Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers",
+    "Closing and reopening the operator with phone access off retains all AirPlay players without opening another library",
+    "Independently decoded H.264 fragments contain the correct colored lyric and chord frames with visible text"
+  ],
+  "limits": [
+    "Disposable synthetic profile; no normal user library access.",
+    "Native player decode and routing UI only; no physical AirPlay receiver was selected.",
+    "Phone certificate trust enrollment and phone-in-hand use remain manual.",
+    "No claim of Google Cast, Roku or Miracast support."
+  ]
+}

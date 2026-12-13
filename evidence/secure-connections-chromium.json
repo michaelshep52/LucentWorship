@@ -1,10 +1,11 @@
 {
-  "date": "2026-12-12T21:41:27.735Z",
+  "date": "2026-12-13T01:58:34.952Z",
   "status": "passed",
   "results": [
-    "desktop secure QR setup, certificate instructions and native role cards fit without horizontal overflow",
-    "tablet secure QR setup, certificate instructions and native role cards fit without horizontal overflow",
-    "phone secure QR setup, certificate instructions and native role cards fit without horizontal overflow"
+    "desktop secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "tablet secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "phone secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "phone-two-displays secure QR setup and 2 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens"
   ],
   "errors": [],
   "limits": [

@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "sourceCommit": "4a56bb0acbc9573e8b5a3eeef5496869888cb18a",
+  "checks": [
+    "Actual bundled loopback launcher and health readiness.",
+    "Authenticated service, media bytes, pairing and three-display setting survive stop/start.",
+    "Stale save returns 409 without overwriting the retained service."
+  ],
+  "limits": [
+    "Linux launcher on GitHub runner; Windows .cmd requires its own manual check.",
+    "Loopback control only; remote HTTPS and physical display/casting are separate checks."
+  ]
+}
