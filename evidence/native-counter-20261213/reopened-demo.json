@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-13T08:16:10.831677+00:00",
+  "version": "0.1.0-preview.15",
+  "status": "passed",
+  "source": "Normal installed-app accessibility observations after the closed-profile preservation check",
+  "demo": "Phone Demo \u2014 December 2",
+  "items": 3,
+  "cues": 9,
+  "liveCue": 2,
+  "blank": false,
+  "displayLayout": 2,
+  "phoneAccess": "enabled for this session",
+  "rememberPhoneAccess": false,
+  "pairingAndTrust": "retained and compared with the pre-update backup",
+  "program": "First song verse and moving background shown in the operator program monitor",
+  "nativeOutputsPrepared": 2,
+  "nativeConnectionsConfirmed": 0,
+  "counterText": "0 lyric displays connected \u2022 hub confirmed \u2022 2 wireless outputs await receiver confirmation",
+  "manualNextStep": "Select the left and right TVs again using the individual purple AirPlay buttons; close old phone tabs and reopen the secure control page.",
+  "limits": [
+    "No physical receiver was selected during the post-update observation.",
+    "No saved service edits or display/theme preference changes were made."
+  ]
+}

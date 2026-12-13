@@ -1,6 +1,6 @@
 # Two-display AirPlay rehearsal
 
-At church, one TV showed the service; both TVs showing it together did not pass. The exact receiver-side cause is not established. This candidate removes Lucent's shared routing process and improves recovery; the physical two-TV result still needs checking at the venue.
+On December 13, the user reported that both TVs showed matching lyrics/backgrounds and stayed together through Next, Previous and Blank using Lucent's purple AirPlay buttons on preview.14. The presenter incorrectly counted zero: it counted browser receivers but omitted native routes. Preview.15 adds fresh authenticated AirPlay/Cast status to the Mac and phone counters. See the [counter update and preservation checks](../MAC-COUNTER-VERIFICATION-2026-12-13.md).
 
 ## What changed
 
@@ -12,12 +12,12 @@ This uses Apple's public [player-bound route picker](https://developer.apple.com
 
 ## Next venue test
 
-Use the verified preview.14 Mac candidate; preview.13 lacks the separate-player changes. The local Apple Silicon archive is `release/Lucent Worship Local-darwin-arm64.dmg`; verified downloadable archives are recorded in their workflow run. Use the archive for installation rather than the intermediate app in the build folder. The [December 13 installation and saved-library comparison](../MAC-READY-VERIFICATION-2026-12-13.md) passed on this Mac; it is ready for the next physical two-TV rehearsal.
+Use the installed preview.15 Mac app for the counter retest; preview.13 lacks the separate-player changes. The local Apple Silicon archive is `release/Lucent Worship Local-darwin-arm64.dmg`; exact hashes are in the [local build report](../evidence/native-counter-20261213/local-build.json). Use the archive for installation rather than the intermediate app in the build folder. A branch build is not automatically a public GitHub download.
 
 1. Choose **Displays → Two matching displays**. Open a saved or synthetic service, then its presenter and **Connections**.
 2. Under AirPlay, choose **Choose AirPlay receivers**. In **Display 1**, select the left TV.
 3. Choose **Choose display 2 →**, then select the right TV. Choose **Back to Lucent**. Closing a receiver picker keeps its video running.
-4. **Go Live → Show**. Check both TVs show the same lyric. Test **Next**, **Previous** and **Blank** from the phone.
+4. Close all old Lucent phone tabs, reopen the secure control address, then **Go Live → Show**. Check the counter reaches **2 lyric displays connected** when both native routes are sending. Test **Next**, **Previous** and **Blank** from the phone; Blank should keep the two connections counted.
 5. If one TV loses its picture, use that display's **Retry this display** and choose its receiver again. Check the other TV stays on its current cue throughout.
 6. Close a receiver picker and confirm both actual pictures keep playing. Check both cards and TVs, then **Disconnect wireless outputs**. Repeat after reconnecting. Keep the host awake.
 
@@ -32,4 +32,4 @@ For three outputs, save **Three displays** first, choose the two lyric TVs and a
 - `scripts/secure-native-desktop.mjs`: the packaged Mac app, verified HTTPS phone commands, actual lyric/chord pixels, independent process recovery, shared blank/show, operator reopening and network/renderer recovery. Version 4 reports require the new isolation/retry checks.
 - `scripts/secure-connections-browser.mjs`: desktop/tablet/phone layouts, two/three display cards and targeted Choose/Retry commands in isolated browser libraries. Native controls are mocked in this layout test.
 
-All rehearsals use synthetic content and temporary profiles. Exact binaries are identified by hashes in their reports. No physical receiver was selected during automated checks; phone trust enrollment, OS restart and simultaneous TV playback remain venue checks. The installed app and normal saved profile are kept separate from the candidate and its test profiles.
+Automated rehearsals use synthetic content and temporary profiles; their exact binaries are identified by hashes. No physical receiver was selected during automated checks. The user-reported preview.14 two-TV result is recorded separately from preview.15's automated counter checks. The updated counter still needs checking on the actual TVs; receiver-loss/rejoin, picker close/reopen and OS restart remain venue checks. Connected counts are transport evidence, not proof of the latest pixels or frame-perfect synchronization.

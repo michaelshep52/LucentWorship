@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-13T08:12:34.899Z",
+  "status": "passed",
+  "results": [
+    "Desktop counts two AirPlay lyric routes and one chord route without counting internal encoder viewers.",
+    "A separately paired phone-sized web controller reads the same native counts from the hub with no desktop bridge.",
+    "A disconnected or stale display drops out on both controllers; recovery restores only that connection.",
+    "Next and Blank/Show retain the two live transport connections while the hub program changes.",
+    "Unavailable native status is visibly unconfirmed; stopping the sender removes all native connections."
+  ],
+  "errors": [],
+  "limits": [
+    "Isolated synthetic library and simulated native transport reports served through the real authenticated hub.",
+    "No physical receivers or installed user profile; actual native routing is checked separately."
+  ]
+}

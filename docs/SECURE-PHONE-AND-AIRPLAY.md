@@ -1,6 +1,6 @@
 # Secure phone control and native AirPlay
 
-These instructions describe secure phone access and the current Mac AirPlay candidate. Check your download’s release notes: unpublished branch changes are not automatically included in a public download. Native AirPlay remains a preview; [two simultaneous physical TVs still need the venue rehearsal](AIRPLAY-TWO-DISPLAY-CHECK.md).
+These instructions describe secure phone access and the current Mac AirPlay candidate. Check your download’s release notes: unpublished branch changes are not automatically included in a public download. Native AirPlay remains a preview; [the two-TV rehearsal and remaining checks are recorded separately](AIRPLAY-TWO-DISPLAY-CHECK.md).
 
 ## Connect your phone
 
@@ -23,7 +23,7 @@ The trust certificate belongs to this host. Its private keys stay in the protect
 
 This uses [Apple's native route picker](https://developer.apple.com/documentation/avkit/avroutepickerview) and generated H.264/HLS video. It requires AirPlay **video** receivers. Google Cast/Chromecast, Roku/Fire TV and Miracast are different protocols and are not connected by this picker. A bare monitor or projector needs a compatible attached receiver or a cable.
 
-Each display owns a separate native player process; the matching pair shares only its lyric encoder. Automated player recovery is verified separately from receiver support. One physical TV showed the service; two simultaneous AirPlay TVs have not passed. Multiple routes still depend on macOS and the receivers. Video is buffered, so do not assume frame-perfect synchronization or instant blackout. The local, read-only video feed on port 47834 is HTTP and exposes only scoped current-program media, not operator credentials or library APIs; use a private network. HTTPS protects phone control, not this local video fetch.
+Each display owns a separate native player process; the matching pair shares only its lyric encoder. The user reported matching lyrics/backgrounds and shared Next/Previous/Blank on two physical TVs with preview.14. Preview.15 counts fresh native AirPlay/Cast connections on both the Mac and paired phone; inactive, stale or failed outputs do not count. Close old phone tabs and reopen after updating to load the new counter. Automated player recovery is verified separately from receiver support. Multiple routes still depend on macOS and the receivers. Video is buffered, so do not assume frame-perfect synchronization or instant blackout. The local, read-only video feed on port 47834 is HTTP and exposes only scoped current-program media, not operator credentials or library APIs; use a private network. HTTPS protects phone control, not this local video fetch.
 
 A frozen shared renderer or lost host network stops the native pipeline. A failed individual player is reported on its own card and can be retried while other players continue. Closing a picker hides it; losing the host heartbeat or disconnecting ends its player. Physical receiver behavior after host loss, including whether a last frame remains visible, still needs testing. Rehearse with the actual displays before using this for a service.
 
