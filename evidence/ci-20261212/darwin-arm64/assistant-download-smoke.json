@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "sourceCommit": "7e2dfa6a21bcc6ec8b35160a2baa319732fb763b",
+  "checks": [
+    "All bundled model/runtime/license hashes verified.",
+    "Real 10-second countdown plan generated using the installed bundle after copying from the DMG."
+  ],
+  "limits": [
+    "One synthetic inference request; not a general model quality benchmark."
+  ]
+}

@@ -35,7 +35,7 @@ npm run desktop:package
 
 Packaging defaults to the current OS and CPU. Cross-packaging is also possible with `node scripts/package-desktop.mjs --platform=win32 --arch=x64` after building; substitute `darwin`, `win32` or `linux` and `arm64` or `x64`. Creating DMGs requires macOS. Building an archive is separate from running it on the target OS.
 
-Generated applications and archives are under ignored `release/`. The source is MIT licensed; dependencies, model and catalog retain their own licenses. Packaging regenerates [dependency notices](../THIRD-PARTY-NOTICES.md). Apps are unsigned; no signing identity or paid Apple membership is included.
+Generated applications and archives are under ignored `release/`. The source is MIT licensed; dependencies, model and catalog retain their own licenses. Packaging regenerates [dependency notices](../THIRD-PARTY-NOTICES.md). Mac packages receive an ad-hoc signature, without Developer ID signing or notarization. Windows/Linux packages are unsigned; no paid signing membership is included.
 
 For a local app rehearsal without making extra archive/disk-image copies, run `npm run build` followed by `node scripts/package-desktop.mjs --app-only`. The resulting application is the same bundled app; this option skips ZIP/DMG/tar creation. Native casting builds require Go 1.27.5 or newer; the download workflows pin that security update.
 
@@ -69,7 +69,7 @@ Native rehearsals require unoccupied hub ports 47831/47832 and isolated test pro
 
 Preview.13 packages disable the main-process inspector. Rehearsals requiring Playwright's Electron driver use `scripts/desktop-rehearsal.mjs`: it creates a temporary app copy, enables only that copy's inspector fuse, verifies all other fuses stayed unchanged, and removes the copy on close. It requires a temporary profile and never changes the source download. Do not distribute an inspection copy. `scripts/security-lockdown-desktop.mjs` separately runs the actual fused Mac package with its main inspector disabled, verifies rejected launch/environment overrides, phone/output boundaries, quit/relaunch and altered-startup-code rejection. Renderer CDP is used only with its isolated synthetic profile. These are different kinds of evidence and should remain labeled separately.
 
-Builds finalize macOS ad-hoc signatures in a clean temporary directory because synced/file-provider folders may keep adding forbidden Finder metadata during signing. No OS protection, trust setting or quarantine attribute is disabled. The archive's embedded header hash and all fuse values are checked; extracted-download checks and release staging also reject missing hardening fuses. Windows/Linux settings are configured but require their own OS rehearsals; Linux does not support Electron embedded ASAR validation.
+Builds finalize macOS ad-hoc signatures in a clean temporary directory because synced/file-provider folders may keep adding forbidden Finder metadata during signing. No OS protection, trust setting or quarantine attribute is disabled. The archive's embedded header hash and all fuse values are checked; extracted-download checks and release staging also reject missing hardening fuses. The workflow rehearses each download on its matching OS/CPU runner; a cross-build does not substitute for that check. Linux does not support Electron embedded ASAR validation.
 
 ## Publish a preview
 

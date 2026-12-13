@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-05T01:31:49.441Z",
+  "date": "2026-12-12T23:47:49.271Z",
   "status": "passed",
-  "appVersion": "0.1.0-preview.2",
-  "appAsarSha256": "ed6aefa5ac78432cbdd0d2d53bc81a93874698b2bd609cfbdec70246f47ba1dc",
-  "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
+  "appVersion": "0.1.0-preview.13",
+  "appAsarSha256": "a64ddc226ef7bdb7987c6e4a32ad13d7c20fe16d73080f712037fb99d72727e5",
+  "helperSha256": "3b09ac86461b009f9c3c99ad03f0a18c547c0ea0818c72363dc893cb9928a274",
   "checks": [
     {
       "role": "audience",
@@ -12,7 +12,7 @@
         33,
         48
       ],
-      "whitePixels": 4796
+      "whitePixels": 8054
     },
     {
       "role": "aux",
@@ -21,7 +21,7 @@
         54,
         18
       ],
-      "whitePixels": 5829
+      "whitePixels": 4125
     }
   ],
   "limits": [

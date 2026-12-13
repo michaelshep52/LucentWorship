@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T02:18:54.986Z",
+  "date": "2026-12-12T22:15:14.399Z",
   "status": "passed",
   "results": [
     "Network display setup creates read-only codes for two lyric receivers and one chord receiver without native output windows or host display hardware",
@@ -11,7 +11,7 @@
   ],
   "errors": [],
   "limits": [
-    "Independent disposable browser contexts through the host’s LAN IPv4 address, not physical TVs or separate Wi-Fi devices.",
+    "Independent disposable browser contexts through the host’s HTTPS LAN IPv4 address with a disposable certificate (Chromium SPKI-pinned; WebKit test-context trust only), not physical TVs or separate Wi-Fi devices.",
     "Receivers require a compatible browser; no universal casting protocol is added."
   ]
 }

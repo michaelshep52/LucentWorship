@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "validationVersion": 1,
+  "date": "2026-12-13T01:15:26.258Z",
+  "oldVersion": "0.0.0-upgrade-fixture",
+  "version": "0.1.0-preview.14",
+  "appAsarSha256": "56f0f43e49dd67839bcff8ad9144f87401d7f6fdfae98edea3b5215ae5af0190",
+  "helperSHA256": "19c113932c539d1d7976cbd1d30589720d673a89b7ea1064e05e02e99220a360",
+  "results": [
+    "An older-version app was replaced only after quitting and a cold byte-verified backup; the new app read its saved collections and confirmed startup.",
+    "Saved document rows, media and preferences match after upgrade/reopen; the saved service still presents offline."
+  ],
+  "limits": [
+    "Synthetic library only; controlled local transport for the release bytes. Live GitHub digest selection and hostile redirects are tested separately.",
+    "This rehearsal does not test OS security prompts or another physical computer."
+  ]
+}

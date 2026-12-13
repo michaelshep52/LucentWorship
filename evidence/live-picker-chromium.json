@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T02:37:52.477Z",
+  "date": "2026-12-12T21:40:23.527Z",
   "status": "passed",
   "results": [
     "4,000 saved items render only 30 results per page; search is focused immediately, accent-insensitive search finds the title and selecting a preview leaves the live output unchanged",

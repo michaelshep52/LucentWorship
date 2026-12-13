@@ -1,0 +1,128 @@
+{
+  "version": "0.1.0-preview.14",
+  "sourceCommit": "7e2dfa6a21bcc6ec8b35160a2baa319732fb763b",
+  "branch": "codex/google-export-imports-20261206",
+  "workflowRunID": 49049295147,
+  "workflowURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147",
+  "source": {
+    "jobID": 150874234065,
+    "status": "passed",
+    "nodeRegressionTests": 361,
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "npmAudit": "zero reported vulnerabilities",
+    "govulncheck": "passed",
+    "nativeGoTests": "passed",
+    "browserReports": "source/",
+    "artifactID": 16648613347,
+    "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648613347",
+    "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150874234065"
+  },
+  "initialIntelFailure": {
+    "jobID": 150875358049,
+    "stage": "Rehearse the packaged service and outputs",
+    "reason": "Disk-image eject failed with Resource busy; final cleanup could not find the mount point. App rehearsals had not started. Retrying the same source and unchanged gates.",
+    "retryJobID": 150879094566,
+    "retryStatus": "passed"
+  },
+  "physical": {
+    "airplay": "One TV showed the service. Two simultaneous TVs did not pass; venue access ended.",
+    "chromecast": "No physical multi-TV test proved in this checkpoint; automated receiver/decoded-video tests only.",
+    "restart": "Quit/relaunch tested; OS restart not tested."
+  },
+  "unchanged": {
+    "installedMacApp": "0.1.0-preview.13",
+    "main": "Not merged",
+    "release": "Not published",
+    "liveBackend": "Not changed"
+  },
+  "status": "passed",
+  "publication": "skipped",
+  "platforms": [
+    {
+      "label": "macOS Apple Silicon",
+      "runner": "macos-26",
+      "jobID": 150875358070,
+      "reports": "darwin-arm64/",
+      "artifactID": 16649167128,
+      "status": "passed",
+      "downloadArtifactID": 16649646251,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649167128",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649646251",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358070"
+    },
+    {
+      "label": "macOS Intel",
+      "runner": "macos-15-intel",
+      "jobID": 150879094566,
+      "reports": "darwin-x64/",
+      "artifactID": 16649806412,
+      "status": "passed",
+      "downloadArtifactID": 16649717041,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649806412",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649717041",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150879094566"
+    },
+    {
+      "label": "Windows x64",
+      "runner": "windows-2022",
+      "jobID": 150875358074,
+      "reports": "win32-x64/",
+      "artifactID": 16648434837,
+      "status": "passed",
+      "downloadArtifactID": 16648194770,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648434837",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648194770",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358074"
+    },
+    {
+      "label": "Windows ARM64",
+      "runner": "windows-11-arm",
+      "jobID": 150875358040,
+      "reports": "win32-arm64/",
+      "artifactID": 16649086865,
+      "status": "passed",
+      "downloadArtifactID": 16648684172,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649086865",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648684172",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358040"
+    },
+    {
+      "label": "Linux x64",
+      "runner": "ubuntu-24.04",
+      "jobID": 150875358086,
+      "reports": "linux-x64/",
+      "artifactID": 16648504277,
+      "status": "passed",
+      "downloadArtifactID": 16649086181,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648504277",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16649086181",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358086"
+    },
+    {
+      "label": "Linux ARM64",
+      "runner": "ubuntu-24.04-arm",
+      "jobID": 150875358093,
+      "reports": "linux-arm64/",
+      "artifactID": 16648558938,
+      "status": "passed",
+      "downloadArtifactID": 16648802445,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648558938",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648802445",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358093"
+    },
+    {
+      "label": "Docker",
+      "runner": "ubuntu-24.04, ARM64 image additionally exercised with QEMU",
+      "jobID": 150875358052,
+      "reports": "docker/",
+      "artifactID": 16648652103,
+      "status": "passed",
+      "downloadArtifactID": 16648582363,
+      "artifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648652103",
+      "downloadArtifactURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/artifacts/16648582363",
+      "jobURL": "https://github.com/michaelshep52/LucentWorship/actions/runs/49049295147/job/150875358052"
+    }
+  ]
+}
