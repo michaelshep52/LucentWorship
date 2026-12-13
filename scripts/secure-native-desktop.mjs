@@ -15,6 +15,13 @@ async function advancingPlayers(page,before,indices=before.map((_,index)=>index)
  do{current=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));if(current.state==='ready'&&indices.every(index=>current.outputs[index]?.playbackReady&&current.outputs[index].playbackSeconds>before[index]+0.3))return current;await page.waitForTimeout(150);}while(Date.now()<deadline);
  assert.fail('Native video did not advance before its deadline: '+JSON.stringify({before,indices,current}));
 }
+async function closeOperator(page){
+ // Closing a CDP Page can leave its native BrowserWindow behind on CI. Use the
+ // native close action and await its event, as the macOS close button does.
+ const native=await app.browserWindow(page);
+ try{await native.evaluate(window=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('The native operator window did not close.')),10000);window.once('closed',()=>{clearTimeout(timer);resolve(true);});window.close();}));}
+ finally{await native.dispose();}
+}
 
 try{
  app=await _electron.launch({executablePath,env:{...process.env,LUCENT_TEST_PROFILE:profile}});app.context().setDefaultTimeout(30000);appVersion=await app.evaluate(({app})=>app.getVersion());assert.equal(appVersion,JSON.parse(await readFile('distribution/version.json','utf8')).version);let page=await app.firstWindow();page.setDefaultTimeout(30000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();await initialNativeDisplayLayout(page,3);
@@ -48,7 +55,7 @@ try{
  assert.ok(retried.outputs.every(output=>output.playbackReady&&output.videoReady&&output.playbackSeconds>0.3));assert.equal(retried.outputs[0].processId,originalWorkers[0]);assert.notEqual(retried.outputs[1].processId,originalWorkers[1]);assert.equal(retried.outputs[2].processId,originalWorkers[2]);assert.equal(app.windows().length,3);routeRecoveryVerified=true;
  pass('Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers');
  console.log('STEP Closing/reopening the operator with phone access off');clearInterval(heartbeat);heartbeat=null;
- await page.evaluate(()=>window.lucentDesktop.disableHub());const newOperator=app.waitForEvent('window',{timeout:30000});await page.close();await app.evaluate(({app})=>app.emit('activate'));page=await newOperator;page.setDefaultTimeout(30000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();const background=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));assert.equal(background.state,'ready');assert.deepEqual(background.outputs.map(output=>output.processId),retried.outputs.map(output=>output.processId));assert.equal((await page.evaluate(()=>window.lucentDesktop.networkStatus())).enabled,false);
+ await page.evaluate(()=>window.lucentDesktop.disableHub());const newOperator=app.waitForEvent('window',{timeout:30000});await closeOperator(page);await app.evaluate(({app})=>app.emit('activate'));page=await newOperator;page.setDefaultTimeout(30000);await page.getByRole('heading',{name:'Services',exact:true}).waitFor();const background=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));assert.equal(background.state,'ready');assert.deepEqual(background.outputs.map(output=>output.processId),retried.outputs.map(output=>output.processId));assert.equal((await page.evaluate(()=>window.lucentDesktop.networkStatus())).enabled,false);
  // This deliberately removes the sole publisher's HTTPS listener. Its live
  // lease must expire and blank safely; restoring phone access needs Go Live
  // again, just as the real controller does. Never relax the four-second lease.
@@ -86,7 +93,7 @@ try{
  const refreshed=await page.evaluate(()=>window.lucentDesktop.networkStatus());assert.equal(refreshed.networks[0].url,'https://10.6.7.8:'+phonePort);
  const renewed=await new Promise((resolve,reject)=>https.get({hostname:'127.0.0.1',port:phonePort,path:'/healthz',ca,rejectUnauthorized:true,agent:false},response=>{const certificate=new X509Certificate(response.socket.getPeerCertificate().raw);response.resume();response.on('end',()=>resolve(certificate));}).on('error',reject));assert.equal(renewed.checkIP('10.6.7.8'),'10.6.7.8');pass('Changing networks renews the served certificate automatically while retaining the trusted root');
  await app.evaluate(()=>{process.getBuiltinModule('os').networkInterfaces=globalThis.originalNetworks;});const held=https.request({hostname:'127.0.0.1',port:phonePort,path:'/api/hub/command',method:'POST',ca,rejectUnauthorized:true,agent:false,headers:{'Content-Type':'application/json','Content-Length':100}},response=>response.resume());held.on('error',()=>{});await new Promise((resolve,reject)=>{held.on('socket',socket=>{socket.once('secureConnect',resolve);socket.once('error',reject);});held.write('{');});const stoppedAt=performance.now();await page.evaluate(()=>window.lucentDesktop.disableHub());assert.ok(performance.now()-stoppedAt<2000);held.destroy();pass('Turning off phone access immediately disconnects an incomplete active HTTPS request');
- await page.evaluate(credential=>window.lucentDesktop.enableHub({credential,rememberPhoneAccess:false}),setup.credential);await page.close();
+ await page.evaluate(credential=>window.lucentDesktop.enableHub({credential,rememberPhoneAccess:false}),setup.credential);await closeOperator(page);
  await app.evaluate(()=>{const os=process.getBuiltinModule('os');globalThis.backgroundOriginalNetworks=os.networkInterfaces;os.networkInterfaces=()=>({test:[{address:'10.6.7.9',family:'IPv4',internal:false}]});});
  const backgroundDeadline=Date.now()+35000;let backgroundRenewed=false;
  while(Date.now()<backgroundDeadline){const certificate=await new Promise((resolve,reject)=>https.get({hostname:'127.0.0.1',port:phonePort,path:'/healthz',ca,rejectUnauthorized:true,agent:false},response=>{const certificate=new X509Certificate(response.socket.getPeerCertificate().raw);response.resume();response.on('end',()=>resolve(certificate));}).on('error',reject));if(certificate.checkIP('10.6.7.9')){backgroundRenewed=true;break;}await new Promise(resolve=>setTimeout(resolve,500));}
