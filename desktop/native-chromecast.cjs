@@ -12,7 +12,7 @@ function createNativeChromecast({helper,root,directory,networks,createRenderer,c
  try{const value=JSON.parse(readFileSync(settingsFile,'utf8'));if(Array.isArray(value.assignments)&&value.assignments.length<=3&&value.assignments.every(s=>/^[-a-zA-Z0-9]{8,100}$/.test(s.id)&&/^[a-f0-9]{64}$/.test(s.fingerprint)))saved=value;}catch{}
  let state='idle',error='',receivers=[],outputs=[],streams=new Map(),resources=[],temporary,server,credentials,monitor,receiverMonitor,scanPromise,starting,stopping,session=0,senderHost='';
  const supported=()=>['win32','darwin'].includes(platform)&&existsSync(helper);
- const status=()=>({supported:supported(),state,error,scanning:Boolean(scanPromise),receivers:receivers.map(({id,label,model})=>({id,label,model})),savedAssignments:saved.assignments.map(({id})=>id),outputs:outputs.map(o=>({display:o.display,role:o.role,receiver:o.receiver.id,label:o.receiver.label,state:o.state,error:o.error||'',fetching:Boolean(o.stream?.lastFetch.get(o.receiver.host)>Date.now()-5000)}))});
+ const status=()=>({supported:supported(),state,error,scanning:Boolean(scanPromise),receivers:receivers.map(({id,label,model})=>({id,label,model})),savedAssignments:saved.assignments.map(({id})=>id),outputs:outputs.map(o=>({display:o.display,role:o.role,receiver:o.receiver.id,label:o.receiver.label,state:o.state,error:o.error||'',fetching:Boolean(o.stream?.lastFetch.get(o.receiver.host)>Date.now()-5000),statusAgeMs:Number.isFinite(o.lastStatus)?Math.max(0,performance.now()-o.lastStatus):null}))});
  const save=()=>{writeFileSync(settingsFile+'.tmp',JSON.stringify(saved),{mode:0o600});renameSync(settingsFile+'.tmp',settingsFile);};
  async function scan(){if(!supported())throw Error('Install the supported native Cast build for this computer.');if(scanPromise)return scanPromise;scanPromise=(async()=>{try{receivers=await discover();return status();}catch{throw Error('Cast discovery failed. Allow Lucent on the private network and check that the TVs share this Wi-Fi.');}finally{scanPromise=null;}})();return scanPromise;}
  async function stop(){if(stopping)return stopping;stopping=(async()=>{
@@ -34,7 +34,7 @@ function createNativeChromecast({helper,root,directory,networks,createRenderer,c
    if(outputs.some(other=>other!==output&&other.fingerprint===fingerprint))throw Error('Two choices refer to the same physical receiver. Select different TVs.');
    output.fingerprint=fingerprint;output.state='loading';const playback=await client.play(output.url);
    if(current!==session){await client.stop();throw Error('Cast connection cancelled.');}
-   if(!['PLAYING','BUFFERING','PAUSED'].includes(playback.playerState))throw Error('Receiver did not begin loading its video feed.');output.state=playback.playerState==='PLAYING'?'playing':'loading';
+   if(!['PLAYING','BUFFERING','PAUSED'].includes(playback.playerState))throw Error('Receiver did not begin loading its video feed.');output.lastStatus=performance.now();output.state=playback.playerState==='PLAYING'?'playing':'loading';
   }catch(reason){await client.close();output.state='disconnected';output.error=reason.message;throw reason;}
  }
  async function prepare({assignments,count,credential,network}={}){
@@ -71,7 +71,7 @@ function createNativeChromecast({helper,root,directory,networks,createRenderer,c
    // Receiver RPC latency must never delay the renderer/network watchdog.
    receiverMonitor=setInterval(()=>{for(const output of outputs){
     if(output.polling||output.client.closed||!output.client.mediaSessionId||!['playing','loading'].includes(output.state))continue;output.polling=true;
-    void(async()=>{try{const playback=await output.client.playback();if(current!==session)return;if(playback.playerState==='IDLE')throw Error('Receiver playback stopped. Reconnect this display.');output.state=playback.playerState==='PLAYING'?'playing':'loading';}catch(reason){if(current===session){output.error=reason.message;output.state='disconnected';await output.client.close();}}finally{output.polling=false;}})();
+    void(async()=>{try{const playback=await output.client.playback();if(current!==session)return;if(playback.playerState==='IDLE')throw Error('Receiver playback stopped. Reconnect this display.');output.lastStatus=performance.now();output.state=playback.playerState==='PLAYING'?'playing':'loading';}catch(reason){if(current===session){output.error=reason.message;output.state='disconnected';await output.client.close();}}finally{output.polling=false;}})();
    }},1000);
    return status();
   }catch(reason){await stop();error=reason.message;throw reason;}

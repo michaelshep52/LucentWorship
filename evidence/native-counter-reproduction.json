@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-13T07:37:49.573Z",
+  "status": "reproduced",
+  "results": [
+    "Old built presenter reports zero while the authenticated hub has two healthy native AirPlay routes."
+  ],
+  "errors": [],
+  "limits": [
+    "Isolated synthetic library and simulated native transport reports served through the real authenticated hub.",
+    "No physical receivers or installed user profile; actual native routing is checked separately."
+  ],
+  "oldBuiltIndexSHA256": "037fd4b4fc077a6abbe18fa542309cc51382721b8dfcd5fcb3d96962dbbd63c9",
+  "oldRuntimeSourceCommit": "7a9fbb92c3810bf63b462b594395e83866216b9f"
+}

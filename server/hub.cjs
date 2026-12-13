@@ -2,6 +2,7 @@ const {DatabaseSync}=require('node:sqlite');
 const {randomBytes,createHash}=require('node:crypto');
 const {chmodSync,mkdirSync,writeFileSync,unlinkSync,readFileSync,appendFileSync,renameSync,existsSync,statSync}=require('node:fs');
 const path=require('node:path');
+const {readNativeDisplayStatus}=require('./native-display-status.cjs');
 const collections=new Set(['songs','presentations','setlists','scripture']);
 const token=()=>randomBytes(32).toString('hex');
 const hash=value=>createHash('sha256').update(value).digest('hex');
@@ -30,7 +31,7 @@ function frame(value){
 const black=()=>({content:'',blank:true,style:appearance()});
 // Playback position advances within a cue; it is not a new slide identity.
 const cueIdentity=value=>JSON.stringify({...value,style:{...value.style,media_time:undefined}});
-exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wallClock=()=>Date.now(),openDisplays=null,assistant=null,onDisplayCountChange=null}={}){
+exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wallClock=()=>Date.now(),openDisplays=null,assistant=null,onDisplayCountChange=null,nativeDisplays=null}={}){
  mkdirSync(directory,{recursive:true,mode:0o700});try{chmodSync(directory,0o700);}catch{}
  const db=new DatabaseSync(path.join(directory,'hub.sqlite'),{timeout:5000});
  db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS credentials(hash TEXT PRIMARY KEY,role TEXT NOT NULL); CREATE TABLE IF NOT EXISTS pairing(hash TEXT PRIMARY KEY,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS display_pairing(hash TEXT PRIMARY KEY,role TEXT NOT NULL,expires INTEGER NOT NULL,uses INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS documents(key TEXT PRIMARY KEY,collection TEXT NOT NULL,id TEXT NOT NULL,version INTEGER NOT NULL,deleted INTEGER NOT NULL,updatedAt TEXT NOT NULL,document TEXT NOT NULL);');
@@ -133,7 +134,7 @@ exports.createHub=function({directory,setupCode,clock=()=>performance.now(),wall
    live={...live,sequence:args.sequence,frameSequence,last:clock(),...frames};return {sequence:live.sequence,epoch};
   }
   if(operation==='live.stop'){if(live&&live.owner===user.identity&&args.runId===live.runId)live=null;return {stopped:true};}
-  if(operation==='live.status')return {active:Boolean(fresh()),runId:fresh()?live.runId:null,program:fresh()?{audience:live.audience,aux:live.aux,musician:live.musician,sequence:live.sequence,remainingMs:Math.max(0,4000-(clock()-live.last))}:null,viewers:[...viewers.values()].map(viewer=>({id:viewer.id,role:viewer.role,ageMs:Math.max(0,clock()-viewer.last),sequence:viewer.sequence,error:viewer.error,ready:viewer.ready,visible:viewer.visible,current:Boolean(fresh()&&viewer.epoch===epoch&&viewer.runId===live.runId&&viewer.sequence>0&&viewer.sequence>=live.frameSequence[viewer.role]&&viewer.sequence<=live.sequence)}))};
+  if(operation==='live.status')return {active:Boolean(fresh()),runId:fresh()?live.runId:null,program:fresh()?{audience:live.audience,aux:live.aux,musician:live.musician,sequence:live.sequence,remainingMs:Math.max(0,4000-(clock()-live.last))}:null,nativeDisplays:readNativeDisplayStatus(nativeDisplays),viewers:[...viewers.values()].map(viewer=>({id:viewer.id,role:viewer.role,ageMs:Math.max(0,clock()-viewer.last),sequence:viewer.sequence,error:viewer.error,ready:viewer.ready,visible:viewer.visible,current:Boolean(fresh()&&viewer.epoch===epoch&&viewer.runId===live.runId&&viewer.sequence>0&&viewer.sequence>=live.frameSequence[viewer.role]&&viewer.sequence<=live.sequence)}))};
   throw failure(404,'Unknown hub action.');
  }
  return {command,hubId,createNativeViewerKeys:credential=>{owner(credential);const keys=createViewerLinks();for(const role of ['audience','aux','musician'])nativeViewers.add(hash(keys[role]));return keys;},revokeNativeViewerKeys:keys=>{for(const role of ['audience','aux','musician'])if(typeof keys?.[role]==='string'){nativeViewers.delete(hash(keys[role]));db.prepare("DELETE FROM credentials WHERE hash=? AND role!='operator'").run(hash(keys[role]));}for(const code of Object.values(keys?.joinCodes||{}))if(typeof code==='string')db.prepare('DELETE FROM display_pairing WHERE hash=?').run(hash(code));},listDevices:credential=>{const current=owner(credential).identity;return db.prepare("SELECT hash AS id,role,label,createdAt FROM credentials WHERE role='operator' ORDER BY rowid DESC").all().map(device=>({...device,current:device.id===current}));},revokeDevice:(id,credential)=>{const current=owner(credential).identity;if(typeof id!=='string'||!/^([a-f0-9]{64})$/.test(id))throw failure(400,'Choose a paired device.');if(id===current)throw failure(409,'Keep this host paired. You can remove other devices here.');db.prepare('DELETE FROM credentials WHERE hash=?').run(id);if(live?.owner===id)live=null;viewers.clear();return {revoked:true};},getDisplaySetup,setDisplaySetup,isLive:()=>Boolean(fresh()),close:()=>db.close(),createPairCode:issuePairCode};

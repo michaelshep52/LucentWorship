@@ -17,7 +17,7 @@ import {initialNativeDisplayLayout} from './test-display-setup.mjs';
 import {openLibraryTools,closeLibraryTools} from './library-ui.mjs';
 import {hardeningLibrary,lyric,upcoming} from '../tests/fixtures/hardening-library.mjs';
 const {ensurePhoneIdentity}=createRequire(import.meta.url)('../desktop/secure-phone.cjs');
-const bundle=resolve('release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app'),binary=join(bundle,'Contents/MacOS/Lucent Worship Local'),profile=await mkdtemp(join(tmpdir(),'lucent-lockdown-')),origin='http://127.0.0.1:48711',phonePort=48713,results=[],errors=[],external=[];
+const bundle=resolve(process.env.LUCENT_BUNDLE||'release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app'),binary=join(bundle,'Contents/MacOS/Lucent Worship Local'),profile=await mkdtemp(join(tmpdir(),'lucent-lockdown-')),origin='http://127.0.0.1:48711',phonePort=48713,results=[],errors=[],external=[];
 const candidateVersion=JSON.parse(extractFile(join(bundle,'Contents/Resources/app.asar'),'package.json').toString('utf8')).version;
 let browser,child,page,output,complete=false,diagnostics='',badTLS,hits=0;
 const pass=message=>{results.push(message);console.log('PASS',message);};

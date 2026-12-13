@@ -79,6 +79,7 @@ jobs:
       - run: node scripts/display-polish-browser.mjs
       - run: node scripts/security-browser.mjs
       - run: node scripts/secure-connections-browser.mjs
+      - run: node scripts/native-display-counter-browser.mjs
       - run: npm run test:content-ai
       - run: npm run test:google-import
       - run: npm run test:song-polish-bulk

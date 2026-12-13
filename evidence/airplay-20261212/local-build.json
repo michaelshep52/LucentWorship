@@ -5,22 +5,22 @@
   "version": "0.1.0-preview.14",
   "files": [
     {
-      "file": "release/Lucent Worship Local-darwin-arm64.dmg",
+      "file": "release/Lucent-0.1.0-preview.14-macOS-Apple-Silicon.dmg",
       "bytes": 1264728634,
       "sha256": "819a6e0bdde5998c5be8cc93527b15d954af8eae77ad7f2a70f7e2ede668e343"
     },
     {
-      "file": "release/Lucent Worship Local-darwin-arm64.zip",
+      "file": "release/Lucent-0.1.0-preview.14-macOS-Apple-Silicon.zip",
       "bytes": 1235947560,
       "sha256": "72750d4a4ee2cba38daa2aad47b0372224677d3f391a880d51ccaf1634532e76"
     },
     {
-      "file": "release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/Resources/app.asar",
+      "file": "release/Lucent-0.1.0-preview.14-darwin-arm64/Lucent Worship Local.app/Contents/Resources/app.asar",
       "bytes": 8547976,
       "sha256": "006081793b1afcb47e85bdcc67cbdff3461a7d71ba47eec346e6cd1f70a82062"
     },
     {
-      "file": "release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative",
+      "file": "release/Lucent-0.1.0-preview.14-darwin-arm64/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative",
       "bytes": 206128,
       "sha256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d"
     }

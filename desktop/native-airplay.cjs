@@ -8,7 +8,7 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
  let state='idle',error='',outputs=[],directory,server,heartbeat,credentials,stopping,starting,session=0;
  const streams=new Map(),resources=[],workers=[];
  const status=()=>({supported:platform==='darwin'&&existsSync(helper),state,error,outputs:outputs.map((role,index)=>{
-  const worker=workers[index];return {display:index+1,role,active:worker?.active===true,playbackReady:worker?.playbackReady===true,videoReady:worker?.videoReady===true,playbackSeconds:worker?.time||0,state:worker?.state||'preparing',error:worker?.error||'',processId:worker?.child?.pid||null};
+  const worker=workers[index];return {display:index+1,role,active:worker?.active===true,playbackReady:worker?.playbackReady===true,videoReady:worker?.videoReady===true,playbackSeconds:worker?.time||0,state:worker?.state||'preparing',error:worker?.error||'',processId:worker?.child?.pid||null,statusAgeMs:Number.isFinite(worker?.lastSeen)?Math.max(0,now()-worker.lastSeen):null,progressAgeMs:Number.isFinite(worker?.lastAdvance)?Math.max(0,now()-worker.lastAdvance):null};
  })});
  async function closeChild(child){
   if(!child||child.exitCode!==null||child.signalCode)return;
