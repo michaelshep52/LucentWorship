@@ -14,12 +14,14 @@ const file=`Lucent-${version}-${label}.${extension}`;
 const results=JSON.parse(await readFile(`evidence/library-desktop-${platform}-${arch}.json`,'utf8'));
 if(results.status!=='passed'||results.results.length!==4)throw Error('The native service rehearsal must pass before staging a download.');
 let modelSmoke=null;if(platform==='darwin'&&arch==='arm64'){modelSmoke=JSON.parse(await readFile('evidence/assistant-download-smoke.json','utf8'));if(modelSmoke.status!=='passed')throw Error('The installed model must pass before publishing.');}
-let secureNative=null;
+let secureNative=null,airplayIsolation=null;
 if(platform==='darwin'){
  secureNative=JSON.parse(await readFile(`evidence/secure-native-desktop-darwin-${arch}.json`,'utf8'));
  const resources=`release/Lucent Worship Local-darwin-${arch}/Lucent Worship Local.app/Contents/Resources`;
  const asarHash=createHash('sha256').update(await readFile(resources+'/app.asar')).digest('hex'),helperHash=createHash('sha256').update(await readFile(resources+'/Lucent Native.app/Contents/MacOS/LucentNative')).digest('hex');
- if(secureNative.status!=='passed'||secureNative.validationVersion!==3||secureNative.videoPresentationVerified!==true||!Array.isArray(secureNative.results)||secureNative.results.length<13||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
+ if(secureNative.status!=='passed'||secureNative.validationVersion!==4||secureNative.routeWorkerIsolationVerified!==true||secureNative.routeRecoveryVerified!==true||secureNative.videoPresentationVerified!==true||!Array.isArray(secureNative.results)||secureNative.results.length<15||secureNative.appVersion!==version||secureNative.appAsarSha256!==asarHash||secureNative.helperSha256!==helperHash||secureNative.encodedPixelsVerified!==true)throw Error('This exact Mac build must pass secure phone, native recovery and decoded-video checks before staging.');
+ const isolation=airplayIsolation=JSON.parse(await readFile(`evidence/airplay-player-isolation-darwin-${arch}.json`,'utf8'));
+ if(isolation.status!=='passed'||isolation.validationVersion!==1||isolation.nativeBoundaryVerified!==true||isolation.helperSHA256!==helperHash||isolation.results?.length<5||new Set(isolation.initialWorkerIDs).size!==3||isolation.initialWorkerIDs[0]!==isolation.recoveredWorkerIDs?.[0]||isolation.initialWorkerIDs[1]===isolation.recoveredWorkerIDs?.[1]||isolation.initialWorkerIDs[2]!==isolation.recoveredWorkerIDs?.[2])throw Error('This exact native helper must pass independent player recovery before staging.');
 }
 let phone=null,nativeCast=null;
 if(platform==='win32'){
@@ -41,5 +43,5 @@ if(['darwin','win32'].includes(platform)){
 await mkdir('release/public',{recursive:true});await copyFile(source,resolve('release/public',file));
 if(platform==='darwin')await copyFile(`release/Lucent Worship Local-${platform}-${arch}.zip`,resolve('release/public',`Lucent-${version}-${label}.zip`));
 if((await stat('release/public/'+file)).size>=2*1024**3)throw Error('Release download exceeds GitHub’s per-file limit.');
-await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),fuses,nativeServiceRehearsal:results,secureNative,securePhone:phone,nativeCast,automaticUpdate,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
+await writeFile(`release/public/verification-${label}.json`,JSON.stringify({version,sourceCommit:process.env.GITHUB_SHA||null,platform,arch,node:process.version,os:process.env.RUNNER_OS||platform,osRelease:os.release(),osVersion:os.version(),fuses,nativeServiceRehearsal:results,secureNative,airplayIsolation,securePhone:phone,nativeCast,automaticUpdate,modelSmoke,assistantIncluded:platform==='darwin'&&arch==='arm64'},null,2)+'\n');
 console.log('Staged '+file);
