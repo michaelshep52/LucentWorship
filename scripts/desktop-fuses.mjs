@@ -1,6 +1,7 @@
 import {flipFuses,getCurrentFuseWire,FuseVersion,FuseV1Options,FuseState} from '@electron/fuses';
 import {cp,rm,mkdtemp} from 'node:fs/promises';
-import {constants} from 'node:fs';
+import {constants,existsSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 
@@ -36,7 +37,16 @@ export async function hardenDesktop(app,platform,arch){
   const temporary=await mkdtemp(join(tmpdir(),'lucent-finalize-')),staged=join(temporary,'Lucent Worship Local.app');
   try{
    await cp(app,staged,{recursive:true,verbatimSymlinks:true,mode:constants.COPYFILE_FICLONE});
+   const nativeHelper=join(staged,'Contents/Resources/Lucent Native.app');
+   if(existsSync(nativeHelper)){
+    // swiftc signs the Mach-O file. Seal its app's Info.plist/resources as well
+    // before the parent app records them; an executable-only seal is incomplete.
+    execFileSync('/usr/bin/codesign',['--force','--sign','-','--timestamp=none',nativeHelper],{stdio:'pipe'});
+    execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',nativeHelper],{stdio:'pipe'});
+   }
    await flipFuses(staged,desktopFuseConfig(platform,arch));await verifyDesktopFuses(staged,platform,arch);
+   if(existsSync(nativeHelper))execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',nativeHelper],{stdio:'pipe'});
+   execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',staged],{stdio:'pipe'});
    await rm(app,{recursive:true,force:true});await cp(staged,app,{recursive:true,verbatimSymlinks:true,mode:constants.COPYFILE_FICLONE});
   }finally{await rm(temporary,{recursive:true,force:true});}
  }else await flipFuses(app,desktopFuseConfig(platform,arch));

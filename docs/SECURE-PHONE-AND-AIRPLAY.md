@@ -1,6 +1,6 @@
 # Secure phone control and native AirPlay
 
-This is the **unpublished preview.2 Mac build**. Public preview.1 downloads do not contain this feature. Native AirPlay is a preview: physical receivers, simultaneous independent video routes and cue latency still need a real venue rehearsal.
+These instructions describe secure phone access and the current Mac AirPlay candidate. Check your download’s release notes: unpublished branch changes are not automatically included in a public download. Native AirPlay remains a preview; [two simultaneous physical TVs still need the venue rehearsal](AIRPLAY-TWO-DISPLAY-CHECK.md).
 
 ## Connect your phone
 
@@ -17,16 +17,16 @@ The trust certificate belongs to this host. Its private keys stay in the protect
 
 1. In **Display settings**, choose one display, two matching displays, or three including chords.
 2. In **Connect devices**, choose **Choose AirPlay receivers**. Lucent opens its native wireless-display window.
-3. Use each output's AirPlay button to choose its receiver: **display 1 = lyrics**, **display 2 = matching lyrics**, **display 3 = lyrics + chords**. With one or two displays, the unused outputs are omitted.
+3. Use the output's AirPlay button, then **Choose display 2 →** to choose the next receiver: **display 1 = lyrics**, **display 2 = matching lyrics**, **display 3 = lyrics + chords**. With one or two displays, the unused outputs are omitted.
 4. Open your service's presenter, choose **Go Live**, then **Show**. A paired phone can run the shared Next, Previous and Blank controls. Preview and private notes stay on the operator side.
-5. Use **Disconnect wireless outputs** when finished. The native selection window must remain open while casting.
+5. Use **Back to Lucent** after choosing receivers. Closing a picker keeps its player running. Use the individual Choose/Retry controls to recover one output and **Disconnect wireless outputs** to stop all outputs when finished.
 
 This uses [Apple's native route picker](https://developer.apple.com/documentation/avkit/avroutepickerview) and generated H.264/HLS video. It requires AirPlay **video** receivers. Google Cast/Chromecast, Roku/Fire TV and Miracast are different protocols and are not connected by this picker. A bare monitor or projector needs a compatible attached receiver or a cable.
 
-The three native players decode separate lyric/chord assignments locally, but simultaneous independent AirPlay routes depend on macOS and receiver support. They have not been proved on physical devices. Video is buffered, so do not assume frame-perfect synchronization or instant blackout. The local, read-only video feed on port 47834 is HTTP and exposes only scoped current-program media, not operator credentials or library APIs; use a private network. HTTPS protects phone control, not this local video fetch.
+Each display owns a separate native player process; the matching pair shares only its lyric encoder. Automated player recovery is verified separately from receiver support. One physical TV showed the service; two simultaneous AirPlay TVs have not passed. Multiple routes still depend on macOS and the receivers. Video is buffered, so do not assume frame-perfect synchronization or instant blackout. The local, read-only video feed on port 47834 is HTTP and exposes only scoped current-program media, not operator credentials or library APIs; use a private network. HTTPS protects phone control, not this local video fetch.
 
-A frozen renderer stops the native pipeline with a retry action. Closing the native window or losing its host heartbeat stops its players. Physical receiver behavior after host loss, including whether a last frame remains visible, still needs testing. Rehearse with the actual displays before using this for a service.
+A frozen shared renderer or lost host network stops the native pipeline. A failed individual player is reported on its own card and can be retried while other players continue. Closing a picker hides it; losing the host heartbeat or disconnecting ends its player. Physical receiver behavior after host loss, including whether a last frame remains visible, still needs testing. Rehearse with the actual displays before using this for a service.
 
 ## Other computers
 
-The native AirPlay helper is packaged only for macOS. The certificate/server code uses Node's standard crypto/TLS and has automated tests, but this change has not been rehearsed on Windows, Linux, Android or a physical iPhone. Other desktop builds, browser receiver certificate enrollment and mobile installed-app behavior need separate verification. No universal casting claim is made.
+The native AirPlay helper is packaged only for macOS. The certificate/server code uses Node’s standard crypto/TLS. Windows secure phone control and native Google Cast have separate package rehearsals; they do not prove AirPlay. Physical phone trust enrollment, every OS revision and mobile installed-app behavior remain separate checks. No universal casting claim is made.
