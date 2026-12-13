@@ -12,8 +12,12 @@ exports.startLocalServer = async function(root, port = 47831, { host = '127.0.0.
     req.setTimeout(0);
     for(const [key,value]of Object.entries(securityHeaders))res.setHeader(key,value);if(req.socket.encrypted)res.setHeader('Strict-Transport-Security','max-age=86400');
     if(localPeersOnly&&!isLocalPeer(req.socket.remoteAddress)){res.writeHead(403).end();return;}
-    const origin = `http://127.0.0.1:${server.address().port}`;
-    if (!allowedRequestHost(req.headers.host,server.address().port,allowedHosts)) { res.writeHead(403).end(); return; }
+    // A request already accepted on a keep-alive/partial socket may finish
+    // after close() removes the listening address. Fail closed during shutdown.
+    const address=server.address();
+    if(!address||!server.listening){res.writeHead(503,{Connection:'close'}).end('Lucent is closing. Reconnect after it reopens.');return;}
+    const origin = `http://127.0.0.1:${address.port}`;
+    if (!allowedRequestHost(req.headers.host,address.port,allowedHosts)) { res.writeHead(403).end(); return; }
     let pathname;
     try { pathname = decodeURIComponent(new URL(req.url, origin).pathname); }
     catch { res.writeHead(400).end(); return; }
