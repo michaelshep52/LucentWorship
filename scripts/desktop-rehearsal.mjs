@@ -24,7 +24,9 @@ export const _electron={async launch(options){
   for(const [key,value] of Object.entries(wire))if(key!==String(FuseV1Options.EnableNodeCliInspectArguments)&&after[key]!==value)throw Error('Unexpected change to a rehearsal security fuse.');
   console.log('TEST ONLY: isolated inspection copy; original download fuses unchanged.');
   const app=await driver.launch({...options,executablePath:copied}),close=app.close.bind(app);
-  app.close=async()=>{try{await close();}finally{await rm(temporary,{recursive:true,force:true});}};
+  // Windows can retain the exited executable briefly. Retry only deletion of
+  // this owned test copy; persistent locks still fail the rehearsal.
+  app.close=async()=>{try{await close();}finally{await rm(temporary,{recursive:true,force:true,maxRetries:20,retryDelay:100});}};
   return app;
- }catch(error){await rm(temporary,{recursive:true,force:true});throw error;}
+ }catch(error){await rm(temporary,{recursive:true,force:true,maxRetries:20,retryDelay:100});throw error;}
 }};
