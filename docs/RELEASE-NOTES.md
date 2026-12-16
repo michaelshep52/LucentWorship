@@ -1,4 +1,6 @@
-Lucent’s downloadable **preview**: local service preparation and live presentation without cloud credentials.
+**Lucent 1.0** — local service preparation and live presentation without cloud credentials.
+
+**New in 1.0:** the Mac AirPlay receiver picker now always opens on top of Lucent instead of behind it; a TV that needs longer to start is shown as connecting rather than stalled; a video-stream write problem is retried and, if it persists, names its cause (for example a full disk); and the AirPlay panel includes connection evidence for troubleshooting. Two AirPlay-capable Roku TVs were driven together from one Mac with both counted as connected.
 
 **Choose your computer in Assets below:**
 
@@ -16,4 +18,4 @@ Songs include paired lyrics/chords; Scripture lookup, moving backgrounds, countd
 
 Desktop update notifications offer newer downloads when online, with Keep current version/Not now and an option to disable checks. Verified Mac/Windows update archives offer Download update → Install and restart: the app verifies its replacement, backs up the closed library and retains the previous app. Saved documents, media and settings remain in place. Linux and older builds use manual installation. Updates are blocked while presenting or editing.
 
-**Read START-HERE.md for installation and DISPLAY-SETUP.md for monitors and phone pairing.** Download verification JSON files for native runner results. The source tests, offline browser rehearsal, all six packaged desktop rehearsals and both Docker architecture health checks must pass before this automated preview is published. Physical displays, casting, real phone Wi-Fi, reboot and every OS revision remain unverified. Rehearse before production use. No live backend changes or cloud deployment.
+**Read START-HERE.md for installation and DISPLAY-SETUP.md for monitors and phone pairing.** Download verification JSON files for native runner results. The source tests, offline browser rehearsal, all six packaged desktop rehearsals and both Docker architecture health checks must pass before a release is published. Receivers differ: beyond the hardware named above, physical displays, casting, real phone Wi-Fi, reboot and every OS revision are not individually verified. Rehearse on your own screens before a service. No live backend changes or cloud deployment.

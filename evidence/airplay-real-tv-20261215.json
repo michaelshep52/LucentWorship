@@ -1,0 +1,80 @@
+{
+ "date": "2026-12-16T01:46:33Z",
+ "kind": "physical-receiver-observation",
+ "status": "passed-with-limits",
+ "setup": {
+  "sender": "Apple Silicon Mac, production AirPlay manager (desktop/native-airplay.cjs) and native helper built from this source",
+  "content": "synthetic colour frames changing every 4 s; no library content",
+  "receivers": "two AirPlay-capable Roku TVs on the same private Wi-Fi",
+  "displays": 2,
+  "notTheFullApp": "The packaged operator UI, hub and phone control were not part of this run."
+ },
+ "userObservation": "Both TVs showed the changing colour test picture (reported by the owner in chat while the run was live).",
+ "telemetry": {
+  "samples": 897,
+  "firstBothCounted": "01:47:39",
+  "lastSample": "02:01:33",
+  "samplesWithBothCounted": 832,
+  "dropsBelowTwoAfterFirstBothCounted": 0,
+  "maxPlayerStalls": 0,
+  "playerErrorEvents": 0,
+  "streamWriteRetries": 0,
+  "distinctRemotePeersFetchingSegments": 2,
+  "remoteSegmentFetches": 1732,
+  "routeTransitions": [
+   {
+    "at": "01:46:33",
+    "display": 2,
+    "from": "preparing",
+    "to": "choosing"
+   },
+   {
+    "at": "01:46:33",
+    "display": 1,
+    "from": "preparing",
+    "to": "choosing"
+   },
+   {
+    "at": "01:46:48",
+    "display": 1,
+    "from": "choosing",
+    "to": "waiting"
+   },
+   {
+    "at": "01:46:52",
+    "display": 1,
+    "from": "waiting",
+    "to": "playing"
+   },
+   {
+    "at": "01:47:27",
+    "display": 2,
+    "from": "choosing",
+    "to": "waiting"
+   },
+   {
+    "at": "01:47:35",
+    "display": 2,
+    "from": "waiting",
+    "to": "stalled"
+   },
+   {
+    "at": "01:47:39",
+    "display": 2,
+    "from": "stalled",
+    "to": "playing"
+   }
+  ]
+ },
+ "findings": [
+  "Display 1: route reported active 10 s after the picker opened and counted 4 s later.",
+  "Display 2: the TV needed about 12 s to play its first frame; the 8 s rule briefly labelled it stalled. Fixed in this commit with a 30 s first-frame allowance.",
+  "An earlier attempt failed because the picker window opened behind another app. Fixed in this commit: the picker floats and is ordered front."
+ ],
+ "limits": [
+  "One venue, one receiver model family, about 14 minutes.",
+  "Receiver loss/rejoin, phone Next/Previous/Blank on these TVs, a third chord display and a full-length service were not exercised.",
+  "The stall-allowance fix was made after this run and is covered by unit tests only.",
+  "Automated packaged-app tests ran on the same Mac during the last minutes of this run."
+ ]
+}

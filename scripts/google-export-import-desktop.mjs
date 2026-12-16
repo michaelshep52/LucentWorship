@@ -12,7 +12,7 @@ import { demoDocx, demoPptx, chartLyrics, chartChords } from '../tests/fixtures/
 if (process.platform !== 'darwin') throw Error('This rehearsal builds an isolated macOS verification app. Use the browser rehearsal on other operating systems.');
 const root = await mkdtemp(resolve('release/google-import-app-')), stage = join(root, 'source'), profile = await mkdtemp(join(tmpdir(), 'lucent-import-desktop-'));
 await mkdir(stage); await cp('dist', join(stage, 'dist'), { recursive: true });
-for (const file of ['main', 'server', 'preload', 'network', 'settings', 'integrity', 'updates', 'display-connections', 'http-security', 'secure-phone', 'native-airplay', 'native-chromecast', 'cast-client', 'cast-media', 'cast-mp4']) await cp(`desktop/${file}.cjs`, join(stage, file + '.cjs'));
+for (const file of ['main', 'server', 'preload', 'network', 'settings', 'integrity', 'updates', 'display-connections', 'http-security', 'secure-phone', 'native-airplay', 'keep-awake', 'native-chromecast', 'cast-client', 'cast-media', 'cast-mp4']) await cp(`desktop/${file}.cjs`, join(stage, file + '.cjs'));
 for (const file of ['hub', 'assistant']) await cp(`server/${file}.cjs`, join(stage, file + '.cjs'));
 await cp('public/icon-512.png', join(stage, 'icon.png'));
 for (const file of ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-LICENSES.txt']) await cp(file, join(stage, file));

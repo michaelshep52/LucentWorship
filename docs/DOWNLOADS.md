@@ -47,7 +47,7 @@ Standalone browser use requires **Prepare offline launch** on localhost/HTTPS an
 
 Only the Apple Silicon Mac package includes the tested local model. Songs, exact Scripture lookup, editing, countdowns, backgrounds and presentation work without inference on the other packages. A paired phone uses its host’s available assistant. Smaller-memory machines can skip AI and use the direct builders. AI can misinterpret a request: review content and song matches before saving, and rehearse before showing it live.
 
-## Preview verification and remaining checks
+## Verification and remaining checks
 
 Release automation is designed to publish only after source tests, production build, an offline browser service rehearsal, and packaged-service save/restore/live-output/relaunch rehearsals on each listed desktop CPU/OS runner pass. Docker health/launch is tested separately on AMD64 and ARM64 (ARM64 under emulation). Download the `verification-*.json` assets for the exact runner results and source commit. CI uses a virtual display; its Linux test disables the sandbox only inside that disposable CI test, not in the distributed app.
 

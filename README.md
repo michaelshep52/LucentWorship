@@ -14,7 +14,7 @@ Lucent is a free, MIT-licensed worship presentation app for songs with chords, S
 
 **[Open GitHub Releases →](https://github.com/michaelshep52/LucentWorship/releases)** and expand **Assets**. Choose the app for your computer; the **Source code** archives are for developers.
 
-**This development branch contains newer imports, security fixes and update features that are still being verified. They are not in a published download yet.** Read the release notes for the version you download.
+Read the release notes for the version you download.
 
 | Your computer | Choose the file ending |
 | --- | --- |
@@ -26,14 +26,14 @@ Lucent is a free, MIT-licensed worship presentation app for songs with chords, S
 | Docker host | **Docker.zip**; requires a Docker-compatible runtime |
 | iPhone, iPad, Android or Chromebook | Use your running host’s browser link; no separate installer |
 
-Mac: drag Lucent from the DMG to Applications. Windows/Linux: extract the whole archive and open **Lucent Worship Local** inside it. Keep its accompanying files. These unsigned preview apps may show an OS security notice. [Supported OS versions and installation help](docs/DOWNLOADS.md).
+Mac: drag Lucent from the DMG to Applications. Windows/Linux: extract the whole archive and open **Lucent Worship Local** inside it. Keep its accompanying files. The apps are not code-signed, so your operating system may show a security notice the first time. [Supported OS versions and installation help](docs/DOWNLOADS.md).
 
 ## Prepare and present
 
 1. **Choose your displays.** Lucent remembers the layout until you change it in Displays.
 2. **Add content.** Use Songs, Scriptures or Animations. Each has a **Build with AI** option when a local assistant is available. Add a stock moving background or your own picture/video.
 3. **Save a service.** Choose **Services → New service → Add content**, arrange the running order and save.
-4. **Connect outputs.** Open Connections in the presenter. Assign supported Chromecast receivers inside the Mac/Windows app, use a browser receiver, or place output windows on connected monitors. [Display and phone setup](DISPLAY-SETUP.md).
+4. **Connect outputs.** Open Connections in the presenter. On a Mac, choose AirPlay receivers (Apple TV and AirPlay-capable smart TVs such as Roku TV) inside the app. Assign supported Chromecast receivers inside the Mac/Windows app, open the display link in any TV or device with a web browser, or place output windows on HDMI-connected monitors. [Display and phone setup](DISPLAY-SETUP.md).
 5. **Go Live and show a cue.** Your preview stays private; the shared controls advance or blank the outputs together.
 
 For a phone/tablet, enable phone access, follow the secure connection setup once, then open the host’s address and pair on the same trusted network. Keep the host awake. Wireless compatibility and timing depend on the receivers; rehearse on the actual screens before a service.

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish a new verified preview release
+        description: Publish a new verified release
         type: boolean
         default: false
   push:
@@ -304,7 +304,7 @@ jobs:
           path: downloads
           merge-multiple: true
       - run: cp docs/DOWNLOADS.md downloads/START-HERE.md && cp DISPLAY-SETUP.md downloads/DISPLAY-SETUP.md
-      - name: Checksums and publish preview
+      - name: Checksums and publish release
         env:
           GH_TOKEN: ${{ github.token }}
           LUCENT_RELEASE_VERSION: ${{ needs.release-plan.outputs.version }}
@@ -312,4 +312,4 @@ jobs:
           cd downloads
           sha256sum *.dmg *.zip *.tar.gz > SHA256SUMS.txt
           cd ..
-          gh release create "v$LUCENT_RELEASE_VERSION" downloads/* --target "$GITHUB_SHA" --title "Lucent $LUCENT_RELEASE_VERSION — Preview downloads" --notes-file docs/RELEASE-NOTES.md --prerelease
+          gh release create "v$LUCENT_RELEASE_VERSION" downloads/* --target "$GITHUB_SHA" --title "Lucent $LUCENT_RELEASE_VERSION" --notes-file docs/RELEASE-NOTES.md

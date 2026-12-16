@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-13T08:08:10.539Z",
+  "date": "2026-12-16T02:01:51.810Z",
   "status": "passed",
-  "appVersion": "0.1.0-preview.15",
-  "appAsarSha256": "65fb50bd50148536ad4ae02cff7e2f4951dbb52cea7b7075d0614b938298eaaa",
-  "helperSha256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d",
+  "appVersion": "1.0.0",
+  "appAsarSha256": "899d2f62e5e59375649896efc17dfb9bf5396cf9cf80c8029d910ea7c3523a2a",
+  "helperSha256": "533bf7e657fea5f854111e98235c5eb81578471c4747d7eef3aace4cace2e9d5",
   "checks": [
     {
       "role": "audience",

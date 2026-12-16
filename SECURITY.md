@@ -1,6 +1,6 @@
 # Security and safe operation
 
-Lucent is a local-first presentation app. The current downloads are previews, not a security certification. Keep the operating system, browser and Lucent updated, and rehearse your exact display setup before a service.
+Lucent is a local-first presentation app. Passing Lucent’s automated checks is not a security certification. Keep the operating system, browser and Lucent updated, and rehearse your exact display setup before a service.
 
 ## Your library and network
 

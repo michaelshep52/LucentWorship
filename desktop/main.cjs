@@ -1,11 +1,12 @@
 const {createNativeAudienceBridge}=require('./native-audience.cjs');
 const {hubOrigin,createReceiverGrant,receiverRequestAllowed,navigationAllowed}=require('./renderer-policy.cjs');
 const {createNativeChromecast}=require('./native-chromecast.cjs');
-const {createNativeAirPlay}=require('./native-airplay.cjs');
+const {createNativeAirPlay,createDiagnosticLog}=require('./native-airplay.cjs');
 const {ensurePhoneIdentity,trustDownloadHandler,privateIP}=require('./secure-phone.cjs');
 const {systemDisplayURL,chromeLaunch,browserCastURL}=require('./display-connections.cjs');
 const {execFile,spawn}=require('node:child_process');
-const { app, BrowserWindow, dialog, session, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, dialog, session, ipcMain, screen, shell, powerSaveBlocker } = require('electron');
+const {createKeepAwake}=require('./keep-awake.cjs');
 const path = require('node:path');
 const { startLocalServer } = require('./server.cjs');
 const {createHub,hubHttpHandler,sanitizeAudienceFrame}=require('./hub.cjs');
@@ -24,7 +25,7 @@ let updateHealth=null,updateStartupError=null,updateBusy=false;
 if(app.isPackaged)try{const fs=require('node:fs');updateHealth=updateStartup({base:fs.existsSync(updateBase)?fs.realpathSync(updateBase):updateBase,installed:fs.realpathSync(installedRoot(process.execPath,process.platform)),profile:fs.existsSync(app.getPath('userData'))?fs.realpathSync(app.getPath('userData')):app.getPath('userData'),version:app.getVersion()});}catch(error){updateStartupError=error;}
 const requestedTestOffset=Number(process.env.LUCENT_TEST_PORT_OFFSET||0),testOffset=process.env.LUCENT_TEST_PROFILE&&Number.isInteger(requestedTestOffset)&&requestedTestOffset>=0&&requestedTestOffset<=1000?requestedTestOffset:0;
 const appPort=47831+testOffset,phonePort=47833+testOffset,setupPort=47832+testOffset,castPort=47835+testOffset;
-let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay, chromecast; let lanEnabled=false,lanError='',rememberPhoneAccess=false; const outputWindows=new Map();
+let operator, server, lanServer, trustServer, phoneIdentity, hub, createOperator, assistant, airplay, chromecast; let lanEnabled=false,lanError='',rememberPhoneAccess=false,keepAwake=null; const outputWindows=new Map();
 if(updateStartupError){dialog.showErrorBox('Lucent update',updateStartupError.message);app.exit(1);}
 else if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -106,6 +107,7 @@ else {
       }catch{return {error:'Hub connection failed. Check the address, pairing and network.',status:503};}
     });
     const updateBlocked=()=>Boolean(updateBusy||hub?.isLive()||nativeAudience.isLive());
+    keepAwake=createKeepAwake({blocker:powerSaveBlocker,isNeeded:()=>Boolean(hub?.isLive()||nativeAudience.isLive()||outputWindows.size>0||['preparing','ready'].includes(airplay?.status().state)||['preparing','ready'].includes(chromecast?.status().state))});
     const updates=createUpdateChecker({directory:app.getPath('userData'),currentVersion:app.getVersion(),platform:process.platform,arch:process.arch,isLive:updateBlocked,openExternal:url=>shell.openExternal(url),automaticAllowed:!process.env.LUCENT_TEST_PROFILE});
     const updater=createUpdateInstaller({base:updateBase,profile:app.getPath('userData'),installed:installedRoot(process.execPath,process.platform),helper:path.join(process.resourcesPath,'native-cast',process.platform==='win32'?'LucentCast.exe':'LucentCast'),helperSHA256:app.isPackaged?require('./update-helper.json').sha256:null,version:app.getVersion(),isBlocked:updateBlocked,quit:()=>app.quit()});
     const updateStatus=()=>({...updates.status(),installation:updater.status()});
@@ -118,6 +120,8 @@ else {
       helper:path.join(app.isPackaged?process.resourcesPath:path.join(__dirname,'../release/native'),'Lucent Native.app/Contents/MacOS/LucentNative'),
       root:path.join(__dirname,'dist'),port:47834+testOffset,networks:()=>networkAddresses(os.networkInterfaces(),47834+testOffset),
       onDiagnostic:process.env.LUCENT_TEST_PROFILE?value=>{globalThis.nativeCastTestDiagnostic=value;}:null,
+      // Sanitized route/stream evidence only. Kept outside the library profile.
+      onEvent:createDiagnosticLog(path.join(process.env.LUCENT_TEST_PROFILE?path.join(app.getPath('userData'),'logs'):app.getPath('logs'),'airplay-diagnostics.jsonl')),
       onFocusOperator:()=>{if(operator&&!operator.isDestroyed()){operator.show();operator.focus();}else createOperator?.();},
       createCredentials:credential=>hub.createNativeViewerKeys(credential),revokeCredentials:keys=>hub.revokeNativeViewerKeys(keys),
       createRenderer:async(role,key,onPaint,onCrash)=>{
@@ -182,5 +186,5 @@ else {
   app.on('window-all-closed', () => {if(!lanEnabled)app.quit();});
   app.on('activate',()=>{if(!operator&&createOperator)createOperator();});
   let finishingQuit=false;app.on('before-quit',event=>{if(!finishingQuit&&(airplay||chromecast)){event.preventDefault();finishingQuit=true;Promise.all([airplay?.stop(),chromecast?.stop()]).finally(()=>app.quit());}});
-  app.on('will-quit', () => {assistant?.stop();server?.close();lanServer?.close();trustServer?.close();hub?.close();});
+  app.on('will-quit', () => {keepAwake?.stop();assistant?.stop();server?.close();lanServer?.close();trustServer?.close();hub?.close();});
 }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-13T01:58:34.952Z",
+  "date": "2026-12-16T01:53:26.585Z",
   "status": "passed",
   "results": [
     "desktop secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
