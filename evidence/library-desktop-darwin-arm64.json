@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-16T15:48:18.077Z",
+  "date": "2026-12-16T19:04:02.226Z",
   "status": "passed",
-  "executablePath": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-installed-rehearsal-zcF5ym/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
+  "executablePath": "/var/folders/xr/kpdhcgnn67j_0cgp1qn_k8gw0000gn/T/lucent-installed-rehearsal-kNSO8A/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local",
   "results": [
     "Packaged app starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open",
     "A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3",

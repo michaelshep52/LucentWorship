@@ -140,3 +140,13 @@ test('the playlist lists upcoming segments, a request for one waits until it is 
   const beyond=await request('segment-40.m4s');assert.equal(beyond.status,404);assert.ok(beyond.ms<200);const expired=await request('segment-2.m4s');assert.equal(expired.status,404);assert.ok(expired.ms<200);
  }finally{await rm(directory,{recursive:true,force:true});}
 });
+test('a playlist that has stopped growing drops the look-ahead for the rest of the session',async()=>{
+ const {utimes}=await import('node:fs/promises');const {aheadPlaylist}=require('../desktop/native-airplay.cjs');
+ const base='#EXTM3U\n#EXTINF:0.500000,\nsegment-8.m4s\n',directory=await mkdtemp(join(tmpdir(),'lucent-airplay-behind-'));try{
+  await writeFile(join(directory,'live.m3u8'),base);const capability='c'.repeat(64),stream={directory,role:'audience',ahead:6,segmentSeconds:0.5},handler=streamHandler(new Map([[capability,stream]]));
+  const playlist=async()=>{const res=new PassThrough();let body='';res.writeHead=()=>res;res.setHeader=()=>{};res.on('data',chunk=>{body+=chunk;});await handler({method:'GET',headers:{},socket:{remoteAddress:'192.168.1.80',localAddress:'192.168.1.51'}},res,new URL('http://192.168.1.51/cast/'+capability+'/live.m3u8'));await new Promise(resolve=>res.on('end',resolve));return body;};
+  assert.equal(await playlist(),aheadPlaylist(base,6));assert.equal(stream.ahead,6);
+  const stale=new Date(Date.now()-5000);await utimes(join(directory,'live.m3u8'),stale,stale);assert.equal(await playlist(),base);assert.equal(stream.ahead,0);
+  await writeFile(join(directory,'live.m3u8'),base);assert.equal(await playlist(),base);
+ }finally{await rm(directory,{recursive:true,force:true});}
+});
