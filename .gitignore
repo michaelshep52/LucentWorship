@@ -32,3 +32,8 @@ dist-ssr
 
 /release
 /evidence/*.png
+
+# Private local configuration must never enter a source release.
+.env.*
+!.env.example
+/security-private/

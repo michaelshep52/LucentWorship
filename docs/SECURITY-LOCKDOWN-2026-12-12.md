@@ -1,0 +1,46 @@
+# Security hardening · December 12, 2026
+
+Preview.13 remains on `codex/google-export-imports-20261206`, based on `fd1f9f0e1e2bf7645c5e096bbe656f02cb0a2096`. No publication, push, main merge, deployment or live-backend operation was performed. This is a bounded engineering review and verified hardening, not an independent penetration test or a claim that Lucent is unhackable.
+
+## Reproduced and fixed
+
+- **Plaintext network connections:** an older hub path accepted remote HTTP addresses. Browser and native clients now refuse them before transmitting pairing codes, credentials or library data. The API independently refuses plaintext LAN commands before reading their body. Native phone setup remains HTTPS with device trust enrollment. Local loopback operation still needs no internet.
+- **Display-status impersonation:** two different display credentials using the same viewer name overwrote one another's monitoring record. Records are now bound to both credential and viewer identity. Lyrics and chord receivers cannot replace each other's status.
+- **Stale cue acknowledgements:** a receiver acknowledging any earlier sequence could stay marked current after the cue changed. Status now requires acknowledgement of the current role's cue. Identical heartbeats and a progressing video clock retain a valid acknowledgement, avoiding false warnings; changed lyrics, styling, blanking or cue identity require a fresh one. Monitoring remains receiver-reported telemetry, not physical-screen proof.
+- **Slow connections:** partial HTTP headers and unfinished TLS handshakes now have explicit idle/handshake bounds. Real sockets were left unfinished; they closed and healthy requests continued working. Parsed hub bodies retain their own deadlines; completed local-model requests are allowed to await their bounded response. A response delayed beyond the idle window still succeeds, and actual model inference through the HTTPS phone endpoint is rehearsed. The browser hub client uses the same bounded 190-second inference allowance as the existing assistant UI.
+
+For self-hosted HTTPS reverse proxies, forwarding headers have no authority by default. Administrators must explicitly list exact proxy source IPs and isolate the backend. Spoofed, ambiguous and downgraded forwarding is rejected. The default Docker loopback publication has a narrow bridge exception only when every allowed Host is loopback; the LAN override requires TLS or a configured HTTPS proxy. See [self-hosting setup](SECURE-SELF-HOSTING.md). No live container was changed.
+
+## Hardened downloads
+
+The package now disables Run-as-Node, Node environment options/extra-CA overrides, main-process inspection and extra `file://` privileges. It only loads the packaged application archive. Embedded ASAR validation is enabled on macOS/Windows; Linux does not support that Electron feature. Every current fuse is explicitly configured, unknown new fuses fail the build, and download verification/staging also checks the values. Cookie encryption remains off: Lucent uses no cookies, this would not encrypt its library, and unsigned Mac apps can encounter Keychain issues.
+
+The actual fused Mac candidate was tested with injected Node options, Run-as-Node, a main inspector flag and an untrusted extra CA. None granted the requested capability. A disposable copy's startup code was replaced with valid JavaScript that would write a marker. The app reported an ASAR integrity mismatch and exited without creating the marker or opening a library/network listener. This protects against partial tampering; an attacker able to replace the entire unsigned application is a different threat.
+
+Final tested application archive SHA-256: `3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5`.
+
+The runtime stays on [Electron 45.7.0](https://releases.electronjs.org/release/v45.7.0) with the verified Go 1.27.5 Cast helper. The fuse configuration follows [Electron's fuse guidance](https://www.electronjs.org/docs/latest/tutorial/fuses) and [archive-integrity requirements](https://www.electronjs.org/docs/latest/tutorial/asar-integrity). Official `@electron/fuses` 2.1.3 is exact-pinned as a build dependency. Current npm audit reports zero known advisories; Go source/symbol scanning with govulncheck 1.11.0 reports zero findings. Release source checks now fail on advisories at any severity and run the pinned Go scanner. These CI changes have not been pushed or run on GitHub.
+
+## Verification
+
+- **353 tests passed**, zero failed/skipped. Typecheck, lint and production build passed; 22 offline shell files verified. Native Go tests passed.
+- **Browser security rehearsal:** seven scenarios passed, including first offline ZIP restore after server stop, hostile archive rejection, no populated-library overwrite, safe Undo, separate audience privacy/recovery, archive/restore, and a 1,501-song library.
+- **Actual fused Mac package:** launch/environment and trust refusal; visible AI tools and saved offline media; isolated audience, Next/Blank and privilege denial; verified HTTPS pairing/read-only roles/controller revocation; quit/relaunch; altered-startup-code rejection. This rehearsal uses renderer CDP in a temporary synthetic profile with the main inspector disabled.
+- **Deeper native regressions:** six sandbox/audience/IPC/revocation/relaunch scenarios, nine native Cast video/recovery scenarios, and twelve secure-phone/native AirPlay pipeline scenarios. Cast control channels were simulated; H.264 video was genuinely encoded/decoded and native AVPlayers loaded the feeds.
+- **Actual bundled AI:** editable saved song/chart, exact bundled Scripture, countdown/welcome, full service with motion/picture/video, live-use refusal, original retention and quit/relaunch. Only synthetic music/media and the bundled public-domain Bible were used.
+
+Tests requiring Playwright's main-process driver use a private temporary app copy with only that copy's inspector fuse enabled. The source download stays unchanged; the actual fused-package check is separate. See [test adapter details](TECHNICAL-NOTES.md). Machine-readable results are under `evidence/security-lockdown-*.json` and the corresponding native/AI evidence files; logs are ignored under `release/security-lockdown-*`. Synthetic audience screenshot: `evidence/security-lockdown-audience-1080p.png`.
+
+The initial copy/signing rehearsal exposed Finder metadata being automatically added by the synced build folder. Finalization now signs a clean private build copy outside that folder and verifies the copied-back fuse settings. No OS security setting was disabled. A concurrent tamper launch exceeded a 30-second harness window without a result; it was not counted as a pass. The isolated check observed integrity rejection and self-exit, and the complete fused rehearsal uses a bounded 60-second window for that check.
+
+## Data preservation and use
+
+**Preview.13 is installed on the Apple Silicon Mac.** A fresh verified private cold backup preceded installation. All **1,299 document rows, 184 stored media records and their bytes, four saved preference values, display layout, update preference, and hub credentials/settings/documents/media are unchanged** after opening the updated app. Active content remains 277 songs, 166 services, 38 presentations and 662 original restore points. Light mode, two displays, pairing and the visible song AI/model status were confirmed in the normal UI. No song repair, reimport, generation, credential rotation or library migration was performed on the user's actual data.
+
+The verified backup and retained `previous-installed.app` are under `~/Library/Application Support/Lucent Import Backups/security-lockdown-20261212T204017Z`; keep them private. To roll back, quit Lucent and restore that previous app. No data migration is required. [Installation and comparison evidence](../evidence/security-lockdown-installation.json) includes the package checksum. The local ZIP is `release/Lucent-0.1.0-preview.13-macOS-Apple-Silicon.zip`; ZIP integrity, key runtime files and 32 portable internal symlinks were checked. No new Windows/Linux/Intel-Mac download or final DMG was produced here.
+
+Open Applications → Lucent Worship Local. AI builders remain visible in all four content areas and their editors. For phone control, use Connect devices and the HTTPS address; approve only the host certificate whose fingerprint matches Lucent. Use read-only display capabilities for outputs and revoke lost controllers in the host's access management. Keep optional phone access off when unused.
+
+## Remaining boundaries
+
+Physical Chromecast/Apple TV/TV/projector behavior, phone-in-hand enrollment, venue Wi-Fi/latency, OS restart and this version's other OS builds remain separate checks. Docker runtime behavior was not exercised here. Native Cast/AirPlay video uses scoped HTTP feeds on a private LAN; operator APIs stay separate and encrypted. The app does not encrypt the library at rest, is not notarized, and cannot protect a computer already compromised by malware or authenticate a replacement unsigned bundle. Use a protected device and trusted network; keep security updates current. No legacy Supabase SQL or deployed backend was audited or changed in this work.

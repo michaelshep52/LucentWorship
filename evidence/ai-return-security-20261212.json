@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-12T17:27:00.963Z",
+  "electron": "45.7.0",
+  "npm": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 386,
+      "dev": 336,
+      "optional": 64,
+      "peer": 1,
+      "peerOptional": 0,
+      "total": 734
+    }
+  },
+  "go": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.11.0",
+    "db": "https://vuln.go.dev",
+    "db_last_modified": "2026-12-11T21:51:05Z",
+    "go_version": "go1.27.5",
+    "scan_level": "symbol",
+    "scan_mode": "source",
+    "findings": []
+  },
+  "status": "passed",
+  "sources": [
+    "https://releases.electronjs.org/release/v45.7.0",
+    "https://go.dev/doc/devel/release#go1.27.5",
+    "https://go.dev/dl/?mode=json"
+  ],
+  "limits": [
+    "Advisory scans do not establish that an application has no vulnerabilities."
+  ]
+}

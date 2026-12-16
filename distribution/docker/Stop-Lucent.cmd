@@ -7,7 +7,7 @@ setlocal EnableDelayedExpansion
 echo(!LUCENT_DOCKER_ENDPOINT!| findstr /B /C:"npipe://" /C:"unix://" /C:"tcp://127.0.0.1:" /C:"tcp://localhost:" >nul
 if errorlevel 1 (endlocal & goto remote)
 endlocal
-docker compose -p lucent -f compose.yaml -f compose.lan.yaml stop
+docker compose -p lucent -f compose.yaml stop
 echo Lucent stopped. Saved services and pairing remain in the data volume.
 pause
 

@@ -1,5 +1,7 @@
 # Download and start Lucent
 
+**Windows church rehearsal:** use the newer [preview.4 Windows beta](https://github.com/michaelshep52/LucentWorship/releases/tag/v0.1.0-preview.4) and its [short setup guide](CHURCH-BETA.md). It includes secure phone setup and a demo service. Preview.4 includes the native Chromecast picker, with lyrics on 1 + 2 and chords on 3. Real receiver compatibility, buffered timing and phone-in-hand use still need venue verification. The platform table below is the older preview.1 release.
+
 Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/LucentWorship/releases). Expand **Assets**. Do not choose GitHub’s automatically generated **Source code** archives unless you want to build it yourself.
 
 ## Choose your download
@@ -17,7 +19,7 @@ Get the packaged app from [GitHub Releases](https://github.com/michaelshep52/Luc
 
 On Mac, **Apple menu → About This Mac** shows Chip or Processor. On Windows, **Settings → System → About → System type** identifies x64 or ARM64. Choose the native processor version.
 
-These OS minimums follow the [bundled Electron runtime’s platform support](https://github.com/electron/electron/blob/v45.5.0/README.md#platform-support); they are not proof of testing every OS revision. Windows 7/8, macOS 12 and earlier, 32-bit PCs, 32-bit Raspberry Pi OS and native iOS/Android installation are not supported by these desktop packages. Use a supported browser as a controller where possible. Do not downgrade to an insecure runtime just to support an old OS.
+These OS minimums follow the [bundled Electron runtime’s platform support](https://github.com/electron/electron/blob/v45.7.0/README.md#platform-support); they are not proof of testing every OS revision. Windows 7/8, macOS 12 and earlier, 32-bit PCs, 32-bit Raspberry Pi OS and native iOS/Android installation are not supported by these desktop packages. Use a supported browser as a controller where possible. Do not downgrade to an insecure runtime just to support an old OS.
 
 ## Open the app
 
@@ -45,10 +47,10 @@ Standalone browser use requires **Prepare offline launch** on localhost/HTTPS an
 
 Only the Apple Silicon Mac package includes the tested local model. Songs, exact Scripture lookup, editing, countdowns, backgrounds and presentation work without inference on the other packages. A paired phone uses its host’s available assistant. Smaller-memory machines can skip AI and use the direct builders. AI can misinterpret a request: review content and song matches before saving, and rehearse before showing it live.
 
-## Preview verification and remaining checks
+## Verification and remaining checks
 
 Release automation is designed to publish only after source tests, production build, an offline browser service rehearsal, and packaged-service save/restore/live-output/relaunch rehearsals on each listed desktop CPU/OS runner pass. Docker health/launch is tested separately on AMD64 and ARM64 (ARM64 under emulation). Download the `verification-*.json` assets for the exact runner results and source commit. CI uses a virtual display; its Linux test disables the sandbox only inside that disposable CI test, not in the distributed app.
 
 The Apple Silicon local model also has prior actual-model rehearsals. Current cross-platform package checks do not test inference on platforms without a model. Physical TVs/projectors, multiple adapters, real casting, physical phone Wi-Fi, device restart and every older supported OS version still need tests. Docker start/stop launchers also need manual Windows testing. Rehearse on the actual setup before a live service.
 
-`SHA256SUMS.txt` contains checksums for the app archives. Compare with `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE -Algorithm SHA256` in Windows PowerShell. Checksums detect incomplete/corrupt downloads; they do not substitute for OS code signing. Desktop update notifications check GitHub when online and offer the correct OS/processor download. Choose Download update, Keep current version or Not now; disable online checks in Updates if preferred. Checks fail quietly offline and are blocked during live presentation. Downloads and installation require your action: back up, quit the old app and install/extract the new version manually. No automatic binary replacement is included. Docker users download the new bundle and retain their existing data volume. Phone/tablet clients use their host’s version; refresh after the host is upgraded.
+`SHA256SUMS.txt` contains checksums for the app archives. Compare with `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE -Algorithm SHA256` in Windows PowerShell. Checksums detect incomplete/corrupt downloads; they do not substitute for OS code signing. Desktop update notifications check GitHub when online and offer the correct OS/processor download. Choose Download update, Keep current version or Not now; disable online checks in Updates if preferred. Checks fail quietly offline and are blocked during live presentation. In this development branch, verified Mac/Windows archives support **Download update → Install and restart**. Lucent makes a cold recovery copy, keeps the saved library in place and checks startup; each supported platform must pass its native upgrade rehearsal before publication. Linux, older builds and releases without a verified archive use a manual download. [Update and recovery details](AUTOMATIC-UPDATES.md). Docker users download the new bundle and retain their existing data volume. Phone/tablet clients use their host’s version; refresh after the host is upgraded.

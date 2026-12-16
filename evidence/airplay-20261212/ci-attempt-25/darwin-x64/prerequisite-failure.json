@@ -1,0 +1,26 @@
+{
+  "status": "blocked-before-candidate-rehearsal",
+  "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+  "runID": 49064005835,
+  "platform": "darwin-x64",
+  "step": "Install checksum-pinned Intel Mac video verifier",
+  "attempts": [
+    {
+      "attempt": 1,
+      "jobID": 150923220322,
+      "artifactID": 16654753641,
+      "error": "HTTP 429 downloading the pinned FFmpeg verifier"
+    },
+    {
+      "attempt": 2,
+      "jobID": 150926933805,
+      "artifactID": 16655987053,
+      "error": "HTTP 429 downloading the pinned FFmpeg verifier",
+      "observedAtUTC": "2026-12-13T04:18:33Z",
+      "artifactSHA256": "6ebe9a6879b5954980d357d36012e87c66f67a82202544abdae0f43373b6b53b"
+    }
+  ],
+  "pinSHA256": "9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a",
+  "checksumCheckKept": true,
+  "note": "No candidate Intel native-player, security, service or update report was produced. The retained assistant report belongs to the older-version fixture and is not a candidate platform pass."
+}

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-12T20:56:32.247Z",
+  "status": "passed",
+  "version": "0.1.0-preview.13",
+  "results": [
+    "The final Mac operator remains sandboxed with context isolation, no renderer Node and denied device permissions",
+    "Actual native audience has separate in-memory storage, no operator secret or library documents, and receives only clean current lyrics plus the assigned checksum-verified background",
+    "Audience cannot navigate into the editor, recursively open windows, invoke operator controls, publish its own slides or read another background",
+    "Scoped audience transport preserves Next, Previous, Blank, disconnect/reopen with media and fail-to-black when leaving the presenter",
+    "Controller revocation still works; real native receiver IPC is pinned to its assigned hub and read-only credential, makes zero requests to an unrelated local server and cannot become an editor",
+    "After native quit/relaunch the saved service and background still play through an isolated audience with the remembered three-display layout"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "unrelatedServerRequests": 0,
+  "appAsarSha256": "3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5",
+  "limits": [
+    "Separate synthetic profile only; user library not accessed.",
+    "No real receiver casting, phone certificate enrollment, other OS or independent penetration test is established."
+  ]
+}

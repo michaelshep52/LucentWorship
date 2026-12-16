@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "date": "2026-12-08T01:27:04.875Z",
+  "model": "Bundled Qwen2.5 1.5B Q4_K_M, CPU",
+  "checks": [
+    {
+      "candidates": 2,
+      "approved": 2,
+      "promptBytes": 691
+    },
+    {
+      "candidates": 8,
+      "approved": 8,
+      "promptBytes": 1543
+    }
+  ],
+  "noMusicOrPathsInPrompt": true
+}

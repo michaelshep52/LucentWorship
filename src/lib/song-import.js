@@ -10,11 +10,11 @@ const SECTION_NAME_MAP = {
   prechorus: "pre-chorus",
 };
 
-const SECTION_HEADER_REGEX = /^(?:\[\s*)?(verse|chorus|bridge|tag|intro|outro|interlude|pre-chorus|prechorus)(?:\s+([a-z0-9]+))?(?:\s*\])?(?:\s*:)?(?:\s+\|?.*)?$/i;
-const CHORD_TOKEN_REGEX = /^[A-G](?:#|b)?(?:m|maj|min|sus|add|dim|aug)?(?:[0-9]{0,2})?(?:\/[A-G](?:#|b)?)?$/i;
+const SECTION_HEADER_REGEX = /^(?:\[[ \t]{0,8})?(verse|chorus|bridge|tag|intro|outro|interlude|pre-chorus|prechorus)(?:[ \t]{0,8}([0-9]{1,3}|[a-z]))?(?:[ \t]{0,8}\])?(?:[ \t]{0,8}:)?(?:[ \t]{0,8}(\([^()\r\n]{0,60}\)|\|[^\r\n]{0,100}))?$/i;
+const CHORD_TOKEN_REGEX = /^[A-G](?:#|b|♯|♭)?(?:maj|min|m|sus|add|dim|aug|no|Δ|ø|°|\+|-)?(?:[0-9]{1,2})?(?:(?:sus|add|no|[#b])[0-9]{1,2})*(?:\([^()\s]{1,16}\))?(?:\/[0-9]{1,2})?(?:\/[A-G](?:#|b|♯|♭)?)?$/i;
 
 function normalizeText(text) {
-  return text.replace(/\r/g, "").replace(/\u00a0/g, " ").trim();
+  return text.replace(/\r/g, "").replace(/\u00a0/g, " ").replace(/^(?:[ \t]*\n)+/, '').trimEnd();
 }
 
 function titleFromFileName(fileName) {
@@ -27,34 +27,36 @@ function titleFromFileName(fileName) {
 
 function cleanupSectionLyrics(text) {
   return text
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/^(?:[ \t]*\n)+/, "").trimEnd();
 }
 
 function isChordToken(token) {
-  const cleaned = token.replace(/^[([{'"`]+|[)\]}",.:;!?'"`]+$/g, "");
-  if (!cleaned) return false;
+  let cleaned = token.replace(/^[\[{'"`]+|[\]}",.:;!?'"`]+$/g, "");
+  if (cleaned.startsWith('(') && cleaned.endsWith(')')) cleaned = cleaned.slice(1, -1);
+  if (!cleaned || cleaned.length > 64) return false;
+  if (/^N\.?C\.?$/i.test(cleaned)) return true;
   return CHORD_TOKEN_REGEX.test(cleaned);
 }
 
 function isChordLine(line) {
-  const tokens = line.split(/\s+/).filter(Boolean);
+  const tokens = line.replace(/\|:?|:\|/g, ' ').split(/\s+/).filter(Boolean).filter(token => !/^\(?x\d+\)?$/i.test(token));
   if (tokens.length === 0) return false;
   return tokens.every(isChordToken);
 }
 
 function stripInlineChordMarkers(line) {
   return line
-    .replace(/\[([^\]]+)\]/g, (match, chord) => (isChordToken(chord.trim()) ? "" : match))
-    .replace(/\(([A-G][^)]*)\)/gi, (match, chord) => (isChordToken(chord.trim()) ? "" : match))
+    .replace(/\[([^\[\]\r\n]{1,64})\]/g, (match, chord) => (isChordToken(chord.trim()) ? "" : match))
+    .replace(/\(([A-G][^()\r\n]{0,63})\)/gi, (match, chord) => (isChordToken(chord.trim()) ? "" : match))
     .replace(/\s{2,}/g, " ")
     .trimEnd();
 }
 
-function stripChordsFromLyrics(text) {
+export function stripChordsFromLyrics(text) {
   return cleanupSectionLyrics(
     text
       .split("\n")
+      .map(line => line.replace(/\{[^{}\r\n]{0,2000}\}/g, ''))
       .filter((line) => !isChordLine(line.trim()))
       .map((line) => stripInlineChordMarkers(line))
       .join("\n")
@@ -80,16 +82,18 @@ function parseMetadataLine(line, metadata) {
 }
 
 function parseSectionHeader(line) {
+  if(line.length>200)return null;
   const match = line.match(SECTION_HEADER_REGEX);
   if (!match) return null;
 
-  const [, rawType, suffix] = match;
+  const [, rawType, suffix, annotation] = match;
   const type = SECTION_NAME_MAP[rawType.toLowerCase()];
   if (!type) return null;
 
   return {
     type,
     suffix: suffix || "",
+    ...(annotation?{label:line}:{}),
   };
 }
 
@@ -131,7 +135,9 @@ function buildSections(rawSections) {
 }
 
 export function parseSongContent(text, fileName = "Imported Song.txt") {
-  const normalized = normalizeText(text);
+  const normalized = normalizeText(text).replace(/\{(title|t|artist|subtitle|st|key|tempo):([^{}\r\n]{1,400})\}/gi, (_all, key, value) => `${({ t: 'Title', st: 'Artist', subtitle: 'Artist' })[key.toLowerCase()] || key}: ${value.trim()}`)
+    .replace(/\{(?:start_of_chorus|soc)\}/gi, 'Chorus').replace(/\{(?:start_of_verse|sov)(?::([^{}\r\n]{1,200}))?\}/gi, (_all, label) => label?.trim() || 'Verse')
+    .replace(/\{(?:end_of_chorus|eoc|end_of_verse|eov)\}/gi, '');
   const lines = normalized.split("\n");
   const metadata = { tags: [] };
   const rawSections = [];
@@ -153,7 +159,7 @@ export function parseSongContent(text, fileName = "Imported Song.txt") {
 
     const sectionHeader = parseSectionHeader(line);
 
-    if (!titleCaptured && !currentSection && !sectionHeader) {
+    if (!titleCaptured && !currentSection && !sectionHeader && !isChordLine(line)) {
       metadata.title = metadata.title || line;
       titleCaptured = true;
       continue;
@@ -212,10 +218,8 @@ export async function parseSongFile(file) {
   let text = "";
 
   if (lowerName.endsWith(".docx")) {
-    const { default: mammoth } = await import("mammoth");
-    const arrayBuffer = await file.arrayBuffer();
-    const result = await mammoth.extractRawText({ arrayBuffer });
-    text = result.value;
+    const { inspectOfficeSongFile } = await import('./office-song-import.js');
+    return (await inspectOfficeSongFile(file)).song;
   } else {
     text = await file.text();
   }
@@ -229,19 +233,6 @@ function extractGoogleDocId(url) {
 }
 
 export async function parseGoogleDoc(url) {
-  const docId = extractGoogleDocId(url);
-
-  if (!docId) {
-    throw new Error("Invalid Google Docs link.");
-  }
-
-  const exportUrl = `https://docs.google.com/document/d/${docId}/export?format=txt`;
-  const response = await fetch(exportUrl);
-
-  if (!response.ok) {
-    throw new Error("Google Doc could not be fetched. Make sure link sharing is enabled.");
-  }
-
-  const text = await response.text();
-  return parseSongContent(text, `GoogleDoc-${docId}.txt`);
+  if (!extractGoogleDocId(url)) throw new Error('Invalid Google Docs link.');
+  throw new Error('Private Google selection is not configured. In Google Docs, choose File → Download → Microsoft Word (.docx), then import the file in Songs. You do not need to change sharing permissions.');
 }

@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "version": "0.1.0-preview.15",
+  "appAsarSha256": "65fb50bd50148536ad4ae02cff7e2f4951dbb52cea7b7075d0614b938298eaaa",
+  "profileUnchangedDuringInstall": true,
+  "previousAppRetained": true,
+  "coldBackupVerified": true
+}

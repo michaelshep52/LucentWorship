@@ -1,0 +1,98 @@
+{
+  "version": "0.1.0-preview.4",
+  "sourceCommit": "65c5b16b2cedbe3d53427939d5108969ddb652e0",
+  "platform": "win32",
+  "arch": "arm64",
+  "node": "v24.22.3",
+  "os": "Windows",
+  "osRelease": "10.0.26200",
+  "osVersion": "Windows 11 Enterprise",
+  "nativeServiceRehearsal": {
+    "date": "2026-12-06T14:29:32.598Z",
+    "status": "passed",
+    "executablePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\lucent-download-rehearsal-nDDsLz\\Lucent Worship Local-win32-arm64\\Lucent Worship Local.exe",
+    "results": [
+      "Packaged app starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open",
+      "A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3",
+      "Two-display setup still works with the new content libraries; shared blank/show retains the cue and no third screen is required",
+      "App quit/relaunch returns to saved history, retains countdown settings and can rehearse the service on a separate local audience"
+    ],
+    "limits": [
+      "Disposable profile and original synthetic fixtures.",
+      "Automated native windows only; physical displays/casting/phone/OS reboot unverified."
+    ]
+  },
+  "secureNative": null,
+  "securePhone": {
+    "date": "2026-12-06T14:29:44.056Z",
+    "validationVersion": 1,
+    "status": "passed",
+    "appVersion": "0.1.0-preview.4",
+    "appAsarSha256": "9b5eb8b18c0894d3c470d2c446d57afba57ebcdae48c2058f739c39528ebe8cd",
+    "sourceCommit": "65c5b16b2cedbe3d53427939d5108969ddb652e0",
+    "results": [
+      "Extracted app serves verified HTTPS and rejects an untrusted certificate chain",
+      "Plain HTTP setup cannot serve the operator library or accept control requests",
+      "HTTPS refuses legacy HTTP-era credentials while retaining the host pairing",
+      "New HTTPS phone pairs successfully; read-only display keys cannot access the library",
+      "HTTPS controller drives two matching lyric tabs and one separate chord tab with local moving backgrounds",
+      "One shared blank/show affects all three read-only browser outputs",
+      "Host revocation immediately removes the paired phone’s control access",
+      "Turning off phone access closes incomplete active TLS requests promptly",
+      "Quit/relaunch retains the trust root and host pairing; revoked phones remain revoked"
+    ],
+    "errors": [],
+    "limits": [
+      "Disposable synthetic profile and automated Chromium receivers, not physical Chromecast playback.",
+      "No physical phone trust enrollment, venue firewall or Wi-Fi verification."
+    ]
+  },
+  "nativeCast": {
+    "date": "2026-12-06T14:30:08.385Z",
+    "status": "passed",
+    "validationVersion": 2,
+    "sourceCommit": "65c5b16b2cedbe3d53427939d5108969ddb652e0",
+    "appVersion": "0.1.0-preview.4",
+    "appAsarSha256": "9b5eb8b18c0894d3c470d2c446d57afba57ebcdae48c2058f739c39528ebe8cd",
+    "helperSha256": "9dafc8983eab7328c840c1e71e508b49aa9bf96c5e200d2f7abe55d3dd390d5b",
+    "encodedPixelsVerified": true,
+    "pixels": [
+      {
+        "role": "audience",
+        "firstPixel": [
+          16,
+          35,
+          51
+        ],
+        "whitePixels": 3577
+      },
+      {
+        "role": "aux",
+        "firstPixel": [
+          35,
+          52,
+          16
+        ],
+        "whitePixels": 3621
+      }
+    ],
+    "results": [
+      "Built-in picker assigns two lyric receivers and one chord receiver without opening Chrome; two scoped encoders do not count as physical acknowledgments",
+      "Bundled WebCodecs produces real H.264/fMP4 HLS with independently decoded lyric/chord colors and visible text",
+      "One controller blanks and restores both native video renderers while their roles remain separate",
+      "A receiver disconnect leaves the other two running; explicit reconnect restores only its assigned role",
+      "A frozen renderer stops native outputs independently of receiver RPCs and permits a clean restart",
+      "Host network loss stops native outputs; restoring the network permits explicit receiver restart",
+      "Disconnect closes encoders and scoped video service while retaining receiver choices",
+      "A receiver identity refusal rolls back partial startup instead of leaving a half-connected setup",
+      "One- and two-display setups omit chord encoders and share the lyric feed"
+    ],
+    "limits": [
+      "Real packaged renderer/encoder/HLS; receiver control channels simulated.",
+      "Factory authentication separately tested with synthetic PKI; no physical Chromecast or genuine factory device was selected.",
+      "Buffered Cast playback, real receiver CORS, launch/internet requirements and latency need hardware verification."
+    ]
+  },
+  "modelSmoke": null,
+  "assistantIncluded": false
+}

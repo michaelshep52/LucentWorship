@@ -1,0 +1,7 @@
+import {importedTitleKey} from './local-library/song-export-import.js';
+export const MAX_BULK_FILES=1000;
+export function bulkTitleKey(title){return importedTitleKey(title.replace(/(?:\s*[-_–—]\s*|\s+|\s*\()(?:lyrics?|chords?|chord chart|lyric deck)\)?$/i,''));}
+export function importedSourceMatches(rows,sha256){if(!sha256)return [];return rows.filter(row=>Array.isArray(row.document.import_sources)&&row.document.import_sources.some(source=>source?.sha256===sha256));}
+export function importedSourceMatch(rows,sha256){const matches=importedSourceMatches(rows,sha256);return matches.length===1?matches[0]:null;}
+/** Suggestions never mutate a song. Duplicate bytes count once; ambiguous groups are never paired. */
+export function bulkPairSuggestions(entries){const groups=new Map();for(const entry of entries){if(!entry.title||!entry.sha256||entry.duplicateOf||['error','pending','skipped','scanning'].includes(entry.status))continue;const key=bulkTitleKey(entry.title);if(!key)continue;const group=groups.get(key)||[];if(!group.some(item=>item.sha256===entry.sha256))group.push(entry);groups.set(key,group);}const pairs=[],ambiguous=[];for(const[key,group]of groups){const charts=group.filter(entry=>entry.kind==='chart'),decks=group.filter(entry=>entry.kind==='deck');if(charts.length===1&&decks.length===1)pairs.push({id:charts[0].id+':'+decks[0].id+':'+charts[0].sha256+':'+decks[0].sha256,key,chart:charts[0],deck:decks[0]});else if(charts.length&&decks.length)ambiguous.push({key,entries:group});}return{pairs,ambiguous};}

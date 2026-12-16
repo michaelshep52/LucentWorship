@@ -8,10 +8,19 @@ import {normalizeAudienceStyle} from '../src/lib/audience-style.js';
 import {songEditorDraft,songDocumentFromDraft} from '../src/lib/local-library/song-editor.js';
 import {snapshotSetlistItem,newLocalSetlist,setlistDocument} from '../src/lib/local-library/service-documents.js';
 import {createRequire} from 'node:module';
-import {mkdtempSync,rmSync,unlinkSync} from 'node:fs';
+import {mkdtempSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';import {join} from 'node:path';
 const {createHub}=createRequire(import.meta.url)('../server/hub.cjs');
 const refFor=bytes=>({id:sha256(bytes),name:'original.png',type:'image/png',kind:'image',size:bytes.length});
+test('cached media verification rejects same-size corruption before serving it',()=>{
+ const directory=mkdtempSync(join(tmpdir(),'lucent-media-corruption-')),hub=createHub({directory,setupCode:'SYNTHETIC-CACHE'});
+ try{const token=hub.command('pair',{code:'SYNTHETIC-CACHE'}).token,bytes=Buffer.from([1,2,3,4]),reference=refFor(bytes);
+ hub.command('media.put',{reference,offset:0,data:bytes.toString('base64')},token);
+ assert.equal(hub.command('media.stat',{id:reference.id},token).size,4);
+ writeFileSync(join(directory,'media',reference.id),Buffer.from([4,3,2,1]));
+ assert.throws(()=>hub.command('media.stat',{id:reference.id},token),/damaged.*Reconnect the source device/);
+ }finally{hub.close();rmSync(directory,{recursive:true,force:true});}
+});
 test('portable media SHA-256 matches Node for padding boundaries and chunk-size payloads',()=>{for(const length of [0,1,55,56,63,64,65,127,128,1024,MEDIA_CHUNK_BYTES+19]){const bytes=randomBytes(length);assert.equal(sha256(bytes),createHash('sha256').update(bytes).digest('hex'));}});
 test('media limits accept exact boundaries and refuse unsupported formats or malformed references',()=>{const reference=refFor(new Uint8Array([1]));assert.equal(mediaReference({...reference,size:MAX_MEDIA_BYTES}).size,MAX_MEDIA_BYTES);for(const bad of [{size:MAX_MEDIA_BYTES+1},{size:0},{kind:'video'},{type:'image/svg+xml'},{id:'../file'},{name:'x'.repeat(256)}])assert.throws(()=>mediaReference({...reference,...bad}));assert.throws(()=>normalizeAudienceStyle({media_time:-1}));assert.throws(()=>normalizeAudienceStyle({media_time:Infinity}));});
 test('song backgrounds and detached service snapshots retain immutable media identities',()=>{const reference=refFor(new Uint8Array([1])),style=normalizeAudienceStyle({background_media:reference}),record={id:'song',revision:1,document:{title:'Original song',sections:[{lyrics:'Original verse',musician_text:'[C] Original verse'}],background_style:style}};const draft=songEditorDraft(record),saved=songDocumentFromDraft(draft,record.document),item=snapshotSetlistItem('songs',{...record,document:saved}),doc=setlistDocument({...newLocalSetlist(),title:'Service',items:[item,item].map((value,index)=>({...value,id:'item'+index}))});assert.equal(mediaReferences(doc).length,1);record.document.background_style={};assert.equal(doc.items[0].slides[0].style.background_media.id,reference.id);assert.deepEqual(normalizeAudienceStyle(style).background_media,reference);});

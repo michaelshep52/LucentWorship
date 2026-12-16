@@ -1,0 +1,462 @@
+{
+  "attempts": [
+    {
+      "sourceCommit": "aa6064046d6e2f04295706a896b932d9902f0190",
+      "runID": 49057174056,
+      "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49057174056",
+      "status": "completed with failure; both Macs, both Linux packages, source and Docker passed; both Windows jobs failed temporary-copy cleanup",
+      "jobs": [
+        {
+          "id": 150900040366,
+          "name": "release-plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150900080106,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150901325914,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150901325923,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 150901325973,
+          "name": "desktop (macos-15-intel, darwin, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150901325977,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 150901325981,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150901325986,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150901325992,
+          "name": "desktop (ubuntu-24.04, linux, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150904583266,
+          "name": "publish",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "failures": [
+        {
+          "platforms": [
+            "win32-x64",
+            "win32-arm64"
+          ],
+          "step": "Rehearse the packaged service and outputs",
+          "observed": "Three service/output assertions passed; deleting the disposable inspection copy failed with EBUSY before quit/relaunch.",
+          "fix": "4a56bb0acbc9573e8b5a3eeef5496869888cb18a adds bounded filesystem retries for owned test-copy deletion. No assertion or production security fuse changed."
+        }
+      ]
+    },
+    {
+      "sourceCommit": "4a56bb0acbc9573e8b5a3eeef5496869888cb18a",
+      "runID": 49058621675,
+      "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49058621675",
+      "status": "superseded after an Intel rehearsal failure",
+      "jobs": [
+        {
+          "id": 150904657477,
+          "name": "release-plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150904730777,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905821992,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905822007,
+          "name": "desktop (ubuntu-24.04, linux, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905822016,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905822027,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905822067,
+          "name": "desktop (macos-15-intel, darwin, x64)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 150905822085,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150905822131,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 150909067955,
+          "name": "publish",
+          "status": "completed",
+          "conclusion": "cancelled"
+        }
+      ],
+      "failures": [
+        {
+          "platforms": [
+            "darwin-x64"
+          ],
+          "step": "Rehearse the packaged service and outputs",
+          "observed": "Player isolation, retry and decoded pixels passed. After the test disabled the sole phone publisher, its four-second live lease expired; a later publish correctly returned 'Display control changed or the hub restarted. Go Live again.'",
+          "fix": "8cacff9673e0e8f4a668e54173099491db3e535a requires expired output to become black and explicitly goes live after restoring phone access. No production timeout was changed; all 15 strengthened checks passed locally.",
+          "retainedArtifactID": 16652404057
+        }
+      ]
+    },
+    {
+      "sourceCommit": "8cacff9673e0e8f4a668e54173099491db3e535a",
+      "runID": 49059984406,
+      "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49059984406",
+      "status": "superseded after both Mac rehearsals waited indefinitely after their 15th native assertion",
+      "jobs": [
+        {
+          "id": 150909068427,
+          "name": "release-plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150909110392,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150910386525,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150910386556,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 150910386603,
+          "name": "desktop (macos-15-intel, darwin, x64)",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "id": 150910386606,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150910386618,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150910386625,
+          "name": "desktop (ubuntu-24.04, linux, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150910386669,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150915508008,
+          "name": "publish",
+          "status": "completed",
+          "conclusion": "cancelled"
+        }
+      ],
+      "native": [
+        {
+          "arch": "arm64",
+          "jobID": 150910386556,
+          "status": "incomplete: cancelled after assertions while final return/cleanup did not finish",
+          "completedAssertions": 15,
+          "assertions": [
+            "Actual packaged phone server requires verified HTTPS; setup-only HTTP cannot control the hub",
+            "The secure network listener rejects legacy credentials that could have travelled over HTTP",
+            "Native AirPlay picker starts three assigned players from two isolated live renderers; encoder feeds never falsely count as physical displays",
+            "All three native video views present and advance decoded H.264/HLS frames; AVPlayerItem readiness alone does not pass",
+            "Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers",
+            "Closing and reopening the operator with phone access off retains all players; the lost publisher blanks safely and Go Live restores both feeds",
+            "Independently decoded H.264 fragments contain the correct colored lyric and chord frames with visible text",
+            "A separate HTTPS-paired controller publishes and blanks both native feeds while lyrics and chords remain separate",
+            "A frozen renderer stops the native pipeline, retains controller access and permits an explicit clean restart",
+            "Losing the host network stops wireless outputs and permits restart after network restoration",
+            "Disconnect releases native renderers, video endpoint and current casting capabilities",
+            "One- and two-display native layouts omit chords and share one lyric encoder",
+            "Changing networks renews the served certificate automatically while retaining the trusted root",
+            "Turning off phone access immediately disconnects an incomplete active HTTPS request",
+            "Secure phone certificates refresh in the background with the operator window closed"
+          ]
+        },
+        {
+          "arch": "x64",
+          "jobID": 150910386603,
+          "status": "incomplete: cancelled after assertions while final return/cleanup did not finish",
+          "completedAssertions": 15,
+          "assertions": [
+            "Actual packaged phone server requires verified HTTPS; setup-only HTTP cannot control the hub",
+            "The secure network listener rejects legacy credentials that could have travelled over HTTP",
+            "Native AirPlay picker starts three assigned players from two isolated live renderers; encoder feeds never falsely count as physical displays",
+            "All three native video views present and advance decoded H.264/HLS frames; AVPlayerItem readiness alone does not pass",
+            "Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers",
+            "Closing and reopening the operator with phone access off retains all players; the lost publisher blanks safely and Go Live restores both feeds",
+            "Independently decoded H.264 fragments contain the correct colored lyric and chord frames with visible text",
+            "A separate HTTPS-paired controller publishes and blanks both native feeds while lyrics and chords remain separate",
+            "A frozen renderer stops the native pipeline, retains controller access and permits an explicit clean restart",
+            "Losing the host network stops wireless outputs and permits restart after network restoration",
+            "Disconnect releases native renderers, video endpoint and current casting capabilities",
+            "One- and two-display native layouts omit chords and share one lyric encoder",
+            "Changing networks renews the served certificate automatically while retaining the trusted root",
+            "Turning off phone access immediately disconnects an incomplete active HTTPS request",
+            "Secure phone certificates refresh in the background with the operator window closed"
+          ]
+        }
+      ],
+      "fix": "a595924 and 1c53b16 add bounded diagnostics and synchronize each operator reopening before final cleanup. All 15 checks plus explicit cleanup passed locally on final 1c53b16. No production timeout was changed."
+    },
+    {
+      "sourceCommit": "1c53b1664e77f54e34cd3ce688721c1140d7a38f",
+      "runID": 49062515113,
+      "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49062515113",
+      "status": "completed with failure; Apple Silicon, both Windows/Linux targets, source and Docker passed; Intel native-window event wait failed",
+      "jobs": [
+        {
+          "id": 150917290648,
+          "name": "release-plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150917320804,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551491,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551560,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551570,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551572,
+          "name": "desktop (ubuntu-24.04, linux, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551577,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551583,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150918551609,
+          "name": "desktop (macos-15-intel, darwin, x64)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 150921174576,
+          "name": "publish",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "failures": [
+        {
+          "platform": "darwin-x64",
+          "jobID": 150918551609,
+          "step": "Rehearse the packaged service and outputs",
+          "observed": "Five native assertions passed, including isolated recovery; the next operator reopening timed out waiting for a window after closing the CDP page. The isolated app then closed successfully.",
+          "report": "ci-attempt-24/darwin-x64/secure-native-desktop-darwin-x64.json",
+          "fix": "7f007a8 uses the native BrowserWindow close action and waits for its closed event before reactivation. The exact corrected rehearsal passed all 15 assertions and final cleanup locally."
+        }
+      ]
+    },
+    {
+      "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+      "runID": 49064005835,
+      "url": "https://github.com/michaelshep52/LucentWorship/actions/runs/49064005835",
+      "status": "completed successfully after Intel-only retries; all six desktop targets, source and Docker passed; publication skipped",
+      "jobs": [
+        {
+          "id": 150947455579,
+          "name": "desktop (macos-15-intel, darwin, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947455693,
+          "name": "release-plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947455938,
+          "name": "desktop (windows-2022, win32, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456198,
+          "name": "docker",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456224,
+          "name": "desktop (ubuntu-24.04, linux, x64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456370,
+          "name": "desktop (windows-11-arm, win32, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456547,
+          "name": "desktop (ubuntu-24.04-arm, linux, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947456586,
+          "name": "desktop (macos-26, darwin, arm64)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150947496878,
+          "name": "source",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 150949296411,
+          "name": "publish",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ],
+      "failures": [
+        {
+          "status": "blocked-before-candidate-rehearsal",
+          "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+          "runID": 49064005835,
+          "platform": "darwin-x64",
+          "step": "Install checksum-pinned Intel Mac video verifier",
+          "attempts": [
+            {
+              "attempt": 1,
+              "jobID": 150923220322,
+              "artifactID": 16654753641,
+              "error": "HTTP 429 downloading the pinned FFmpeg verifier"
+            },
+            {
+              "attempt": 2,
+              "jobID": 150926933805,
+              "artifactID": 16655987053,
+              "error": "HTTP 429 downloading the pinned FFmpeg verifier",
+              "observedAtUTC": "2026-12-13T04:18:33Z",
+              "artifactSHA256": "6ebe9a6879b5954980d357d36012e87c66f67a82202544abdae0f43373b6b53b"
+            }
+          ],
+          "pinSHA256": "9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a",
+          "checksumCheckKept": true,
+          "note": "No candidate Intel native-player, security, service or update report was produced. The retained assistant report belongs to the older-version fixture and is not a candidate platform pass."
+        },
+        {
+          "platform": "darwin-x64",
+          "jobID": 150945890335,
+          "step": "Run node scripts/package-desktop.mjs",
+          "observed": "Pinned verifier download passed; hdiutil disk-image creation failed with Resource busy before candidate rehearsal.",
+          "resolution": "One Intel-only rerun passed packaging and every subsequent candidate gate without changing source or weakening checks.",
+          "successfulJobID": 150947455579,
+          "successfulArtifactID": 16658279685
+        }
+      ]
+    }
+  ]
+}

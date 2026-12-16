@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-03T03:34:05.036Z",
+  "production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "all": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "limitations": [
+    "Registry advisory check only; does not establish absence of application vulnerabilities."
+  ]
+}

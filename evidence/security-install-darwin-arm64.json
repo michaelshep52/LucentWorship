@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-03T03:39:19.662Z",
+  "status": "passed",
+  "runtime": "Electron 45.5.0; macOS arm64",
+  "versionLabel": "0.1.0-preview.1",
+  "unpublishedLocalRevision": true,
+  "appAsarSha256": "f2a47ad6ed2ac2402398556c2c79ed3438823bd5d424365ec10adf1529e78397",
+  "dmgSha256": "7465412ed4f98c89e651cb1d5d722856bbd76f563759a1758b1d1c0f0a90eb5b",
+  "zipSha256": "0f45df2afddf55ae5e23d8da403f527f3307cf36587ef7b75593581a79d951d0",
+  "dmgBytes": 1261446699,
+  "symlinksVerified": 32,
+  "unverifiedCastingExcluded": true,
+  "httpSecurityHelperIncluded": true,
+  "archiveWorkerIncluded": true,
+  "userProfileBackupVerified": true,
+  "observedInNormalApp": {
+    "readableDocuments": 19,
+    "savedServices": 9,
+    "availableMedia": 4,
+    "theme": "light",
+    "displayCount": 2,
+    "pairingRetained": true,
+    "automaticPhoneStartup": false,
+    "demoOpen": "Phone Demo — December 2",
+    "savedItems": 3,
+    "savedCues": 9,
+    "phoneAccessListening": true
+  },
+  "limits": [
+    "No physical phone or wireless receiver test after final installation.",
+    "No OS reboot or independent penetration test.",
+    "Current public downloads remain unchanged."
+  ]
+}

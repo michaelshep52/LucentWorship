@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-13T04:03:52.426Z",
+  "status": "passed",
+  "validationVersion": 2,
+  "sourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+  "appVersion": "0.1.0-preview.14",
+  "appAsarSha256": "f80140c05c6ce105f9e63ce71c9d1292890ae801659893bc42fbc3a002445422",
+  "helperSha256": "6b3eb40a9671b5379276b3dba6cb913e3d30b5d97f53f283e99228e43cafe61d",
+  "encodedPixelsVerified": true,
+  "pixels": [
+    {
+      "role": "audience",
+      "firstPixel": [
+        16,
+        34,
+        50
+      ],
+      "whitePixels": 6431
+    },
+    {
+      "role": "aux",
+      "firstPixel": [
+        34,
+        51,
+        16
+      ],
+      "whitePixels": 2202
+    }
+  ],
+  "results": [
+    "Built-in picker assigns two lyric receivers and one chord receiver without opening Chrome; two scoped encoders do not count as physical acknowledgments",
+    "Bundled WebCodecs produces real H.264/fMP4 HLS with independently decoded lyric/chord colors and visible text",
+    "One controller blanks and restores both native video renderers while their roles remain separate",
+    "A receiver disconnect leaves the other two running; explicit reconnect restores only its assigned role",
+    "A frozen renderer stops native outputs independently of receiver RPCs and permits a clean restart",
+    "Host network loss stops native outputs; restoring the network permits explicit receiver restart",
+    "Disconnect closes encoders and scoped video service while retaining receiver choices",
+    "A receiver identity refusal rolls back partial startup instead of leaving a half-connected setup",
+    "One- and two-display setups omit chord encoders and share the lyric feed"
+  ],
+  "limits": [
+    "Real packaged renderer/encoder/HLS; receiver control channels simulated.",
+    "Factory authentication separately tested with synthetic PKI; no physical Chromecast or genuine factory device was selected.",
+    "Buffered Cast playback, real receiver CORS, launch/internet requirements and latency need hardware verification."
+  ]
+}

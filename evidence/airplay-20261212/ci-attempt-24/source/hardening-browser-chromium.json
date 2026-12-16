@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-13T03:42:59.272Z",
+  "status": "passed",
+  "results": [
+    "Fresh preparation opens with visible New, Import and Build with AI actions and quiet offline status; maintenance and backups are available through visible menus",
+    "With the server stopped before first import, the actual Library tools rejects a malicious ZIP, then restores four editable synthetic records and their owned background safely",
+    "A second full-library restore is refused on a populated library with no overwrite or duplicate service",
+    "Keyboard menus restore focus; batch background editing and protected Undo remain discoverable and work offline",
+    "Prepare-to-live works offline after restore: clean 1080p audience with its background, disconnect/reopen, Next and Blank; notes, chords and preview remain offstage",
+    "Quiet song cards open directly; their contextual archive action keeps a recoverable original and restores it",
+    "A 1,501-song synthetic library renders 60 cards at a time, searches all songs and reveals more; light/dark, 390px controls and contextual AI entry remain usable after offline reload"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "Isolated synthetic library only. Browser audience uses same-origin BroadcastChannel; Mac storage isolation is verified in the separate packaged native rehearsal.",
+    "No physical phone/TV/projector or other OS is verified here."
+  ]
+}

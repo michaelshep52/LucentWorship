@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-07T04:00:41.727Z",
+  "status": "passed",
+  "timingsMs": [
+    16208,
+    1329
+  ],
+  "promptCharacters": 2764,
+  "checks": [
+    "Two bounded synthetic reviews reused the local runtime.",
+    "Idle runtime shuts down and releases its session.",
+    "No music content or cloud service was used."
+  ]
+}

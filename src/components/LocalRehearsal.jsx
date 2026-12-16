@@ -1,3 +1,4 @@
+import {createAudienceChannel} from '../lib/audience-channel';
 import {ensureHubMedia} from '../lib/local-media';
 import {hubConnection} from '../lib/hub-client';
 import { formatSlideContent } from '../lib/slide-content';
@@ -20,6 +21,7 @@ import { rehearsalTransition, jumpRehearsalSlide } from '../lib/local-library/so
 export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, library, hasParentSync=false }) {
   const [theme, changeTheme] = useLocalAppearance();
   const [showConnections, setShowConnections] = useState(false);
+  const [addContentRequest,setAddContentRequest]=useState(0);
   const [queueDirty, setQueueDirty] = useState(false);
   const [rehearsal, setRehearsal] = useState(initialRehearsal);
   const slideRef = useRef(null);
@@ -49,6 +51,7 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
   const advance = useCallback(command => { if (!networkStartingRef.current && outputControlRef.current) setState(previous => rehearsalTransition(previous, command, cueCount)); }, [cueCount]);
   useEffect(() => {
     const handle = event => {
+      if ((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!event.target?.closest?.('input,textarea,select,[contenteditable=true]')) {event.preventDefault();setAddContentRequest(value=>value+1);return;}
       if (event.target?.closest?.('[data-slide-rail]')) return;
       const command = getLiveCommand(event);
       if (['next', 'previous', 'blank', 'unblank'].includes(command)) { event.preventDefault(); advance(command); }
@@ -80,10 +83,11 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
   const slide = rawSlide ? {...rawSlide,content:formatSlideContent(rawSlide,remaining),musician_text:rawSlide.type==='countdown'?'':rawSlide.musician_text,style:{...rawSlide.style,cue_key:rawSlide.id,...(rawSlide.style?.background_media?.kind==='video'?{media_time:mediaCue.current.id===mediaKey&&mediaCue.current.started?Math.min(86400,Math.max(0,(timerNow-mediaCue.current.started)/1000)):0}:{})}} : rawSlide;
   useLayoutEffect(() => { snapshotRef.current = { content: slide?.content || '', blank: state.blank || !slide || slide.type === 'blank', style: slide?.style }; }, [slide, state.blank]);
   useEffect(() => {
-    if (typeof BroadcastChannel === 'undefined') { setAudienceStatus('This browser does not support a separate audience channel.'); return; }
+    if (typeof BroadcastChannel === 'undefined'&&!window['lucentDesktop']?.audience) { setAudienceStatus('This browser does not support a separate audience channel.'); return; }
     let channel;
-    try { channel = new BroadcastChannel(`lucent-audience-${session}`); }
+    try { channel = createAudienceChannel(session); }
     catch { setAudienceStatus('Audience channel could not be opened.'); return; }
+    const offWindow=window['lucentDesktop']?.audience?.onWindowState(session,closed=>{if(popupRef.current)popupRef.current.closed=closed;if(closed)setAudienceStatus('Audience window closed. Reopen it to resume output.');});
     channelRef.current = channel;
     sequenceRef.current = 0; healthRef.current = createAudienceHealth(); popupRef.current = null;
     const publish = (stop = false, replyTo = null) => {
@@ -109,12 +113,14 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
     const resume = event => { if (event.persisted) { setSession(localId()); setAudienceStatus('Browser restored the operator page. Reopen the audience window for a fresh session.'); } };
     window.addEventListener('pageshow', resume);
     window.addEventListener('pagehide', stop);
-    return () => { stop(); clearInterval(timer); window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', resume); publishRef.current = null; channelRef.current = null; channel.onmessage = null; channel.close(); };
+    return () => { stop(); offWindow?.(); clearInterval(timer); window.removeEventListener('pagehide', stop); window.removeEventListener('pageshow', resume); publishRef.current = null; channelRef.current = null; channel.onmessage = null; channel.close(); };
   }, [session]);
   useEffect(() => { publishRef.current?.(); }, [state.index, state.blank, slide?.content]);
-  function openAudience() {
+  async function openAudience() {
     if (!channelRef.current) { setAudienceStatus('Audience channel is unavailable.'); return; }
-    const result = requestAudienceWindow({ origin: window.location.origin, session, openWindow: (...args) => window.open(...args) });
+    let result;const native=window['lucentDesktop']?.audience;
+    if(native?.open){try{await native.open(session);result={opened:true,popup:{closed:false},message:'Window requested. Waiting for an audience acknowledgment.'};}catch{result={opened:false,message:'Audience window could not be opened. Reopen the presenter and retry.'};}}
+    else result=requestAudienceWindow({origin:window.location.origin,session,openWindow:(...args)=>window.open(...args)});
     setAudienceStatus(result.message);
     if (result.opened) { popupRef.current = result.popup; healthRef.current.requested(); publishRef.current?.(); }
   }
@@ -126,14 +132,15 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
     setState({ index: previewIndex, blank: false });
   }
   return <main className="operator-live" data-theme={theme}>
-    <header className="operator-header"><div className="operator-presenter-brand"><img src="/lucent-mark.svg" alt="Lucent Worship"/><div><h1>{rehearsal.title}</h1><p>Live presenter • this service is your running order</p></div></div><div className="operator-header-actions"><DisplaySetup disabled={networkStarting}/><LocalAppearance theme={theme} onChange={changeTheme} /><button className="operator-button tone-lilac" onClick={()=>setShowConnections(true)}>Connections</button><button className="operator-button tone-violet" onClick={openAudience}>Open audience window</button><button className="operator-button back-to-editing" onClick={() => { if (!queueDirty || window.confirm('This live service has unsaved additions. Leave without saving them as a setlist?')) onClose(); }}>Back to editing</button></div></header>
-    <NetworkLiveControls onPreparingChange={networkPreparation} onControlChange={outputControl} onPrepare={async(progress) => {setState(previous => ({ ...previous, blank: true }));await ensureHubMedia(rehearsal.slides,hubConnection(),progress);}} slide={slide} blank={state.blank} mainIndex={state.index} previewSlide={preview} renderMain={network => <div className={`operator-deck ${network.displayCount===2?'has-two-displays':'has-three-displays'}`}>
+    <header className="operator-header"><div className="operator-presenter-brand"><img src="/lucent-mark.svg" alt="Lucent Worship"/><div><h1>{rehearsal.title}</h1><p>Live presenter • this service is your running order</p></div></div><div className="operator-header-actions"><button className="operator-button tone-violet" disabled={networkStarting||!library} onClick={()=>setAddContentRequest(value=>value+1)} title="Add content (⌘/Ctrl K)">Add content</button><DisplaySetup disabled={networkStarting}/><LocalAppearance theme={theme} onChange={changeTheme} /><button className="operator-button tone-lilac" onClick={()=>setShowConnections(true)}>Connections</button><button className="operator-button tone-violet" onClick={openAudience}>Open audience window</button><button className="operator-button back-to-editing" onClick={() => { if (!queueDirty || window.confirm('This live service has unsaved additions. Leave without saving them as a setlist?')) onClose(); }}>Back to editing</button></div></header>
+    {rehearsal.warnings?.length>0&&<details className="operator-import-warnings"><summary>{rehearsal.warnings.length} cues have chord notes · audience lyrics remain available</summary><ul>{rehearsal.warnings.slice(0,40).map((warning,index)=><li key={index}>{warning}</li>)}</ul></details>}
+    <NetworkLiveControls onPreparingChange={networkPreparation} onControlChange={outputControl} onPrepare={async(progress) => {setState(previous => ({ ...previous, blank: true }));await ensureHubMedia(rehearsal.slides,hubConnection(),progress);}} slide={slide} blank={state.blank} mainIndex={state.index} previewSlide={preview} renderMain={network => <div className={`operator-deck ${network.displayCount!==3?'has-two-displays':'has-three-displays'}`}>
       <OperatorSlideRail slides={rehearsal.slides} selectedIndex={mainPreviewIndex} liveIndex={network.paired ? network.index === null ? null : Math.min(network.index, rehearsal.slides.length - 1) : mainIndex} blank={network.paired ? network.frame.blank : state.blank} disabled={networkStarting} onSelect={setPreviewIndex} />
       <div className="operator-workspace"><div className="operator-program-header"><div className="operator-broadcast-bar">{network.broadcastControls}<p role="status" className="operator-network-status">{network.status}</p></div><div className="operator-program-pair">
       <section className="operator-program-main" aria-label="Main screen operator">
-        <OperatorMonitor title={network.paired ? 'Program • Displays 1 + 2' : 'Program • local audience'} label="Main program monitor" frame={network.paired ? network.frame : { content: slide?.content, style: slide?.style, blank: state.blank || slide?.type === 'blank' }} badge={network.paired ? network.badge : state.blank ? 'BLACK' : 'LIVE'} status={network.paired ? network.monitorStatus : audienceStatus} />
-</section>{network.displayCount===3&&<section className="operator-program-third"><OperatorMonitor title="Program • Display 3" label="display 3 program monitor" frame={network.auxFrame} badge={network.auxBadge} status={network.auxStatus} /></section>}
-      </div>      <div className="operator-program-controls"><button className="operator-button" onClick={() => advance('previous')} disabled={networkStarting || !canControl || state.index === 0} aria-label="Previous">←<span className="operator-step-label"> Previous</span></button><button className="operator-button" onClick={() => advance('blank')} disabled={networkStarting || !canControl} aria-label={state.blank ? 'Show slide' : 'Blank'}>{state.blank ? 'Show' : 'Blank'}</button><button className="operator-button" onClick={() => advance('next')} disabled={networkStarting || !canControl || state.index >= cueCount - 1} aria-label="Next"><span className="operator-step-label">Next </span>→</button><button className="operator-button send" disabled={networkStarting || !canControl} onClick={sendPreview}>Send to displays</button>{rawSlide?.type==='countdown'&&<button className="operator-button operator-countdown-reset" disabled={networkStarting||!canControl} onClick={()=>{timerCue.current.deadline=Date.now()+rawSlide.countdown_seconds*1000;setTimerNow(Date.now());}}>Restart countdown</button>}</div><p className="operator-muted">All displays • cue {state.index + 1} / {cueCount}. Displays 1 + 2: lyrics • {network.displayCount===3?'Display 3: lyrics + chords.':''}</p></div><div className="operator-editors"><section className="operator-main" aria-label="Main cue controls">
+        <OperatorMonitor title={network.paired ? network.displayCount===1?'Program • Display 1':'Program • Displays 1 + 2' : 'Program • local audience'} label="Main program monitor" frame={network.paired ? network.frame : { content: slide?.content, style: slide?.style, blank: state.blank || slide?.type === 'blank' }} badge={network.paired ? network.badge : state.blank ? 'BLACK' : 'LIVE'} status={network.paired ? network.monitorStatus : audienceStatus} />
+</section>{network.displayCount===3&&<section className="operator-program-third"><OperatorMonitor title="Program • Display 3" label="display 3 program monitor" musician frame={network.auxFrame} badge={network.auxBadge} status={network.auxStatus} /></section>}
+      </div>      <div className="operator-program-controls"><button className="operator-button" onClick={() => advance('previous')} disabled={networkStarting || !canControl || state.index === 0} aria-label="Previous">←<span className="operator-step-label"> Previous</span></button><button className="operator-button" onClick={() => advance('blank')} disabled={networkStarting || !canControl} aria-label={state.blank ? 'Show slide' : 'Blank'}>{state.blank ? 'Show' : 'Blank'}</button><button className="operator-button" onClick={() => advance('next')} disabled={networkStarting || !canControl || state.index >= cueCount - 1} aria-label="Next"><span className="operator-step-label">Next </span>→</button><button className="operator-button send" disabled={networkStarting || !canControl} onClick={sendPreview}>Send to displays</button>{rawSlide?.type==='countdown'&&<button className="operator-button operator-countdown-reset" disabled={networkStarting||!canControl} onClick={()=>{timerCue.current.deadline=Date.now()+rawSlide.countdown_seconds*1000;setTimerNow(Date.now());}}>Restart countdown</button>}</div><p className="operator-muted">All displays • cue {state.index + 1} / {cueCount}. {network.displayCount===1?'Display 1: lyrics.':'Displays 1 + 2: lyrics.'} {network.displayCount===3?'Display 3: lyrics + chords.':''}</p></div><div className="operator-editors"><section className="operator-main" aria-label="Main cue controls">
 
         <div ref={slideRef} tabIndex={0} aria-label="Operator-only lyric cues" className="operator-preview">
           <OperatorMonitor title={`Preview • ${previewIndex + 1} of ${cueCount}`} label="Main preview monitor" frame={{ content: preview?.content, style: preview?.style, blank: preview?.type === 'blank' }} badge="NOT LIVE" preview />
@@ -151,6 +158,6 @@ export default function LocalRehearsal({ rehearsal: initialRehearsal, onClose, l
       <p>Thumbnail selection previews only. Send to displays reveals the preview. One Previous/Next/Blank control drives every display. Direct jumps and keyboard shortcuts follow the same cue and preserve blackout. Outside the thumbnail list, arrows or Space navigate, B toggles blackout, and Escape reveals the current cue.</p>
     </div></details>
     <div hidden={!showConnections} className="local-setup-overlay"><section className="local-setup-sheet" role="dialog" aria-label="Live connection setup" aria-modal="true"><div className="operator-header"><h2>Connect your devices</h2><button className="operator-button" onClick={()=>setShowConnections(false)}>Close connections</button></div><LocalHubPanel library={library} syncEnabled={!hasParentSync} expanded /></section></div>
-    <LiveQueue library={library} rehearsal={rehearsal} onAppend={setRehearsal} onDirtyChange={setQueueDirty} disabled={networkStarting} />
+    <LiveQueue openRequest={addContentRequest} library={library} rehearsal={rehearsal} onAppend={setRehearsal} onDirtyChange={setQueueDirty} disabled={networkStarting} />
   </main>;
 }

@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07T12:00:56.266Z",
+  "status": "passed",
+  "results": [
+    "First-use import with the server stopped: 107 mixed files become 103 songs plus a dated service; one corrupt file is isolated and one duplicate skipped, with a unique chart/deck pair combined",
+    "One Verify library action prepares all imported songs, splits dense aligned chart lines, retains hidden pages offstage, and atomically moves a legacy dated deck with an archived recovery copy",
+    "Scriptures has a bulk Import path: ordered editable PPTX and Word text, per-file failures, exact duplicates, and recoverable hidden-page notes that remain offstage",
+    "Animations imports external slide text and adds all 32 offline stock presets with a single click; repeating Add all does not duplicate them",
+    "Saved/reopened prepare-to-live flow works offline with a song, Scripture, a ticking countdown and incomplete-chart song; service-wide motion persists, moves on the audience, stays within a 390px phone layout, and blank/recovery works without exposing chords or notes",
+    "No browser errors, cloud accounts or external requests"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "Synthetic isolated library only. Physical phone/TV/casting hardware is not proved by this rehearsal.",
+    "Source PowerPoint object animations are not reconstructed; export video to retain them.",
+    "107-file song batch verified; input bound is 1,000 files, processed incrementally."
+  ]
+}

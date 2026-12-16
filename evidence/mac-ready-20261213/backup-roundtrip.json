@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-13T05:38:40.811Z",
+  "status": "passed",
+  "documentRows": 1299,
+  "referencedMedia": 167,
+  "archiveBytes": 84370859,
+  "results": [
+    "The actual candidate exports every document row and referenced media from a separate copy of the working library; the private ZIP never leaves this computer.",
+    "A clean temporary library restores identical document rows and verifies every referenced media byte. Cold profile backups separately retain unused media, settings and pairing.",
+    "Repeating restore into the populated library fails clearly and leaves every restored document unchanged.",
+    "The restored library reopens after quitting the actual packaged app with every document intact."
+  ],
+  "limits": [
+    "Private source/candidate copies only; the original library is never opened or overwritten by this rehearsal.",
+    "The complete ZIP is kept in the private backup folder and is not committed or uploaded.",
+    "Application settings, pairing and unreferenced media are retained by the verified cold profile backup, not the content ZIP."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-07T02:57:54.376Z",
+  "status": "passed-and-installed-locally",
+  "branch": "codex/google-export-imports-20261206",
+  "sourceCommit": "e89749ff6b1945f81c74104978089d45ec1f3646",
+  "version": "0.1.0-preview.5",
+  "checks": {
+    "unit": {
+      "passed": 305,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "chromium": {
+      "path": "evidence/quick-import-chromium.json",
+      "status": "passed",
+      "checks": 4,
+      "sha256": "fcb7c2f4eb6da41afa623c2c7b89bb60aac7876670b71663375c3b9ea354b7ca"
+    },
+    "webkit": {
+      "path": "evidence/quick-import-webkit.json",
+      "status": "passed",
+      "checks": 4,
+      "sha256": "ef83970047c7609e13fb5951d460ddaef07810fa87dcfe0a5a42a8caa2e26ce9"
+    },
+    "desktop": {
+      "path": "evidence/quick-import-desktop.json",
+      "status": "passed",
+      "checks": 4,
+      "sha256": "8ef6909934f0c2e86d6f1fbda526837f4bdd088fb6f2c8db1fa754eaebdfc22d"
+    },
+    "services": {
+      "path": "evidence/quick-import-library-regression.json",
+      "status": "passed",
+      "checks": 13,
+      "sha256": "81487794d3e649153f2570837914244f89afefdad13629c76c21ee4796498e8e"
+    }
+  },
+  "offlineShell": {
+    "files": 22,
+    "sha256": "254f32f0b33d22e3db6a798190614d1de0ac435de47f4e25b318035d534dc522",
+    "integrity": {
+      "/assets/LocalAudience-C-80DLE3.js": "7a7893a3478ce221b4be0a0052c28ee3938a35c1ef26d76a8885cc1582178d99",
+      "/assets/LocalDisplay-DYvPktwr.js": "9a21fe7093b0305639c2738aba2b48cd880f5b56ea179f97471eb0d6e4d3bd1d",
+      "/assets/LocalLibrary-BSlAAkQw.css": "9c355ab988792602538b100693cd7baebba26a9f78dbf87af8e7b4740f045ef5",
+      "/assets/LocalLibrary-BZxf8Hkr.js": "ee4a9e91730a94aa48fa279484853b25c5597bae835a2a314e13c59d0d60f9bd",
+      "/assets/LocalSlideOutput-C7g-g3WZ.js": "34b16b61713464c5cfb7c5493ffaaefce0612c453230003921b27a422f62ef80",
+      "/assets/LocalSlideOutput-cW909c2Z.css": "bd88f45e9d179443364d57a980425e1058218a18fc82d99968e5652dd9b1d74a",
+      "/assets/audience-protocol-eps-cDOm.js": "57d7d2c467b6c52c8c91d22ccdba25ac0725b45330863860bea5a5e3c0c0839e",
+      "/assets/index-C8pdVyjt.js": "73aedf89988d7759d31fdb567ac9d8b601767a121cd3191306825bea96cd8d17",
+      "/assets/index-DTMqTGRL.css": "54642e2fbd11d630a5a0c707e9d756eb7f7506ffc753ac01e48dce4d1c58eb80",
+      "/assets/index-_5Tyk_ST.js": "6c734c2a7a90db42d67fb45459e4098f4874ebd1ad0efea55d7ff7de0518365d",
+      "/assets/office-song-import-Dd3S5STP.js": "7670b3f20af3bf7321380edc6f0eeed599224b4043f1854cc5de35f77117b761",
+      "/assets/office-song-import-worker-VroT83hR.js": "0380c858bb58739f94117fb4bf278fdbf51bbef13b9df975d13e2a3a07d0e6d0",
+      "/assets/service-archive-worker-ld_3JdZj.js": "e869223a272928888a9d2e84f675a67509c92cf5883f62c6e18fc36d02907e69",
+      "/bibles/WEB-NOTICE.txt": "fb65a310a8c6d1c25d9c5453f378da6db8fd9d1862c5d718005b1cf08d3b4c43",
+      "/bibles/engwebp.json": "ca2763c55a2bcb6ce308aa60b8c100f93281e482617c6ccbf7ac2fad841f6f53",
+      "/icon-192.png": "271ae1d70a7b99a1cf2d2283ef93d6e9730ec857ab8d2cfa0085d029b05eda61",
+      "/icon-512.png": "e0a02960f0ba77c11b9f96a1bbd46ff4b04d9f3cdbcdcc2376677232f7f1f761",
+      "/index.html": "0709b5b8b7104978ee631ce4deca563b3d52640a1ea841e9860e97a66665d298",
+      "/lucent-mark.svg": "2a5c467a8cd0f2dcf50d0b558c35e127f841aebf168dd80813a292f0a1458ee3",
+      "/manifest.json": "c6a268c16d8b8b7e6d528224c6c41d0b6dc5c85f6ed97fcabd9f248dd471e831",
+      "/songs/FREE-SONGS-NOTICE.txt": "45598f2065314551122693a07dc3f3fc0ed75a9360f10600cd619ab33000280b",
+      "/songs/free-catalog.json": "11a61418c2328f47127dfed08725f7da97c11a55a3e2f9c4c0fc7099a65eccd3"
+    }
+  },
+  "application": {
+    "installed": "/Applications/Lucent Worship Local.app",
+    "asarSha256": "545271adbac1db0b29f774c8c78d8f3c1e1f7fd3d25b5cc5323bfdc182d05c87",
+    "nativeHelpersIncluded": true,
+    "localModelIncluded": true,
+    "normalUiOpened": true,
+    "bulkActionAndAiAvailable": true
+  },
+  "preservation": {
+    "profileFilesUnchangedDuringReplacement": 311,
+    "privateCloneComparedAllSavedValues": true,
+    "collections": {
+      "presentations": 6,
+      "setlists": 9,
+      "songs": 7
+    },
+    "media": 4,
+    "existingSettingsCompared": 5,
+    "normalUiVerifiedSongs": 7,
+    "normalUiVerifiedServices": 9,
+    "displayCount": 2,
+    "privateRecoveryBackupRetained": true
+  },
+  "sourceHashes": {
+    "distribution/version.json": "1bbd65c94274b66d18ce9c8b7a2baba9c2d7edd0489cf015f6cc6d83eaab73a4",
+    "package.json": "63d93e4d30c96ed27e375987eb632833f496d1475ae7fe4bb78052af0953eb30",
+    "scripts/quick-import-desktop.mjs": "6fe5b84b71ed6910e133dc514b5f71ea6dc29c8b8ca5debc3b012a40309247d0",
+    "scripts/quick-import-model-check.mjs": "73b1f4b8f99874a6c3678bb66ebeeb302312164f87215a3094f9f3413b84f053",
+    "scripts/quick-song-import-browser.mjs": "c988a9d76e6d09f4dbed899a756ecabb649fe9f080dbaa7676a4e1c76f7d507b",
+    "server/assistant.cjs": "be736eabe2b9cf5fb9e54ad58af70cc55061621f330624c72f3ef75fd4c35a2e",
+    "src/components/BulkSongImport.jsx": "c4e6d12d80385128ec3ec4d7cb7985215cf157b8f5519b79fff677c8235402fc",
+    "src/components/SavedContentList.jsx": "b02fb3730c2fd395844eca9417d16a7b530cd6a0deacb28f68d10213ac19d2da",
+    "src/components/SongImportReview.jsx": "99dab6f9c6ad09210d5740f1100b1b80fc56a57afc0768641879bca613a688ce",
+    "src/components/SongLyricDeckEditor.jsx": "a2bd880af8084875fd6a6afc6ab7ceca7adff74849871d5f15b20d5e8e92474a",
+    "src/components/bulk-song-import.css": "82ba1125cb83be4657692bc8d0e73590859106952b5bff6a25ccecedfd68b0a3",
+    "src/components/song-preview.css": "33dd347fe68a2e2d6c377721f078160e8ae87e87413d42676db77f4041b36e50",
+    "src/lib/bulk-song-commit.js": "f6d780c2b37867017574ecec31dd37c961bcd642ef7c1d74a3c917761759ebab",
+    "src/lib/bulk-song-import.js": "cc8af4542b8751df02efd11d286c8d6e4a0de067b2972f98a59b2a7f8c5fef08",
+    "src/lib/import-ai-review.js": "b1cd89e7b42618f5d2f46e318f0f8c6faf60aef5f662bf8c251c183ab025eb52",
+    "src/lib/local-library/song-editor.js": "b87e51042230a88df61092243f0927fe9677d7dfc65b77e2b6f60f918b9a0377",
+    "src/lib/local-library/song-presentation.js": "849fc606d2fe6199d1c9572efa8abd7cc244b69f23932d0a65dfdc6c6e4bba50",
+    "src/pages/LocalLibrary.jsx": "58c337db7bc1bab5f3a6e2509655967b3be1a35b597769774faa6bd20d9b47e5",
+    "tests/bulk-song-commit.test.js": "2c3af67b68c6655af2d886fc104b3760f87f52daa482ccc4828e0a60b8d9eb88"
+  },
+  "limits": [
+    "102 synthetic files tested, with 100 valid files saved as 97 songs; queue maximum 1000 is not a performance proof.",
+    "Bulk drafts need review before live; the current local songs/services were preserved, not migrated as test fixtures.",
+    "Real bundled model checked in the full Mac IPC rehearsal. AI notes use bounded samples and app-owned grounded wording, not correctness certification or rewriting.",
+    "No physical casting/phone/display, new Windows/Linux package, older OS or reboot proof in this change.",
+    "No publication, push, deployment, main change or live-backend change."
+  ]
+}

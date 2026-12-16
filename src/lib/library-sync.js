@@ -14,7 +14,7 @@ export function createLibrarySync({ library, request, storage, onState = (_state
       if (!/^[a-f0-9]{64}$/.test(inventory?.hubId) || !Array.isArray(inventory.records) || inventory.records.length > 10000 || inventory.records.some(record => !record || !['songs','presentations','setlists','scripture'].includes(record.collection) || typeof record.id !== 'string' || record.id.length > 200 || record.key !== `${record.collection}:${record.id}` || !Number.isSafeInteger(record.version) || record.version < 1)) throw new Error('Unsupported hub inventory. Local records were preserved.');
       hubId = inventory.hubId; let needsRetry = false;
       const remote = new Map(inventory.records.map(record => [record.key, record]));
-      const local = new Map((await library.snapshot()).map(record => [record.key, record]));
+      const local = new Map((await library.snapshot()).filter(record=>record.collection!=='restorepoints').map(record => [record.key, record]));
       const state = cursors();
       for (const key of new Set([...local.keys(), ...remote.keys()])) {
         if (stopped) return;
@@ -39,7 +39,7 @@ export function createLibrarySync({ library, request, storage, onState = (_state
           throw error;
         }
       }
-      const latest = cursors(); needsRetry = needsRetry || (await library.snapshot()).some(record => latest[record.key]?.localRevision !== record.revision);
+      const latest = cursors(); needsRetry = needsRetry || (await library.snapshot()).some(record => record.collection!=='restorepoints'&&latest[record.key]?.localRevision !== record.revision);
       notify({ phase: conflicts.length ? 'conflict' : needsRetry ? 'retry' : 'synced', conflicts: [...conflicts], message: conflicts.length ? 'Some documents changed on both devices. Choose how to preserve them.' : needsRetry ? 'New or concurrent saves are waiting for the next sync check.' : 'Saved documents checked with the hub. Unsaved drafts stay on this device.' });
     } catch (error) { notify({ phase: 'offline', conflicts: [...conflicts], message: (error.message || 'Hub unavailable.') + ' Local saved edits are retained and will retry.' }); }
     finally { busy = false; }

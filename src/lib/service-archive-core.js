@@ -1,0 +1,3 @@
+import {unzipSync} from 'fflate';
+export const MAX_ARCHIVE_BYTES=256*1024*1024;
+export function unpackBoundedArchive(bytes){let total=0,count=0;const names=new Set();return unzipSync(bytes,{filter:entry=>{if(++count>12000||entry.name.length>100||names.has(entry.name)||!/^(manifest\.json|documents\/\d+\.json|media\/[a-f0-9]{64})$/.test(entry.name)||!Number.isSafeInteger(entry.originalSize)||entry.originalSize<0||entry.originalSize>MAX_ARCHIVE_BYTES||(total+=entry.originalSize)>MAX_ARCHIVE_BYTES)throw new Error('Package contains duplicate or unexpected files, or exceeds the 256 MiB recovery limit.');names.add(entry.name);return true;}});}

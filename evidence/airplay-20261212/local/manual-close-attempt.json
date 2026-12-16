@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-13T02:55:34.255Z",
+  "status": "failed",
+  "validationVersion": 1,
+  "nativeBoundaryVerified": true,
+  "bundleSignatureVerified": true,
+  "helperSHA256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d",
+  "initialWorkerIDs": [
+    60594,
+    60593,
+    60595
+  ],
+  "recoveredWorkerIDs": [],
+  "results": [
+    "The real native helper rejects public/DNS-suffix hosts, non-video URLs, query credentials, shared-player configs and oversized configuration before creating a player.",
+    "Three distinct native helper processes decode live H.264 video; lyrics share only the encoder and chords use a separate feed.",
+    "Choosing display 2 hides the previous picker while all three original players continue advancing."
+  ],
+  "limits": [
+    "Generated pixels and temporary native players only; no installed app or saved library opened.",
+    "No physical AirPlay receiver was selected. This extra rehearsal stopped before Close, crash/retry and complete-cleanup assertions; the separate full five-check player rehearsal covers automated hiding and recovery.",
+    "A private signature-verified helper copy has identical executable bytes; the source download is not changed."
+  ],
+  "failureStage": "Required manual Close-button action was not performed before the bounded wait expired.",
+  "manualActionStatus": "unverified: computer-use automation could not bind to the temporary accessory helper window; no Close-button behavior was asserted"
+}

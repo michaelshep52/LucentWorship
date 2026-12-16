@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "runtimeSourceCommit": "7a9fbb92c3810bf63b462b594395e83866216b9f",
+  "verificationSourceCommit": "7f007a875e72d4634f53b604792d93c29f0509b2",
+  "version": "0.1.0-preview.14",
+  "files": [
+    {
+      "file": "release/Lucent-0.1.0-preview.14-macOS-Apple-Silicon.dmg",
+      "bytes": 1264728634,
+      "sha256": "819a6e0bdde5998c5be8cc93527b15d954af8eae77ad7f2a70f7e2ede668e343"
+    },
+    {
+      "file": "release/Lucent-0.1.0-preview.14-macOS-Apple-Silicon.zip",
+      "bytes": 1235947560,
+      "sha256": "72750d4a4ee2cba38daa2aad47b0372224677d3f391a880d51ccaf1634532e76"
+    },
+    {
+      "file": "release/Lucent-0.1.0-preview.14-darwin-arm64/Lucent Worship Local.app/Contents/Resources/app.asar",
+      "bytes": 8547976,
+      "sha256": "006081793b1afcb47e85bdcc67cbdff3461a7d71ba47eec346e6cd1f70a82062"
+    },
+    {
+      "file": "release/Lucent-0.1.0-preview.14-darwin-arm64/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative",
+      "bytes": 206128,
+      "sha256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d"
+    }
+  ],
+  "checks": {
+    "nodeRegressionTests": 368,
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "npmAuditReportedVulnerabilities": 0,
+    "packagedServiceChecks": 4,
+    "securePhoneAndNativeRecoveryChecks": 15,
+    "realPlayerIsolationAndBoundaryChecks": 5,
+    "desktopSecurityChecks": 5,
+    "actualFusedAppChecks": 5,
+    "chromiumConnectionLayouts": 4,
+    "webkitConnectionLayouts": 4,
+    "explicitAppCleanup": "passed"
+  },
+  "limits": [
+    "Local build hashes differ from runner builds; each report binds its own exact artifact.",
+    "The fused app used an unchanged signature-verified private copy to avoid source-folder Finder metadata; no fuse or trust setting was changed.",
+    "No physical AirPlay receiver was selected. Two simultaneous TVs still require the venue test.",
+    "Native picker layout was inspected; a separate traffic-light Close-button action was not recorded."
+  ],
+  "testHarnessCleanupCommit": "4a56bb0acbc9573e8b5a3eeef5496869888cb18a",
+  "nodeRegressionSourceCommit": "4a56bb0acbc9573e8b5a3eeef5496869888cb18a"
+}

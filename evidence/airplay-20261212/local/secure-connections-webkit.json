@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-13T02:03:17.615Z",
+  "status": "passed",
+  "results": [
+    "desktop secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "tablet secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "phone secure QR setup and 3 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens",
+    "phone-two-displays secure QR setup and 2 AirPlay cards fit; choosing/retrying one display sends only its action, stalled video is visible, and no Chrome opens"
+  ],
+  "errors": [],
+  "limits": [
+    "Synthetic library and mocked native controls; no phone trust enrollment or physical casting."
+  ]
+}

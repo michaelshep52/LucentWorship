@@ -10,7 +10,7 @@ FROM node:24-alpine AS runtime
 ENV NODE_ENV=production PORT=8080
 WORKDIR /app
 COPY --from=build --chown=node:node /app/dist ./dist
-COPY --chown=node:node desktop/server.cjs ./desktop/server.cjs
+COPY --chown=node:node desktop/server.cjs desktop/http-security.cjs ./desktop/
 COPY --chown=node:node server ./server
 COPY --chown=node:node server/data-placeholder /data/.keep
 COPY --chown=node:node LICENSE THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSES.txt ./

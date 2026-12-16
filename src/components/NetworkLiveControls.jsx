@@ -4,14 +4,15 @@ import { hubConnection, hubRequest } from '../lib/hub-client';
 import { localId } from '../lib/local-id';
 import OperatorMonitor from './OperatorMonitor';
 import { linkedDisplayFrames } from '../lib/linked-displays';
-import { displayConnectionCounts } from '../lib/display-connection';
+import { presenterDisplayConnections } from '../lib/display-connection';
 
 export default function NetworkLiveControls({ slide, blank, mainIndex, previewSlide, onPrepare, onPreparingChange, onControlChange, renderMain }) {
   const displaySetup=useDisplaySetup();
   const [localOnly,setLocalOnly]=useState(false);
   const [connection,setConnection]=useState(hubConnection);
   const [status,setStatus]=useState('Pair a local hub in Device sync and display setup to connect display screens.'),[running,setRunning]=useState(false),[busy,setBusy]=useState(false),[conflict,setConflict]=useState(false);
-  const [observing,setObserving]=useState(false),[receipt,setReceipt]=useState(null),[clock,setClock]=useState(()=>performance.now()),[viewers,setViewers]=useState([]);
+  const [observing,setObserving]=useState(false),[receipt,setReceipt]=useState(null),[clock,setClock]=useState(()=>performance.now()),[receivers,setReceivers]=useState({viewers:[],nativeDisplays:null,at:-Infinity});
+  const viewers=receivers.viewers;
   const latest=useRef(null),control=useRef(null),sending=useRef(false),active=useRef(true),lastAck=useRef(0),startAttempt=useRef(0);
   const preview=previewSlide ? { ...previewSlide, content:previewSlide.musician_text||previewSlide.content } : null;
   const canControl=!connection||(!busy&&(running||localOnly));
@@ -33,7 +34,7 @@ export default function NetworkLiveControls({ slide, blank, mainIndex, previewSl
         const state=await hubRequest(connection,'live.status');
         if(!valid||control.current||attempt!==startAttempt.current)return;
         const now=performance.now();if(now-sentAt>1500)throw new Error('Program confirmation is delayed.');
-        setClock(now);setViewers(state.viewers.filter(viewer=>viewer.ageMs<2000));
+        setClock(now);setReceivers({viewers:Array.isArray(state.viewers)?state.viewers.filter(viewer=>viewer&&Number.isFinite(viewer.ageMs)&&viewer.ageMs>=0&&viewer.ageMs<2000):[],nativeDisplays:state.nativeDisplays||null,at:sentAt});
         if(state.active&&state.program){setObserving(true);setReceipt({frames:state.program,at:sentAt,ttl:state.program.remainingMs,mainIndex:null,auxIndex:null});setStatus('Live program on the hub. Browsing here does not change it.');}
         else{setObserving(false);setReceipt(null);if(!busy)setStatus('Network broadcast is off. Start it when you are ready.');}
       }catch{if(valid&&!control.current){setObserving(false);setStatus('Hub confirmation unavailable. The program is unconfirmed until the connection recovers.');}}
@@ -54,7 +55,7 @@ export default function NetworkLiveControls({ slide, blank, mainIndex, previewSl
         if(control.current!==current||!active.current)return;
         const now=performance.now();lastAck.current=now;setClock(now);setReceipt({...snapshot,at:sentAt,ttl:4000});
         const state=await hubRequest(current.connection,'live.status');if(control.current!==current||!active.current)return;
-        setViewers(state.viewers.filter(viewer=>viewer.ageMs<2000));setStatus('Hub confirmed the program shown in these monitors.');
+        setReceivers({viewers:Array.isArray(state.viewers)?state.viewers.filter(viewer=>viewer&&Number.isFinite(viewer.ageMs)&&viewer.ageMs>=0&&viewer.ageMs<2000):[],nativeDisplays:state.nativeDisplays||null,at:sentAt});setStatus('Hub confirmed the program shown in these monitors.');
       }catch(error){if(control.current===current&&active.current){control.current=null;setRunning(false);setStatus((error.message||'display broadcast failed.')+' Go Live again after recovery.');setConflict(error.status===409);}}
       finally{sending.current=false;}
     };
@@ -78,20 +79,21 @@ export default function NetworkLiveControls({ slide, blank, mainIndex, previewSl
   const confirmed=!expired&&onAir&&receipt&&clock-receipt.at<2000;
   const frame=expired?{content:'',blank:true}:receipt.frames.audience;
   const auxFrame=expired?{content:'',blank:true}:receipt.frames.aux;
-  const main=displayConnectionCounts(viewers,'audience'),third=displayConnectionCounts(viewers,'aux');
+  const statusAge=clock-receivers.at;
+  const main=presenterDisplayConnections(viewers,receivers.nativeDisplays,'audience',statusAge),third=presenterDisplayConnections(viewers,receivers.nativeDisplays,'aux',statusAge);
   const mainCount=main.ready,auxCount=third.ready;
-  const badge=confirmed&&mainCount===0?'NO SCREENS':busy?'STARTING':!expired&&!confirmed?'UNCONFIRMED':!onAir?'OFF AIR':frame.blank?'BLACK':'LIVE';
-  const monitorStatus=confirmed?`${mainCount} main displays ready • hub confirmed`+(main.waiting?` • ${main.waiting} waiting for Start, visibility or a fresh frame`:'')+(viewers.find(viewer=>viewer.error)?.error?' • '+viewers.find(viewer=>viewer.error).error:'')+(observing?' • monitoring':''):!expired?'Last accepted frame • connection unconfirmed':onAir?'Waiting for a fresh confirmed frame':'Go Live to connect the screens.';
+  const badge=confirmed&&!main.fresh?'UNCONFIRMED':confirmed&&mainCount===0?'CHECK DISPLAYS':busy?'STARTING':!expired&&!confirmed?'UNCONFIRMED':!onAir?'OFF AIR':frame.blank?'BLACK':'LIVE';
+  const monitorStatus=confirmed?(main.fresh?`${mainCount} lyric ${mainCount===1?'display':'displays'} connected • hub confirmed`:'Display connection status is out of date • hub confirmed')+(main.nativeReady?' • wireless video is buffered':'')+(main.nativeWaiting?` • ${main.nativeWaiting} wireless ${main.nativeWaiting===1?'output awaits':'outputs await'} receiver confirmation`:main.waiting?` • ${main.waiting} waiting for Start, visibility or a fresh frame`:'')+(viewers.find(viewer=>viewer.error)?.error?' • '+viewers.find(viewer=>viewer.error).error:'')+(observing?' • monitoring':''):!expired?'Last accepted frame • connection unconfirmed':onAir?'Waiting for a fresh confirmed frame':'Go Live to connect the screens.';
   const localMode=()=>{if(localOnly)setLocalOnly(false);else{if(control.current)stop();setLocalOnly(true);}};
   const broadcastControls = <div className="operator-buttons"><button className="operator-button primary" disabled={!connection||busy} onClick={()=>running?stop():start()}>{busy?'Going Live…':running?'End Live':'Go Live'}</button>{connection&&<button className="operator-button" disabled={busy} onClick={localMode}>{localOnly?'Use network displays':'Use local audience'}</button>}{(conflict||observing)&&!localOnly&&<button className="operator-button" disabled={busy} onClick={()=>start(true)}>Take over display outputs</button>}</div>;
   const auxPanel = <section className="operator-aux" aria-label="Three display controls">
       <h2>Optional display 3 • lyrics + chords</h2>
 
       <p className="operator-muted">Two lyric displays work without a third screen. Keep chords visible here on the controller, or add a chord display. Every connected display follows the same cue.</p>
-      <OperatorMonitor title="Display 3 preview • lyrics + chords" label="display 3 preview monitor" preview badge="NOT LIVE" frame={{content:preview?.content,style:preview?.style,blank:!preview||preview.type==='blank'}} />
+      <OperatorMonitor title="Display 3 preview • lyrics + chords" label="display 3 preview monitor" musician preview badge="NOT LIVE" frame={{content:preview?.content,style:preview?.style,blank:!preview||preview.type==='blank'}} />
       <p className="operator-cue-text" aria-label="display 3 selected cue">{preview?.content||'Blank slide'}</p>
       {!previewSlide?.musician_text && <p className="operator-muted">This is a non-song slide; an optional chord display repeats its content.</p>}
-      <details className="operator-tools"><summary>Connection details</summary><div><p>Counts report recent screen connections; they do not verify physical display painting. Program monitors show the last hub-accepted frame, and flag an unconfirmed connection.</p><p>Display 3 and the optional musician link show the current slide’s lyrics with chords. Preview, upcoming slides and operator notes stay off display feeds.</p></div></details>
+      <details className="operator-tools"><summary>Connection details</summary><div><p>Counts combine current browser receivers and fresh AirPlay/Google Cast video connections. Wireless video is buffered; connection status does not verify the current cue on a physical screen. Connections made through other screen-mirroring tools may not report status to Lucent. Program monitors show the last hub-accepted frame.</p><p>Display 3 and the optional musician link show the current slide’s lyrics with chords. Preview, upcoming slides and operator notes stay off display feeds.</p></div></details>
     </section>;
-  return renderMain?.({displayCount:displaySetup.count||2,paired:Boolean(connection)&&!localOnly,canControl,broadcastControls,status,frame,auxFrame,badge,auxBadge:confirmed&&auxCount===0?'OPTIONAL':busy?'STARTING':!expired&&!confirmed?'UNCONFIRMED':!onAir?'OFF AIR':auxFrame.blank?'BLACK':'LIVE',monitorStatus,auxStatus:confirmed?(auxCount?`${auxCount} chord displays ready`:'No chord display connected • two lyric displays work on their own')+(third.waiting?` • ${third.waiting} waiting for Start, visibility or a fresh frame`:''):onAir?'Waiting for connection confirmation':'Network broadcast is off',index:expired?null:receipt.mainIndex,auxPanel}) || auxPanel;
+  return renderMain?.({displayCount:displaySetup.count||2,paired:Boolean(connection)&&!localOnly,canControl,broadcastControls,status,frame,auxFrame,badge,auxBadge:confirmed&&!third.fresh?'UNCONFIRMED':confirmed&&auxCount===0?'OPTIONAL':busy?'STARTING':!expired&&!confirmed?'UNCONFIRMED':!onAir?'OFF AIR':auxFrame.blank?'BLACK':'LIVE',monitorStatus,auxStatus:confirmed?(third.fresh?(auxCount?`${auxCount} chord ${auxCount===1?'display':'displays'} connected`:'No chord display connected • two lyric displays work on their own'):'Chord display connection status is out of date')+(third.nativeReady?' • wireless video is buffered':'')+(third.waiting?` • ${third.waiting} waiting for receiver confirmation`:''):onAir?'Waiting for connection confirmation':'Network broadcast is off',index:expired?null:receipt.mainIndex,auxPanel}) || auxPanel;
 }

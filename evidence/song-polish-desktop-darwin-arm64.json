@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-06T21:08:22.356Z",
+  "status": "passed",
+  "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/google-import-app-LNfWeX/package/Lucent Import Check-darwin-arm64/Lucent Import Check.app/Contents/MacOS/Lucent Import Check",
+  "results": [
+    "Fresh macOS app imports DOCX and PPTX through its real local UI into one editable song, preserving the full source chart",
+    "Imported song saves inside a complete service and runs its ordered lyrics in a separate native audience window with chords/private text excluded",
+    "App quit/relaunch preserves the saved imported service, manual lyric order, aligned chart and remembered three-display settings",
+    "No cloud credentials, external requests or renderer errors; installed application and normal profile were never opened or modified"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "appAsarSha256": "dea8a28e59fb20e3441fe8fc0ec130d68af4bfc1a5c552864ccc21f3ee16b925",
+  "limits": [
+    "Unsigned isolated verification .app, not an installer or published download.",
+    "Separate synthetic profile/ports; installed Lucent and normal saved library are untouched.",
+    "No native casting helpers/model are packaged for this import-only checkpoint; casting behavior is covered by the preserved baseline and regression suite, not this app smoke test.",
+    "Physical monitors, actual phones, Chromecast/AirPlay devices, Windows and OS reboot are not tested by this import checkpoint."
+  ]
+}

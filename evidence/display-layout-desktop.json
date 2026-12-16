@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-03T03:28:46.353Z",
+  "status": "passed",
+  "results": [
+    "Native operator opens only the fixed Mac display-settings destination",
+    "One-display native setup opens one output, hides the chord code and refuses desktop controls from the receiver",
+    "Three-display native setup opens two lyric outputs and one chord output",
+    "Reducing three to two then one closes unused native windows",
+    "The one-display choice survives native app quit and relaunch"
+  ],
+  "limits": [
+    "Isolated profile; native windows on one physical screen, not physical TVs."
+  ]
+}

@@ -1,0 +1,7 @@
+/** Development/CI only. This independent decoder is NOT an application dependency. */
+import{readFile,mkdir,writeFile,appendFile}from'node:fs/promises';import{resolve}from'node:path';import{createHash}from'node:crypto';import{unzipSync}from'fflate';
+if(process.platform!=='win32')throw Error('Use the installed developer FFmpeg on this OS.');
+const manifest=JSON.parse(await readFile('distribution/cast-verification-ffmpeg.json','utf8')),asset=manifest.assets[process.arch];if(!asset)throw Error('No verifier for this architecture.');
+const response=await fetch(asset.url,{signal:AbortSignal.timeout(240000)});if(!response.ok)throw Error('Independent video verifier download failed.');const archive=new Uint8Array(await response.arrayBuffer());if(createHash('sha256').update(archive).digest('hex')!==asset.sha256)throw Error('Independent verifier checksum mismatch.');
+const files=unzipSync(archive,{filter:file=>/\/bin\/ffmpeg\.exe$/.test(file.name)}),names=Object.keys(files);if(names.length!==1)throw Error('Verifier archive has an unexpected executable layout.');
+const folder=resolve('release/cast-verification-tools/'+process.arch);await mkdir(folder,{recursive:true});const executable=folder+'/ffmpeg.exe';await writeFile(executable,files[names[0]]);if(process.env.GITHUB_ENV)await appendFile(process.env.GITHUB_ENV,'LUCENT_FFMPEG='+executable+'\n');console.log('Verified independent decoder for CI:',executable);

@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-06T19:14:02.547Z",
+  "branch": "codex/google-export-imports-20261206",
+  "sourceCommit": "7035083c455e2e8cf6ddf92700140e7e34e36af0",
+  "baseCommit": "154fd69916c09545eaac6fc2b449610252220bd4",
+  "environment": {
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "node": "v26.5.1",
+    "electron": "45.5.0"
+  },
+  "checks": {
+    "nodeTests": {
+      "passed": 292,
+      "failed": 0,
+      "command": "npm test"
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "productionDependencyAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "browsers": {
+      "chromium": {
+        "checks": 12,
+        "status": "passed",
+        "evidence": "evidence/google-export-import-chromium.json"
+      },
+      "webkit": {
+        "checks": 12,
+        "status": "passed",
+        "evidence": "evidence/google-export-import-webkit.json"
+      }
+    },
+    "macApp": {
+      "status": "passed",
+      "checks": 4,
+      "appAsarSha256": "e4d2f2405f76b28eebb18ddfa5d9e8074e763e91fb1da3f1a392a2873860bc63",
+      "evidence": "evidence/google-export-import-desktop-darwin-arm64.json"
+    },
+    "existingLibraryRehearsal": {
+      "status": "passed",
+      "checks": 13,
+      "evidence": "evidence/library-browser-chromium.json"
+    }
+  },
+  "offlineShell": {
+    "files": 22,
+    "sha256": "c5956c46bc7ee691ca7c3e7614e9cdffcd88d463de5ea6900472a6e1cae5d41b",
+    "officeWorker": "/assets/office-song-import-worker-DQx50fGP.js",
+    "officeWorkerSha256": "726c034d1986cda9d58fce3bcb46f861e55095c101369bc95847a96b835c2606"
+  },
+  "sourceFilesSha256": {
+    "package-lock.json": "20454c6780b9fbbef4e807a340fed33112bba53b9d0e0e0a423b5438464244be",
+    "package.json": "6c7cbadc59e71632829f3c710245ca6b744fac978bf21f4194c7dcbb6f3eaab1",
+    "scripts/check-built-shell.mjs": "65f163e171f4868f5110b53d332760b5f0ca42fc604b3e220a36a0015dafda29",
+    "scripts/google-export-import-browser.mjs": "e923a545e4cc81cbfc246fcdf83c9326c5a3b06bbdc0317f3d3d826251da5b63",
+    "scripts/google-export-import-desktop.mjs": "c3ad25af8b360bf51d7d5adc414c0df7fdd0a4623198bf6b30bdb0ac9ed3477f",
+    "scripts/local-shell-plugin.js": "34ad386c838b87b591d93555b26d678c8551e07b5295095a774bcd57889f566c",
+    "src/components/LocalSongOverview.jsx": "8f4b001b39f2eba0a22c01ac4fdc75dac903166138fbdb3cad11658a87841751",
+    "src/components/SongImport.jsx": "8e5031c38008e1d353ddac76ddd7bdd6aaf89a996b271a6486e245b7a0d49997",
+    "src/components/SongLyricDeckEditor.jsx": "7079ad8fae772c06b513866be03d0da41f73fc64d44d9f3f827d4c6a99073965",
+    "src/components/song-import.css": "40d72edf2acfd6c5299029851f75238e57cf3ebb00ecb4c8f2990c78d5e217c4",
+    "src/lib/local-library/service-documents.js": "bcba23a55de77d8d2cb9d5e65fb876d029cb9522c61bc4dbb6a5cee83cf29e70",
+    "src/lib/local-library/song-editor.js": "d593d892b9b6ffa637ff97f85e02eff388a87d16583409fa2fa373d6fb789749",
+    "src/lib/local-library/song-export-import.js": "610c64143216d80005f7d8f33cea8eac855372e93c3ccffc02fc31a6056df507",
+    "src/lib/local-library/song-lyric-deck.js": "fd01fdcc9dfde39f17b05f515903b0dbc2623df56eecc78bf5da23d4c52d8b70",
+    "src/lib/local-library/song-presentation.js": "42bf41fb32ef54775f960f422a07ed45a7915fa920b241d60ba6662e2c2600e0",
+    "src/lib/office-archive.js": "e324aa2e3f882c322c23a2d65559535b1e95a826e3044eda6087630d2585eefa",
+    "src/lib/office-song-import-core.js": "a8711e753c9bd6059bad36074d9c668d780816558fbd85f4ef96794f0d2ddb1c",
+    "src/lib/office-song-import-worker.js": "6f96699fffe5b124644960d5f8d2a69d9200abddda6ed38b5d07a0c3dce24f5a",
+    "src/lib/office-song-import.js": "7d2e312d4bd68f221bca8a7cadc8579be30658e1401cde8dd6cfd429dc677080",
+    "src/lib/song-import.js": "ec9bf40c05f2309a887beeb0bf0fcc4355e1e51ce2ac72b77bd293803a8fb085",
+    "src/pages/LocalLibrary.jsx": "99f064d14145b690245eeb43a74343380766447637377d144781a6a6a867e4ad",
+    "tests/fixtures/office-exports.mjs": "5af46a73590fd77c6975c9d501d3e4ac7c98adf4f468305e44186436a964297c",
+    "tests/local-shell.test.js": "33b34060a7f4ce0efa76b1b463189cae698f82310f5c66708999bb7c8f00a9bf",
+    "tests/office-song-import.test.js": "5e4dc38b22274a6792d220df9205e1c3a464c6cf1832776ccf8f13080af35c70"
+  },
+  "limits": [
+    "Direct Google OAuth/file picking is unconfigured and unverified; use local DOCX/PPTX export upload.",
+    "Synthetic Office fixtures; no private Google documents or copyrighted song content were used.",
+    "Physical phones/displays/casting, a new Windows package, a downloadable installer and OS restart are not proven by this import checkpoint.",
+    "No release publication, push, main/backend change or installed-app/library change."
+  ]
+}

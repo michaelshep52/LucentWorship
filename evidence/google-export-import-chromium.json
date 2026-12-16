@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-16T01:53:53.503Z",
+  "status": "passed",
+  "browser": "chromium",
+  "results": [
+    "Actual Songs → Import reads DOCX in a local worker, previews it, and saves editable stanza labels, line breaks and aligned chords in one song",
+    "PPTX declared slide order and manual page divisions attach to the same named song; the full DOCX chart stays unchanged and chord pages map to reordered lyrics",
+    "A repeated deck cannot overwrite the existing deck by default; cancel leaves the song intact",
+    "A malformed upload has a file-specific error and recovers; a two-column DOCX table is previewed with an explicit reading-order choice before save",
+    "Image-only and blank PPTX pages require explicit skip/blank/include actions; multiple text boxes can be excluded before saving, with no silently dropped pages",
+    "A competing edit rejects a stale import save and retains its preview; explicit Create a copy recovers without overwriting the winning song",
+    "A failed local save retains the chart preview; retry succeeds without losing text or creating a partial song",
+    "Imported markup is displayed as inert editable text; it creates no HTML element, image request or script execution",
+    "Import preview fits desktop, tablet and phone in light/dark modes",
+    "Imported song runs through the real local hub into two matching lyric receivers and an independent chord receiver; next, blank, reconnect and end-live preserve output separation",
+    "With server stopped, refresh reopens the same editable chart/deck, local Office inspection still works, and the saved ordered lyrics run in a separate audience window offline",
+    "No cloud credentials, external file requests or browser errors"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "fixtures": {
+    "docx": "45e9a4084f6504b54d72baabf8f3ecbaf4f9c1ae59119009d49addf032671adb",
+    "pptx": "d0a36c4f6c8924c9a83832f3ee16770e3c6bee66552db6471c69a8c2ba4ccac5"
+  },
+  "limits": [
+    "Synthetic Office exports and isolated temporary browser profiles only; normal installed app and saved library untouched.",
+    "Direct Google OAuth/picking is not configured or tested.",
+    "Receiver tests use three disposable browser contexts on local hub HTTP; physical casting, Chromecast hardware and separate phones are not tested by this import rehearsal."
+  ]
+}

@@ -47,14 +47,14 @@ test('setlist item limits, unsupported sources and duplicate identities are refu
  assert.throws(()=>setlistDocument({...base,items:[item,item]}));assert.throws(()=>setlistDocument({...base,items:Array.from({length:201},()=>item)}));assert.throws(()=>snapshotSetlistItem('setlists',song()));
 });
 
-test('legacy setlists retain editable snapshots but refuse live song cues without chords',()=>{
+test('legacy setlists retain editable snapshots and warn about missing chord cues without blocking the service',()=>{
  const item=snapshotSetlistItem('songs',song());delete item.slides[0].musician_text;delete item.slides[0].source_song;
  const document={...newLocalSetlist(),title:'Legacy service',items:[item]},before=structuredClone(document);
  assert.equal(setlistDocument(document).items.length,1);
- assert.throws(()=>localServiceRun('setlists',document),/missing its paired chord slide/);assert.deepEqual(document,before);
+ assert.equal(localServiceRun('setlists',document).warnings.length,1);assert.deepEqual(document,before);
  item.slides[0].musician_text='[C] Repaired chord version';assert.equal(localServiceRun('setlists',document).slides[0].musician_text,'[C] Repaired chord version');
 });
-test('importing song slides into a presentation retains the mandatory chord pairing',()=>{
+test('importing song slides into a presentation retains chord cues and warns about a missing pairing',()=>{
  const slides=songSlides(song()),doc={...newLocalPresentation(),title:'Song deck',slides};
- delete doc.slides[0].musician_text;assert.throws(()=>localServiceRun('presentations',doc),/missing its paired chord slide/);
+ delete doc.slides[0].musician_text;assert.equal(localServiceRun('presentations',doc).warnings.length,1);
 });

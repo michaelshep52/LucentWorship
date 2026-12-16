@@ -5,6 +5,7 @@ for(const [directory,metadata]of Object.entries(lock.packages).sort()){
  let pkg,files;try{pkg=JSON.parse(await readFile(directory+'/package.json','utf8'));files=await readdir(directory);}catch{continue;}
  const licenses=files.filter(file=>/^licen[cs]e(?:$|[._-])|^copying(?:$|[._-])|^notice(?:$|[._-])/i.test(file));
  notices.push('\n'+'='.repeat(72)+'\n'+pkg.name+'@'+pkg.version+'\nDeclared license: '+JSON.stringify(pkg.license||metadata.license||'not declared')+'\n');
+ if(!licenses.length&&pkg.name==='qrcode-generator'){notices.push(await readFile('distribution/licenses/qrcode-generator.txt','utf8'));copied++;continue;}
  if(!licenses.length){missing.push(pkg.name);notices.push('No standalone license file was installed. Refer to this package’s upstream source for its license.\n');}
  for(const file of licenses){try{const contents=await readFile(directory+'/'+file,'utf8');notices.push('\n'+file+'\n'+contents+'\n');copied++;}catch{/* A matching directory is not a notice file. */}}
 }

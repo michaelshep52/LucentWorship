@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-08T03:37:15.930Z",
+  "status": "passed",
+  "electron": "45.6.1",
+  "lockfileSha256": "42c3ab490d50ca6f7939ff27d2e0ede311686b966444841caac321ba12f0472d",
+  "npmAudit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 386,
+      "dev": 336,
+      "optional": 64,
+      "peer": 1,
+      "peerOptional": 0,
+      "total": 734
+    }
+  },
+  "goVulncheck": {
+    "protocol_version": "v1.0.0",
+    "scanner_name": "govulncheck",
+    "scanner_version": "v1.10.0",
+    "db": "https://vuln.go.dev",
+    "db_last_modified": "2026-12-04T21:12:45Z",
+    "go_version": "go1.27.4",
+    "scan_level": "symbol",
+    "scan_mode": "source",
+    "findings": []
+  },
+  "sources": [
+    "https://releases.electronjs.org/release/v45.6.1",
+    "https://www.electronjs.org/docs/latest/tutorial/security",
+    "https://go.dev/dl/?mode=json"
+  ],
+  "limits": [
+    "No known dependency advisory does not establish absence of application vulnerabilities.",
+    "Go check covers the native Cast helper source; it is not a physical-device test."
+  ]
+}

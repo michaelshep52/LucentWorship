@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-05T01:35:21.552Z",
+  "version": "0.1.0-preview.2",
+  "macOS": "27.2.1",
+  "arch": "arm64",
+  "tests": 267,
+  "passed": 267,
+  "failures": 0,
+  "skipped": 0,
+  "lint": "passed",
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "offlineShellFiles": 20,
+  "audit": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "patchedPackagingDependency": "minimatch 11.0.10",
+  "nativeChecks": 13,
+  "appAsarSha256": "ed6aefa5ac78432cbdd0d2d53bc81a93874698b2bd609cfbdec70246f47ba1dc",
+  "helperSha256": "3d29cbe9bb1dcc2799f99cd85874d356c204ce21ece18e226144850373c1d6f3",
+  "dmgSha256": "810b1adc0342b902296de6fcb68980e4fc1db7c818a14497e421088bf69bd41c",
+  "dmgBytes": 1262157455,
+  "actualDmgCopyRehearsed": true,
+  "published": false,
+  "limits": [
+    "No physical phone trust enrollment or receiver selected.",
+    "Native AirPlay preview only; Google Cast/Roku/Miracast not implemented.",
+    "No cross-platform final rehearsal or independent penetration test."
+  ]
+}

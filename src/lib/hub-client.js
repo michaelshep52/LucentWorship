@@ -9,7 +9,8 @@ export function saveHubConnection(value) {
 }
 export function normalizeHubURL(value) {
   const url = new URL(value || window.location.origin);
-  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || !['', '/'].includes(url.pathname)) throw new Error('Use the hub address only, such as http://computer-name:8080.');
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash || !['', '/'].includes(url.pathname)) throw new Error('Use the HTTPS hub address only, without a path or sign-in details.');
+  if (url.protocol === 'http:' && !/^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(url.hostname)) throw new Error('Use the HTTPS address shown by Lucent. Pairing, library data and display control cannot use unencrypted Wi-Fi connections.');
   return url.origin;
 }
 export async function hubRequest(connection, operation, args = {}) {
@@ -28,6 +29,6 @@ export async function hubRequest(connection, operation, args = {}) {
   let reply; try { reply = await response.json(); } catch { throw new Error('This address does not provide a Lucent hub. Open the hub or use the desktop app.'); }
   if (!response.ok) throw Object.assign(new Error(reply.error || 'Hub request failed.'), { status: response.status });
   return reply.result;
-  });
+  },operation === 'assistant.plan' ? 190000 : 7000);
 }
 export function tvLink(base, token) { return normalizeHubURL(base) + '/local-display#key=' + encodeURIComponent(token); }

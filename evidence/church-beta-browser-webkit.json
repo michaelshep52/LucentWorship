@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-06T03:45:08.366Z",
+  "status": "passed",
+  "results": [
+    "Windows connection panel omits unsupported AirPlay, prepares host pairing automatically and retries after a missing-Chrome error",
+    "Included demo imports as one saved service and runs its real countdown on three read-only outputs",
+    "Shared Next/Blank/Show preserves two audience lyric outputs and chord-only differences; exact offline Scripture follows the song",
+    "Demo survives refresh; two-display layout removes the third Chrome action without horizontal overflow"
+  ],
+  "errors": [],
+  "limits": [
+    "External Chrome launch mocked; receiver routes are real isolated browser tabs.",
+    "No physical Chromecast selection, three simultaneous Cast sessions or phone trust enrollment verified."
+  ]
+}

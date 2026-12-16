@@ -1,0 +1,18 @@
+import {zipSync,strToU8} from 'fflate';
+import {deflateSync} from 'node:zlib';
+import {pptxParts} from './office-exports.mjs';
+const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+function crc(bytes){let value=0xffffffff;for(const byte of bytes){value^=byte;for(let i=0;i<8;i++)value=(value>>>1)^((value&1)?0xedb88320:0);}return (value^0xffffffff)>>>0;}
+export function originalPng(){const chunk=(type,data)=>{const name=Buffer.from(type),size=Buffer.alloc(4),checksum=Buffer.alloc(4);size.writeUInt32BE(data.length);checksum.writeUInt32BE(crc(Buffer.concat([name,data])));return Buffer.concat([size,name,data,checksum]);};const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(320);ihdr.writeUInt32BE(180,4);ihdr[8]=8;ihdr[9]=6;const rows=[];for(let y=0;y<180;y++){const row=Buffer.alloc(1281);for(let x=0;x<320;x++){const i=x*4+1;row[i]=20;row[i+1]=50+Math.round(y/2);row[i+2]=150+Math.round(x/4);row[i+3]=255;}rows.push(row);}return new Uint8Array(Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ihdr),chunk('IDAT',deflateSync(Buffer.concat(rows))),chunk('IEND',Buffer.alloc(0))]));}
+export const repairLyrics=['A synthetic dawn is shining here\nWe gather with a hopeful song','We lift a synthetic chorus now\nAnd walk into the morning light'];
+export const repairCharts=['  C                  G\nA synthetic dawn is shining here\n  Am               F\nWe gather with a hopeful song','[F]We lift a synthetic chorus [C]now\n[G]And walk into the morning [C]light'];
+export function repairDeckParts({title='Synthetic Repair Song',external=false,inherit=false,hidden=false,bodyOnly=false}={}){
+ const parts=pptxParts([{part:9,texts:bodyOnly?[title+'\n'+repairLyrics[0]]:[title,repairLyrics[0]],admin:true},{part:2,texts:bodyOnly?[title+'\n'+repairLyrics[1]]:[title,repairLyrics[1]],hidden}]);
+ for(const part of [9,2]){const path=`ppt/slides/slide${part}.xml`;let text=parts[path].replace('<p:sld ',`<p:sld xmlns:r="${R}" `);let shape=0;text=text.replace(/<p:spPr><\/p:spPr>/g,()=>{const index=shape++;return `<p:spPr><a:xfrm><a:off x="300000" y="${index?'1500000':'100000'}"/><a:ext cx="11000000" cy="${index?'4000000':'600000'}"/></a:xfrm></p:spPr>`;});
+  if(!inherit)text=text.replace('<p:cSld>','<p:cSld><p:bg><p:bgPr><a:blipFill><a:blip r:embed="background"/><a:stretch><a:fillRect/></a:stretch></a:blipFill></p:bgPr></p:bg>');parts[path]=text;
+  parts[`ppt/slides/_rels/slide${part}.xml.rels`]=`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${inherit?`<Relationship Id="layout" Type="${R}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>`:`<Relationship Id="background" Type="${R}/image" Target="${external?'https://never-fetch.invalid/private-image':'../media/original.png'}"${external?' TargetMode="External"':''}/>`}</Relationships>`;
+ }
+ if(inherit){parts['ppt/slideLayouts/slideLayout1.xml']=`<p:sldLayout xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${R}"><p:cSld><p:bg><p:bgPr><a:blipFill><a:blip r:embed="background"/></a:blipFill></p:bgPr></p:bg></p:cSld></p:sldLayout>`;parts['ppt/slideLayouts/_rels/slideLayout1.xml.rels']=`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="background" Type="${R}/image" Target="../media/original.png"/></Relationships>`;}
+ return {...Object.fromEntries(Object.entries(parts).map(([name,text])=>[name,strToU8(text)])),'ppt/media/original.png':originalPng()};
+}
+export const repairDeck=options=>zipSync(repairDeckParts(options),{mtime:new Date('2026-12-07T00:00:00Z')});

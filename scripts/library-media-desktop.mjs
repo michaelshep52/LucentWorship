@@ -1,6 +1,6 @@
 import {initialNativeDisplayLayout} from './test-display-setup.mjs';
 import assert from 'node:assert/strict';
-import {_electron} from 'playwright';
+import {_electron} from './desktop-rehearsal.mjs';
 import {readFile,mkdtemp,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';import {join,resolve} from 'node:path';import {unzipSync,strFromU8} from 'fflate';
 const executablePath=resolve('release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/MacOS/Lucent Worship Local'),profile=await mkdtemp(join(tmpdir(),'lucent-lists-native-media-')),results=[];let app,page,complete=false;const pass=m=>{results.push(m);console.log('PASS',m);};

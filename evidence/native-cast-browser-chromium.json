@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-06T14:03:23.238Z",
+  "status": "passed",
+  "results": [
+    "desktop-light role picker requires all TVs, prevents duplicate choices, connects without Chrome and fits the viewport",
+    "desktop-dark role picker requires all TVs, prevents duplicate choices, connects without Chrome and fits the viewport",
+    "tablet role picker requires all TVs, prevents duplicate choices, connects without Chrome and fits the viewport",
+    "phone role picker requires all TVs, prevents duplicate choices, connects without Chrome and fits the viewport"
+  ],
+  "errors": [],
+  "limits": [
+    "Native controls and receiver status mocked for layout/interaction only; no physical casting."
+  ]
+}

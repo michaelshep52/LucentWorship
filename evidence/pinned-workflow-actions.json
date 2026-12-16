@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-03T03:06:34.509Z",
+  "source": "GitHub public git ref API",
+  "pins": {
+    "docker/setup-buildx-action@v3": "8d2750c68a42422c14e847fe6c8ac0403b4cbd6f",
+    "actions/checkout@v4": "11d5960a326750d5838078e36cf38b85af677262",
+    "actions/upload-artifact@v4": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "actions/download-artifact@v4": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "docker/setup-qemu-action@v3": "c7c53464625b32c7a7e944ae62b3e17d2b600130",
+    "actions/setup-node@v4": "49933ea5288caeca8642d1e84afbd3f7d6820020"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-13T08:08:54.951Z",
+  "validationVersion": 4,
+  "videoPresentationVerified": true,
+  "routeWorkerIsolationVerified": true,
+  "routeRecoveryVerified": true,
+  "appVersion": "0.1.0-preview.15",
+  "appAsarSha256": "65fb50bd50148536ad4ae02cff7e2f4951dbb52cea7b7075d0614b938298eaaa",
+  "helperSha256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d",
+  "encodedPixelsVerified": true,
+  "status": "passed",
+  "results": [
+    "Actual packaged phone server requires verified HTTPS; setup-only HTTP cannot control the hub",
+    "The secure network listener rejects legacy credentials that could have travelled over HTTP",
+    "Native AirPlay picker starts three assigned players from two isolated live renderers; encoder feeds never falsely count as physical displays",
+    "All three native video views present and advance decoded H.264/HLS frames; AVPlayerItem readiness alone does not pass",
+    "Packaged HTTPS phone status counts two synthetic native lyric routes and one chord route separately, drops restored idle routes, and never counts decoded local AirPlay players as TVs",
+    "Separate route processes keep displays 1 and 3 advancing when player 2 dies; targeted retry replaces only player 2 and does not recreate the lyric/chord renderers",
+    "Closing and reopening the operator with phone access off retains all players; the lost publisher blanks safely and Go Live restores both feeds",
+    "Independently decoded H.264 fragments contain the correct colored lyric and chord frames with visible text",
+    "A separate HTTPS-paired controller publishes and blanks both native feeds while lyrics and chords remain separate",
+    "An injected stream-write failure stops outputs, clears their count and preserves phone control; explicit restart restores all three advancing local players",
+    "A frozen renderer stops the native pipeline, retains controller access and permits an explicit clean restart",
+    "Losing the host network stops wireless outputs and permits restart after network restoration",
+    "Disconnect releases native renderers, video endpoint and current casting capabilities",
+    "One- and two-display native layouts omit chords and share one lyric encoder",
+    "Changing networks renews the served certificate automatically while retaining the trusted root",
+    "Turning off phone access immediately disconnects an incomplete active HTTPS request",
+    "Secure phone certificates refresh in the background with the operator window closed"
+  ],
+  "limits": [
+    "Disposable synthetic profile; no normal user library access.",
+    "Native player decode and routing UI only; no physical AirPlay receiver was selected.",
+    "Phone certificate trust enrollment and phone-in-hand use remain manual.",
+    "No claim of Google Cast, Roku or Miracast support."
+  ]
+}

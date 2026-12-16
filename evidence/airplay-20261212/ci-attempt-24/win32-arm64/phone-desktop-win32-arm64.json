@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-13T03:46:43.069Z",
+  "validationVersion": 1,
+  "status": "passed",
+  "appVersion": "0.1.0-preview.14",
+  "appAsarSha256": "ebf8273ba219fd9db15f6b9df3b0017023dc0d877afe27b9c99e0e62bc94e6e1",
+  "sourceCommit": "1c53b1664e77f54e34cd3ce688721c1140d7a38f",
+  "results": [
+    "Extracted app serves verified HTTPS and rejects an untrusted certificate chain",
+    "Plain HTTP setup cannot serve the operator library or accept control requests",
+    "HTTPS refuses legacy HTTP-era credentials while retaining the host pairing",
+    "New HTTPS phone pairs successfully; read-only display keys cannot access the library",
+    "HTTPS controller drives two matching lyric tabs and one separate chord tab with local moving backgrounds",
+    "One shared blank/show affects all three read-only browser outputs",
+    "Host revocation immediately removes the paired phone’s control access",
+    "Turning off phone access closes incomplete active TLS requests promptly",
+    "Quit/relaunch retains the trust root and host pairing; revoked phones remain revoked"
+  ],
+  "errors": [],
+  "limits": [
+    "Disposable synthetic profile and automated Chromium receivers, not physical Chromecast playback.",
+    "No physical phone trust enrollment, venue firewall or Wi-Fi verification."
+  ]
+}

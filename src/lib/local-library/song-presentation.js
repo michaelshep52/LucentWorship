@@ -1,5 +1,7 @@
 import { normalizeAudienceStyle } from '../audience-style.js';
 import { paginateLyrics, PRESENTATION_FONT_PX } from '../presentation-slides.js';
+import { copySongLyricDeck } from './song-lyric-deck.js';
+import {fitSlideText} from '../slide-text-layout.js';
 
 /** Rehearsal order is explicit and 1-based for people; repeated sections are allowed. */
 export function parseSectionOrder(text, sectionCount) {
@@ -12,19 +14,32 @@ export function parseSectionOrder(text, sectionCount) {
 }
 export function buildSongRehearsal(document, sectionOrder, { requireChords = false } = {}) {
   if (!document || typeof document.title !== 'string' || !document.title.trim() || !Array.isArray(document.sections)) throw new Error('A titled song with sections is required.');
+  if (document.lyric_deck) {
+    const deck = copySongLyricDeck(document.lyric_deck);
+    const slides = deck.slides.map((slide, index) => {
+      if (requireChords && !slide.blank && !slide.musician_text.trim()) throw Error(`Add matching chords for lyric slide ${index + 1} of “${document.title}” in Songs before presenting. Your full chord chart is preserved below the lyric deck.`);
+      if(requireChords&&!slide.blank)checkReadable(slide.lyrics,slide.musician_text,document,`lyric slide ${index+1}`);
+      return { id: `lyric-deck-${index}`, type: slide.blank ? 'blank' : 'text', content: slide.blank ? '' : slide.lyrics, musician_text: slide.blank ? '' : slide.musician_text, subtext: '', background_color: '#000000', font_px: PRESENTATION_FONT_PX, text_align: 'center', ...((document.background_style||slide.background_style) ? { style: normalizeAudienceStyle({...document.background_style,...slide.background_style}) } : {}), source_song: true, section_label: slide.label, source_section_index: 0, source_page: index + 1 };
+    });
+    return { title: document.title.trim(), slides, scope: 'text-only-rehearsal' };
+  }
   if (!Array.isArray(sectionOrder) || !sectionOrder.length || sectionOrder.length > 1000) throw new Error('Choose a rehearsal section order.');
   const slides = [];
   for (const [occurrence, index] of sectionOrder.entries()) {
     if (!Number.isInteger(index) || index < 0 || index >= document.sections.length) throw new Error('The rehearsal references an unavailable section.');
     const section = document.sections[index];
     if (!section || typeof section.lyrics !== 'string') throw new Error(`Section ${index + 1} has invalid lyrics.`);
-    const pages = paginateLyrics(section.lyrics);
+    const pages = document.lucent_import_layout===1 ? [section.lyrics] : paginateLyrics(section.lyrics);
     if (!pages.length) throw new Error(`Section ${index + 1} has no lyrics. Add lyrics or remove it from the rehearsal order.`);
-    const chordText = typeof section.musician_text === 'string' ? section.musician_text.trim() : '';
-    if (requireChords && !chordText) throw new Error(`Add lyrics with chords for section ${index + 1} of “${document.title}” before adding or rehearsing this song. Each lyric slide needs a matching display 3 slide.`);
-    const chordPages = chordText ? chordText.split(/^\s*---\s*$/m).map(page => page.trim()) : [];
-    if (chordPages.length && (chordPages.length !== pages.length || chordPages.some(page => !page))) throw new Error(`Section ${index + 1} has ${pages.length} lyric pages. Separate its lyrics-with-chords into ${pages.length} matching pages using a line containing ---.`);
+    const chordText = typeof section.musician_text === 'string' ? section.musician_text.replace(/^(?:[ \t]*\n)+/, '').trimEnd() : '';
+    if (requireChords && !chordText.trim()) throw new Error(`Add lyrics with chords for section ${index + 1} of “${document.title}” before adding or rehearsing this song. Each lyric slide needs a matching display 3 slide.`);
+    const chordPages = chordText ? chordText.split(/^\s*---\s*$/m).map(page => page.replace(/^(?:[ \t]*\n)+/, '').trimEnd()) : [];
+    if (chordPages.length && (chordPages.length !== pages.length || chordPages.some(page => !page))) {
+      if(requireChords)throw new Error(`Section ${index + 1} has ${pages.length} lyric pages. Separate its lyrics-with-chords into ${pages.length} matching pages using a line containing ---.`);
+      chordPages.length=0; // Uncertain chart mapping stays offstage; audience lyrics remain usable.
+    }
     for (const [pageIndex, content] of pages.entries()) {
+      if(requireChords&&document.lucent_import_layout===1)checkReadable(content,chordPages[pageIndex]||'',document,`section ${index+1}`);
       slides.push({
         id: `rehearsal-${occurrence}-${pageIndex}`,
         type: 'text', content, subtext: '', background_color: '#000000', font_px: PRESENTATION_FONT_PX, text_align: 'center',
@@ -38,6 +53,7 @@ export function buildSongRehearsal(document, sectionOrder, { requireChords = fal
   }
   return { title: document.title.trim(), slides, scope: 'text-only-rehearsal' };
 }
+function checkReadable(lyrics,chords,document,label){for(const [text,musician]of [[lyrics,false],[chords,true]])if(!fitSlideText(text,{musician,font_px:document.background_style?.font_px||48}).fits)throw Error(`The ${musician?'chord chart':'lyrics'} for ${label} cannot fit at a readable size. Edit it or review a split in Songs before presenting. No pages were split automatically.`);}
 export function rehearsalTransition(state, command, count) {
   if (!Number.isInteger(count) || count < 1) return { index: 0, blank: true };
   const index = Math.max(0, Math.min(count - 1, Number.isInteger(state.index) ? state.index : 0));

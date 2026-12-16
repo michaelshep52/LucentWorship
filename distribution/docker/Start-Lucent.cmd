@@ -18,11 +18,11 @@ if exist "lucent-worship-linux-%LUCENT_CPU%.tar" docker load -i "lucent-worship-
 if errorlevel 1 goto failed
 docker tag lucent-worship:linux-%LUCENT_CPU% lucent-worship:local
 if errorlevel 1 goto failed
-docker compose -p lucent -f compose.yaml -f compose.lan.yaml up -d --no-build --pull never
+docker compose -p lucent -f compose.yaml up -d --no-build --pull never
 if errorlevel 1 goto failed
 set "LUCENT_TRIES=0"
 :waitready
-docker compose -p lucent -f compose.yaml -f compose.lan.yaml exec -T lucent node server/healthcheck.cjs >nul 2>nul
+docker compose -p lucent -f compose.yaml exec -T lucent node server/healthcheck.cjs >nul 2>nul
 if not errorlevel 1 goto ready
 set /a LUCENT_TRIES+=1
 if %LUCENT_TRIES% GEQ 30 goto failed
@@ -31,8 +31,9 @@ goto waitready
 :ready
 echo Lucent is ready: http://127.0.0.1:8080/local-library
 echo Initial setup code, if this is the first launch:
-docker compose -p lucent -f compose.yaml -f compose.lan.yaml exec -T lucent node server/setup-code.cjs 2>nul
+docker compose -p lucent -f compose.yaml exec -T lucent node server/setup-code.cjs 2>nul
 echo Already paired? Use your existing controller or Pair another device in Lucent.
+echo Network access requires trusted HTTPS. See SECURE-SELF-HOSTING.md or use the desktop app phone setup.
 start "" "http://127.0.0.1:8080/local-library"
 pause
 exit /b 0

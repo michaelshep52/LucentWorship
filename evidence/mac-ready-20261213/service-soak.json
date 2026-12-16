@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-13T05:36:17.372Z",
+  "status": "passed",
+  "appAsarSha256": "006081793b1afcb47e85bdcc67cbdff3461a7d71ba47eec346e6cd1f70a82062",
+  "soakCycles": 27,
+  "soakDurationSeconds": 183.6,
+  "rendererErrors": [],
+  "externalRequestCount": 0,
+  "results": [
+    "Packaged app starts on saved Services; complete restore preserves distinct Scripture/Animation lists and editors open only after New/Open",
+    "A restored saved service runs its real countdown, motion slide and song through three native outputs, keeping lyrics on 1/2 and chords on 3",
+    "A three-minute synthetic service loop keeps three native outputs synchronized through countdown, motion, lyrics/chords, Previous/Next and Blank/Show",
+    "Two-display setup still works with the new content libraries; shared blank/show retains the cue and no third screen is required",
+    "App quit/relaunch returns to saved history, retains countdown settings and can rehearse the service on a separate local audience"
+  ],
+  "limits": [
+    "Disposable profile and original synthetic fixtures.",
+    "Automated native windows only; physical displays/casting/phone/OS reboot unverified."
+  ]
+}

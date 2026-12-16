@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-12T17:15:43.342Z",
+  "status": "passed",
+  "results": [
+    "All four libraries expose their own Build with AI button without a menu or separate AI tab; desktop, tablet and phone widths fit, and an unpaired browser explains how to connect to its model",
+    "Visible song AI creates an editable background version; a failed save keeps its preview for retry and never changes the original song",
+    "Scripture AI keeps navigation and dismissal locked during generation, cancels without saving, recovers from a model error, and appends reviewed editable verses without replacing existing slides",
+    "Animation and service AI create saved editable drafts; the full service actually plays clean lyrics and moving backgrounds on a separate 1080p audience while keeping titles, chords and notes private",
+    "With the server stopped, refresh reopens the saved AI service and its motion background; final light/dark and phone layouts retain visible AI tools and the original song remains unchanged"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "limits": [
+    "Disposable synthetic library; controlled AI plans test UI and failure handling. The actual bundled model is checked separately in the packaged Mac app.",
+    "No physical phone, receiver or OS restart is proved by a browser rehearsal."
+  ]
+}

@@ -22,3 +22,7 @@ llama.cpp b12909 macOS arm64 binaries (MIT and included dependency notices).
 Installer resources/local-assistant contains the model license, runtime licenses
 and a SHA-256 manifest. These components keep their original licenses; Lucent's
 MIT license does not replace them. No external inference service is used.
+
+## Native Cast helper
+
+Lucent's helper includes the Go runtime under its BSD license and Chromium/Open Screen public Cast certificate anchors under the Chromium BSD license. Both notices accompany the helper. Network discovery uses the pinned MIT-licensed bonjour-service and its dependency notices. No Google Cast SDK or proprietary receiver firmware is redistributed; the sender controls the receiver's existing default media app. FFmpeg used by developer verification is not included in the application downloads.

@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-12T21:04:18.377Z",
+  "status": "passed",
+  "version": "0.1.0-preview.13",
+  "branch": "codex/google-export-imports-20261206",
+  "baseCommit": "fd1f9f0e1e2bf7645c5e096bbe656f02cb0a2096",
+  "appAsarSha256": "3ba4193755283ced59670efb2e86a40bc0a0b9dcd185c6afe6e2972e4d78f4f5",
+  "productionFuses": {
+    "0": 48,
+    "1": 48,
+    "2": 48,
+    "3": 48,
+    "4": 49,
+    "5": 49,
+    "6": 48,
+    "7": 48,
+    "8": 49,
+    "version": "1"
+  },
+  "tests": {
+    "passed": 353,
+    "failed": 0,
+    "skipped": 0,
+    "typecheck": "passed",
+    "lint": "passed",
+    "build": "passed",
+    "offlineShellFiles": 22,
+    "goTests": "passed"
+  },
+  "checks": [
+    {
+      "file": "security-lockdown-desktop-darwin-arm64.json",
+      "status": "passed",
+      "scenarios": 5,
+      "method": "actual fused package; renderer CDP only; main inspector disabled"
+    },
+    {
+      "file": "hardening-desktop-darwin-arm64.json",
+      "status": "passed",
+      "scenarios": 6,
+      "method": "isolated inspection copy"
+    },
+    {
+      "file": "native-cast-desktop-darwin-arm64.json",
+      "status": "passed",
+      "scenarios": 9,
+      "method": "isolated inspection copy; simulated receiver control"
+    },
+    {
+      "file": "secure-native-desktop-darwin-arm64.json",
+      "status": "passed",
+      "scenarios": 12,
+      "method": "isolated inspection copy; real TLS and native AVPlayer pipeline"
+    },
+    {
+      "file": "ai-return-desktop-darwin-arm64.json",
+      "status": "passed",
+      "scenarios": 4,
+      "method": "isolated inspection copy; actual bundled model"
+    }
+  ],
+  "browserSecurityScenarios": 7,
+  "inspectionNote": "Only temporary inspection copies enable the main inspector. The actual fused package test separately verifies blocked launch/environment overrides, real HTTPS model inference and modified-code rejection.",
+  "limits": [
+    "No independent penetration test or guarantee against unknown vulnerabilities.",
+    "No physical receiver, phone hardware enrollment, OS restart, Docker runtime or other-OS execution was established.",
+    "Scoped Cast/AirPlay media is HTTP on a private LAN; library storage is not encrypted at rest; unsigned bundle replacement remains outside this protection."
+  ]
+}

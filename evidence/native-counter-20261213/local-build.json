@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13T08:05:55.897425+00:00",
+  "status": "passed",
+  "runtimeSourceCommit": "71e1eca2f4deb2f9eb87b51d5d53d8c45ccce947",
+  "version": "0.1.0-preview.15",
+  "files": [
+    {
+      "file": "release/Lucent Worship Local-darwin-arm64.dmg",
+      "bytes": 1264831695,
+      "sha256": "ecd944b75b545988192f1337fc3d811e54fb5dc123234c60fc48eecd71da4589"
+    },
+    {
+      "file": "release/Lucent Worship Local-darwin-arm64.zip",
+      "bytes": 1235949315,
+      "sha256": "b3d0d3845704d1bdc0e635bdf0fe7489d2543c32471d8ad3e2a574fb9438bde1"
+    },
+    {
+      "file": "release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/Resources/app.asar",
+      "bytes": 8552225,
+      "sha256": "65fb50bd50148536ad4ae02cff7e2f4951dbb52cea7b7075d0614b938298eaaa"
+    },
+    {
+      "file": "release/Lucent Worship Local-darwin-arm64/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative",
+      "bytes": 206128,
+      "sha256": "c9deaf8afd0489533484034cee089abacfc4e9ef8eec93ed11f838c04386c74d"
+    }
+  ],
+  "checks": {
+    "nodeRegressionTests": 374,
+    "lint": "passed",
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "browserCounter": "passed",
+    "securePhoneAndNativeRecoveryChecks": 17,
+    "actualFusedAppChecks": 5,
+    "privateCopyPreservation": "passed",
+    "encodedVideoPixels": "passed",
+    "webkitCounter": "passed",
+    "installedVersionVerified": "0.1.0-preview.15",
+    "postLaunchPreservation": "passed",
+    "rollbackAppRetained": true
+  }
+}

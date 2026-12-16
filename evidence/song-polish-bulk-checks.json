@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-06T21:11:12.515Z",
+  "status": "passed",
+  "branch": "codex/google-export-imports-20261206",
+  "sourceCommit": "8663853d84cd18b701f70522d9b442e281bae1f0",
+  "baseCommit": "d3dbb96c6f9dcd14ed67ed2701ac2b6162836afd",
+  "nativeCastingBase": "154fd69916c09545eaac6fc2b449610252220bd4",
+  "environment": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "node": "v26.5.1"
+  },
+  "checks": {
+    "unit": {
+      "status": "passed",
+      "tests": 299,
+      "passed": 299,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "chromium": {
+      "path": "evidence/song-polish-bulk-chromium.json",
+      "status": "passed",
+      "date": "2026-12-06T21:08:22.769Z",
+      "checks": 8,
+      "sha256": "0a105739fc3f2f199a20375178940d189f89229cd6acf3620c8bf70118501375",
+      "images": {
+        "import-audience": {
+          "path": "evidence/song-polish-chromium-import-audience-1080p.png",
+          "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d"
+        },
+        "import-musician": {
+          "path": "evidence/song-polish-chromium-import-musician-1080p.png",
+          "sha256": "aa847f2637bc7b7180479b77171d07ed5f9f601f3b52675cbd636910970d8650"
+        },
+        "saved-audience": {
+          "path": "evidence/song-polish-chromium-saved-audience-1080p.png",
+          "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d"
+        },
+        "actualAudience": {
+          "path": "evidence/song-polish-chromium-actual-audience-1080p.png",
+          "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d"
+        },
+        "actualMusician": {
+          "path": "evidence/song-polish-chromium-actual-musician-1080p.png",
+          "sha256": "aa847f2637bc7b7180479b77171d07ed5f9f601f3b52675cbd636910970d8650"
+        }
+      },
+      "limits": [
+        "Synthetic DOCX/PPTX files and disposable profiles; no private church library or direct Google access.",
+        "100-file queue limit; one parsed file/preview in memory at a time. Pending file handles do not survive closing/reloading; committed imports do.",
+        "1920×1080 screenshots compare static Classic theme; moving backgrounds use the same renderer but animation frames are not synchronized for pixel comparison.",
+        "No physical TV/phone/casting, installed app update, Windows package, backend change or publication in this checkpoint."
+      ]
+    },
+    "webkit": {
+      "path": "evidence/song-polish-bulk-webkit.json",
+      "status": "passed",
+      "date": "2026-12-06T21:08:25.115Z",
+      "checks": 8,
+      "sha256": "434b8e51e860ec0e97978ccd6df78937e4c4b11eaae2d97bad862d31f5f81315",
+      "images": {
+        "import-audience": {
+          "path": "evidence/song-polish-webkit-import-audience-1080p.png",
+          "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+        },
+        "import-musician": {
+          "path": "evidence/song-polish-webkit-import-musician-1080p.png",
+          "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868"
+        },
+        "saved-audience": {
+          "path": "evidence/song-polish-webkit-saved-audience-1080p.png",
+          "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+        },
+        "actualAudience": {
+          "path": "evidence/song-polish-webkit-actual-audience-1080p.png",
+          "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c"
+        },
+        "actualMusician": {
+          "path": "evidence/song-polish-webkit-actual-musician-1080p.png",
+          "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868"
+        }
+      },
+      "limits": [
+        "Synthetic DOCX/PPTX files and disposable profiles; no private church library or direct Google access.",
+        "100-file queue limit; one parsed file/preview in memory at a time. Pending file handles do not survive closing/reloading; committed imports do.",
+        "1920×1080 screenshots compare static Classic theme; moving backgrounds use the same renderer but animation frames are not synchronized for pixel comparison.",
+        "No physical TV/phone/casting, installed app update, Windows package, backend change or publication in this checkpoint."
+      ]
+    },
+    "desktop": {
+      "path": "evidence/song-polish-desktop-darwin-arm64.json",
+      "status": "passed",
+      "date": "2026-12-06T21:08:22.356Z",
+      "checks": 4,
+      "sha256": "20e8b59a9e7ea0b38f8b955dd63055382aae767f7699fa70858648e9c35215c2",
+      "appAsarSha256": "dea8a28e59fb20e3441fe8fc0ec130d68af4bfc1a5c552864ccc21f3ee16b925",
+      "executablePath": "/Users/michaelshepherd/Documents/ChatGPT/ATI/LucentWorship/release/google-import-app-LNfWeX/package/Lucent Import Check-darwin-arm64/Lucent Import Check.app/Contents/MacOS/Lucent Import Check",
+      "limits": [
+        "Unsigned isolated verification .app, not an installer or published download.",
+        "Separate synthetic profile/ports; installed Lucent and normal saved library are untouched.",
+        "No native casting helpers/model are packaged for this import-only checkpoint; casting behavior is covered by the preserved baseline and regression suite, not this app smoke test.",
+        "Physical monitors, actual phones, Chromecast/AirPlay devices, Windows and OS reboot are not tested by this import checkpoint."
+      ]
+    },
+    "serviceRegression": {
+      "path": "evidence/song-polish-library-chromium.json",
+      "status": "passed",
+      "date": "2026-12-06T21:00:40.936Z",
+      "checks": 13,
+      "sha256": "11ea322e739f87d07fbe65bd01e30697fb78ce33233efc117e371bc292db837d",
+      "limits": [
+        "Original synthetic text; no Bible text or copyrighted song fixtures.",
+        "Isolated browser profiles; physical TVs/phones/casting not tested."
+      ]
+    }
+  },
+  "offlineShell": {
+    "cache": "lucent-local-shell-2b9458cd2081ff65be20",
+    "path": "dist/lucent-local-sw.js",
+    "sha256": "747f6abd0a02f465316af26875d69dc73dad0b4702645645104eb0a7b7173f21",
+    "files": 22,
+    "integrity": {
+      "/assets/LocalAudience-B_IUBBb2.js": "a6d4654d4e993428132d4c014fbb953fc9d6c8044c8378ef50f3e3c7d51c6e45",
+      "/assets/LocalDisplay-BUPC6BBd.js": "eae4d23ae33f0c0e10680430a58f5e8a7d08ad88701d8811c09444fc40b7dab7",
+      "/assets/LocalLibrary-B8OlubgM.css": "7764a3fd3b4d48a27ab0ed45864c4931b3aabb5ccd5146764e5acae310687c5a",
+      "/assets/LocalLibrary-CKJBUu1Q.js": "e3f3cc83eb4dc9fe80e5c4617dbf859be9d7e6c16bd1749800e76980113d038a",
+      "/assets/LocalSlideOutput-BwFQzQr4.js": "4ab691cddf42fc6bd3330598a52f42432d061dbbfc1adc9eeb0b9545113c0802",
+      "/assets/LocalSlideOutput-cW909c2Z.css": "bd88f45e9d179443364d57a980425e1058218a18fc82d99968e5652dd9b1d74a",
+      "/assets/audience-protocol-BGqIeZbP.js": "df07a0a52d9efb968bebab9f48a3355c0804b5ccc7300fd98ac91e6b4cc9a41b",
+      "/assets/index-CGNFtuoL.js": "0cdd9c3bcf414046faeab78bf4a6636788bcd67d26dda235ea11c5ef07edff2d",
+      "/assets/index-CaPmtNNu.js": "9a79feea428bc4603859ab407ee5f76c9f6b5c5bcbdf0a3626797c2f68149d7d",
+      "/assets/index-DTMqTGRL.css": "54642e2fbd11d630a5a0c707e9d756eb7f7506ffc753ac01e48dce4d1c58eb80",
+      "/assets/office-song-import-6tUwPXCg.js": "817f8e79aa2ad11f03948f2765a72acd74e2600e4d486dc1d817c809e7692a10",
+      "/assets/office-song-import-worker-VroT83hR.js": "0380c858bb58739f94117fb4bf278fdbf51bbef13b9df975d13e2a3a07d0e6d0",
+      "/assets/service-archive-worker-ld_3JdZj.js": "e869223a272928888a9d2e84f675a67509c92cf5883f62c6e18fc36d02907e69",
+      "/bibles/WEB-NOTICE.txt": "fb65a310a8c6d1c25d9c5453f378da6db8fd9d1862c5d718005b1cf08d3b4c43",
+      "/bibles/engwebp.json": "ca2763c55a2bcb6ce308aa60b8c100f93281e482617c6ccbf7ac2fad841f6f53",
+      "/icon-192.png": "271ae1d70a7b99a1cf2d2283ef93d6e9730ec857ab8d2cfa0085d029b05eda61",
+      "/icon-512.png": "e0a02960f0ba77c11b9f96a1bbd46ff4b04d9f3cdbcdcc2376677232f7f1f761",
+      "/index.html": "7a4b9278c07b1dcf98efe164d0b89bd5a4ee5fb364f6950acab964b69205de23",
+      "/lucent-mark.svg": "2a5c467a8cd0f2dcf50d0b558c35e127f841aebf168dd80813a292f0a1458ee3",
+      "/manifest.json": "c6a268c16d8b8b7e6d528224c6c41d0b6dc5c85f6ed97fcabd9f248dd471e831",
+      "/songs/FREE-SONGS-NOTICE.txt": "45598f2065314551122693a07dc3f3fc0ed75a9360f10600cd619ab33000280b",
+      "/songs/free-catalog.json": "11a61418c2328f47127dfed08725f7da97c11a55a3e2f9c4c0fc7099a65eccd3"
+    }
+  },
+  "sourceHashes": {
+    "package.json": "cc330868f5059cc593c46dc9d0d77a69ea19b65d91e9ef34426774f8c2852590",
+    "scripts/song-polish-bulk-browser.mjs": "c3fe949a8f9728453100d71de937e25e4333a785c268ba4edc2be1ee10ab90f0",
+    "src/components/BulkSongImport.jsx": "83b7fa79f24fa51232c743ee8c385c2eb1205bf78f28b11dd988a73b364d8046",
+    "src/components/LocalRehearsal.jsx": "aa4e35dad7b06295509140ad22d1decbbce5ff042361894b945fc2638b06a3dc",
+    "src/components/LocalSlideOutput.jsx": "ca55f1ff9e09693d509f4d46881c390025c0eab2770b7773545cb977652627fe",
+    "src/components/LocalSongOverview.jsx": "22f6f515a7cfa07de2e6203eb834a1dbe5fe620a8bfca33c6c3420414c245bb2",
+    "src/components/NetworkLiveControls.jsx": "52a4153ace5bed57f5cd6115fda6ad8a24e8886948f3817a1961a12e3592bd8d",
+    "src/components/OperatorMonitor.jsx": "f049e3b368fe5f24152114d6470a78a86500b220841602d174994013a00323bf",
+    "src/components/SingleSongImport.jsx": "c830486275f259e0060647d043fdb86c549ffea29c0b26c0fb61001b1135b94f",
+    "src/components/SlideOverview.jsx": "9eb7e763c0e2aeb2cab81e607126730fb565e0d42fb6cb791a59e849220b7a99",
+    "src/components/SongAppearance.jsx": "ef36c709ecc8157543e45ba2a1264f2461b75470f087abe5aa4d2f0b5730ae8a",
+    "src/components/SongImport.jsx": "3022b48403abf5f421d0bb095619925f928801524d1a901ccb66204040269351",
+    "src/components/SongLyricDeckEditor.jsx": "dc1a669660f57393144f8bf14a64c2c018097228253debb3a233110fe8bf2bb4",
+    "src/components/SongPageSplit.jsx": "b6912a0b679f061238dc0388e560ef522530424d056c80c1354ea27984d344c3",
+    "src/components/SongSlidePreview.jsx": "bb9283500ebc312b4aade504a7c5ad0ce54a83de43ce22ffbf06930fdcc1b8bd",
+    "src/components/bulk-song-import.css": "b7c70a68b42aafdbd53d3d54984c47e1433c9610d81f3fe973d3219b333ac010",
+    "src/components/slide-effects.css": "8dedc20780e94e4bbd1ea94ec4b8dfcbdc84ade546806a293c2ccbc2ce4363c6",
+    "src/components/song-import.css": "96e677379c56d0a4c7f10fd3bcdd2a100fa4f89db88ea41c970dfccf97b89057",
+    "src/components/song-preview.css": "a08c7be687b173ccac6ed0ec325c7d88fde45b89b78ae9585e6eba2164d93160",
+    "src/lib/bulk-song-import.js": "8c9c84483db9e375ec08539cf1ee206ced053612071d96b529880d2c5ea7cd1a",
+    "src/lib/local-library/repository.js": "487ff99636939553e90e532cb669575650ec6f2319be4a1a8741a58c6e97d8d0",
+    "src/lib/local-library/song-editor.js": "3597593b0fe9eb7d97601c85ad542f0d3e19a91575df36172814c37965712b33",
+    "src/lib/local-library/song-export-import.js": "7c58f171bcb8b67ea6326f5d93b9391eef5157dfb1808d8762aa86c201503f4a",
+    "src/lib/local-library/song-presentation.js": "12ae7432400b5cc2ffe4e1fe118a048395dc0410b136fe505d60701a5731b62b",
+    "src/lib/office-song-import-core.js": "5dbe9626061b3af4e01aa0af08c7058e8a473344bc88269cb74d5a36a27f2323",
+    "src/lib/office-song-import.js": "2feb78a4d47b21a3058de33c1774daa613e0c82757936e7767cb6d32e3a0cad0",
+    "src/lib/slide-text-layout.js": "d7f74bf4bc2d375bb8d6598d0901917f9832d26d338e3cfec6f7b77568a49107",
+    "src/lib/song-export-file.js": "03285f19db6e6ac20c2ee911f8fd8df4270b3e1d528aff78a7025fee2603dd09",
+    "src/lib/song-import.js": "1342ada9f8d197437823f70cd4c69fce4cb98eb2b11a9eaddf74d070a2c280fc",
+    "src/pages/LocalDisplay.jsx": "8f5bf80fb6febee7f89ae22da33b7948d699a37096ecd6d40d94c09472956422",
+    "src/pages/LocalLibrary.jsx": "3cb4b6bdd7c769b4961525ae404807feca4dd3cc0f9f145fe612eecee8983318",
+    "tests/local-library.test.js": "1dfac54e6ef711401fb7775d2ea9cc278dc576d01f5a7cbc2e1f362c36f4c741",
+    "tests/office-song-import.test.js": "0e82458fd74cf731ea8cdc17a01264d498bd19ec7657268d131f530bc7c23225",
+    "tests/song-import.test.js": "4a5e2ba5a68b5a3da243606d83990efb9c1281ead24de253cd1f6fd9d13ebe93",
+    "tests/song-polish-bulk.test.js": "69423c58bc9430fb18384682d776325babca0a885d2ab099b22a3ec884c1fd1a"
+  },
+  "screenshots": {
+    "evidence/song-polish-chromium-import-audience-1080p.png": {
+      "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-chromium-saved-audience-1080p.png": {
+      "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-chromium-actual-audience-1080p.png": {
+      "sha256": "ea4f2260ea70da4dd7b6768a374084287be089ec3ba45d9ca30b241447082a1d",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-chromium-import-musician-1080p.png": {
+      "sha256": "aa847f2637bc7b7180479b77171d07ed5f9f601f3b52675cbd636910970d8650",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-chromium-actual-musician-1080p.png": {
+      "sha256": "aa847f2637bc7b7180479b77171d07ed5f9f601f3b52675cbd636910970d8650",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-chromium-light-phone-preview.png": {
+      "sha256": "a5ee583f270f385e1b71dec3f5c6ea3c7733bb222b4b9c7886c6d53d66411191",
+      "width": 362,
+      "height": 879
+    },
+    "evidence/song-polish-chromium-dark-phone-preview.png": {
+      "sha256": "710c84e0169b1e034c0a855cd460dc3af81b7ef523ee528e42e4c1fe09bfb1c2",
+      "width": 362,
+      "height": 879
+    },
+    "evidence/song-polish-chromium-bulk-queue.png": {
+      "sha256": "6c3502c06a5eb65993fd690ef019c4e78cc7a97c7c3bc2d2b2c3826f74db0f89",
+      "width": 2048,
+      "height": 1280
+    },
+    "evidence/song-polish-webkit-import-audience-1080p.png": {
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-webkit-saved-audience-1080p.png": {
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-webkit-actual-audience-1080p.png": {
+      "sha256": "e3c0d917b1442c29d76e557df99b7c280fa0b3f4d89c110aa6ea63d443233c4c",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-webkit-import-musician-1080p.png": {
+      "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-webkit-actual-musician-1080p.png": {
+      "sha256": "70ebedd05b2787ba9323be359824643c1f5113c5ffbb48bceaf7acf1988ec868",
+      "width": 1920,
+      "height": 1080
+    },
+    "evidence/song-polish-webkit-light-phone-preview.png": {
+      "sha256": "f781ceb6efeb3ed7871d1112b9095afa770e65a3fc9db2e162f9b36330e6a009",
+      "width": 356,
+      "height": 872
+    },
+    "evidence/song-polish-webkit-dark-phone-preview.png": {
+      "sha256": "a9452285ee6e3d26782d1ca6cdaa7cbb01128c7bb8c696459a3c02135766c9c5",
+      "width": 356,
+      "height": 872
+    },
+    "evidence/song-polish-webkit-bulk-queue.png": {
+      "sha256": "8a6a5f1291cfd7d6cd9688703b9506734144340c5258679dac88b365a04020be",
+      "width": 2048,
+      "height": 1280
+    }
+  },
+  "localLogs": {
+    "tests": {
+      "path": "release/song-polish-tests.log",
+      "sha256": "7ab4042053f6291c48a1c370026defdc0385776edbea6e82cc9ea128e24f6f9f"
+    },
+    "typecheck": {
+      "path": "release/song-polish-typecheck.log",
+      "sha256": "745a08e01a41c7c0b70a61caa363dd3615a5d1ab17475bab09408708107c29f3"
+    },
+    "lint": {
+      "path": "release/song-polish-lint.log",
+      "sha256": "d3df9ac14fb762e2ae011ebb7344c022d5fe92a383404b9d69d7729caf2b98c7"
+    },
+    "build": {
+      "path": "release/song-polish-build.log",
+      "sha256": "8f62abc96caf1e08be7bb2ccb585c5526f7995ca210819c6c7ff31b76cf27da2"
+    },
+    "bulk-chromium": {
+      "path": "release/song-polish-bulk-chromium.log",
+      "sha256": "371c3c5d3847ac32e415ce8f4c2e06295f2df14b4a675ca33204b02197b5ce7a"
+    },
+    "bulk-webkit": {
+      "path": "release/song-polish-bulk-webkit.log",
+      "sha256": "371c3c5d3847ac32e415ce8f4c2e06295f2df14b4a675ca33204b02197b5ce7a"
+    },
+    "desktop": {
+      "path": "release/song-polish-desktop.log",
+      "sha256": "23f019d7657fd9106729c42a02bdd1dc4d79b3d857434280f33f2b7cbc930753"
+    },
+    "library-regression": {
+      "path": "release/song-polish-library-regression.log",
+      "sha256": "154976879aec9db43a8c62ece4d3754e43cda5e99098907e53139af44cc712c8"
+    }
+  },
+  "limits": [
+    "100 files per queue; 32-file synthetic mixed batch verified, not a thousand-file or low-memory-device benchmark.",
+    "Incremental local parsing and individual confirmed saves; pending file handles must be reselected after closing/reloading.",
+    "Exact byte duplicates only; no semantic or Drive synchronization.",
+    "First import offline passed after preparing fresh profiles before the importer was opened and then stopping the server.",
+    "Static Classic 1920x1080 preview and actual output hashes match within each engine. Moving background clocks are not frame-synchronized.",
+    "Separate Mac verification app covers core import/service/reopen; no installed app or normal library change. No native bulk, physical phone/display/casting, Windows/Linux package, old browser or OS reboot proof in this checkpoint.",
+    "No dependencies added; no direct Google sign-in, private data migration, deployment, push, publication, main change or live-backend changes."
+  ]
+}

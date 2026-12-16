@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-13",
+  "version": "0.1.0-preview.14",
+  "source": "User observation in this conversation",
+  "status": "user-reported-pass",
+  "connection": "Lucent purple AirPlay buttons",
+  "displayCount": 2,
+  "checks": ["Next, Previous and Blank controlled both TVs together", "Both TVs showed lyrics and backgrounds without musician chords or operator cues"],
+  "counter": "Incorrectly showed zero in the operator presenter",
+  "laterSenderError": "The local cast stream could not be written.",
+  "limits": ["Physical observation precedes preview.15 counter fix.", "The later stream-write error was observed on the running sender; its original cause is unknown."]
+}

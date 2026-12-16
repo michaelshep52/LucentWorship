@@ -1,11 +1,13 @@
+import {CheckCircle2,ShieldAlert,ChevronDown} from 'lucide-react';
 import {checkLocalMedia} from '../lib/local-media';
 import { useEffect, useRef, useState } from 'react';
 import { inspectOfflineWorker, waitForWorker } from '../lib/offline-launch';
 
 /** Recheck actual files and saved data; registration alone is never readiness. */
-export default function LocalOfflineSetup({ library, dirty }) {
+export default function LocalOfflineSetup({ library, dirty, compact=false }) {
   const [status, setStatus] = useState('Offline launch has not been checked.');
   const [pending, setPending] = useState(false);
+  const [expanded,setExpanded]=useState(false);
   const busy = useRef(false);
   const generation = useRef(0);
   const desktop=/** @type {any} */(window).lucentDesktop;
@@ -59,10 +61,13 @@ export default function LocalOfflineSetup({ library, dirty }) {
     navigator.serviceWorker?.addEventListener('controllerchange', recheck);
     return () => { clearInterval(timer); window.removeEventListener('focus', recheck); document.removeEventListener('visibilitychange', recheck); navigator.serviceWorker?.removeEventListener('controllerchange', recheck); };
   }, [library]);
-  return <section className="my-4 rounded border border-slate-600 p-3" aria-label="Offline launch setup">
-    <button className="rounded border border-slate-500 px-3 py-2 disabled:opacity-40" disabled={pending || !library || !supportsOfflineLaunch} onClick={() => check(true)}>{pending ? 'Checking readiness…' : desktop ? 'Check offline readiness' : 'Prepare offline launch'}</button>
+  const details=<section className="my-4 rounded border border-slate-600 p-3" aria-label="Offline launch setup">
+    <button className="rounded border border-slate-500 px-3 py-2 disabled:opacity-40" disabled={pending || !library || !supportsOfflineLaunch} onClick={() => {setExpanded(true);check(true);}}>{pending ? 'Checking readiness…' : desktop ? 'Check offline readiness' : 'Prepare offline launch'}</button>
     <p role="status" className="mt-2 text-sm">{status}</p>
     {dirty && <p className="mt-2 text-amber-200">This draft has unsaved changes. Save on this device before closing; offline checks cover saved documents.</p>}
     <a href="/local-library" className="underline">Local launch entry</a>
   </section>;
+  if(!compact)return details;
+  const ready=/^(Desktop ready offline|Offline files verified)/.test(status),checking=pending||status==='Offline launch has not been checked.';
+  return <section className="local-offline-compact" aria-label="Offline launch status"><button type="button" className={`offline-status-toggle ${ready?'is-ready':checking?'':'is-attention'}`} aria-expanded={expanded} aria-label="Offline status details" onClick={()=>setExpanded(!expanded)}>{ready?<CheckCircle2/>:<ShieldAlert/>}<span>{ready?'Ready offline':checking?'Checking offline readiness…':'Offline setup needed'}</span><ChevronDown size={12}/></button>{!ready&&!expanded&&supportsOfflineLaunch&&<button className="composer-text-button" disabled={pending||!library} onClick={()=>{setExpanded(true);check(true);}}>Prepare offline launch</button>}{!ready&&!checking&&<p role="status" className="local-offline-warning">{status}</p>}{expanded&&<div className="local-offline-details">{details}</div>}</section>;
 }

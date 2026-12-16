@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "verifiedAt": "2026-12-07T06:04:28.775329+00:00",
+  "version": "0.1.0-preview.7",
+  "sourceCommit": "62f2e46",
+  "scope": "Authorized private Takeout migration on Apple Silicon macOS. Counts only; no song titles, lyrics, chords, paths or private profile data in this evidence.",
+  "sourceFiles": 531,
+  "songExportFiles": 524,
+  "importedFiles": 521,
+  "exactDuplicatesSkipped": 3,
+  "excludedNonSongFiles": 7,
+  "newSongDrafts": 426,
+  "pairedChartAndDeckSongs": 95,
+  "totalSongs": 433,
+  "localAI": {
+    "complete": 426,
+    "failed": 0,
+    "scope": "Bounded samples and automatic warnings; advisory notes only."
+  },
+  "preservation": {
+    "originalDocuments": 22,
+    "originalMediaFiles": 4,
+    "originalPreferences": 4,
+    "nativeDisplayLayout": 2,
+    "songContentUnchangedAfterAI": 433,
+    "sourceChecksumsVerified": 524,
+    "excludedFilesVerifiedBySizeOnly": 7,
+    "coldBackupsKept": true
+  },
+  "reviewFlags": {
+    "source": 426,
+    "layout": 324,
+    "chords": 330,
+    "held": 164,
+    "name": 40
+  },
+  "heldPages": 905,
+  "ambiguousTitleGroups": 17,
+  "unmappedInputs": 0,
+  "limits": [
+    "All new entries remain review drafts; missing chords, layout and held pages need human review.",
+    "Old service decks remain editable draft decks; they were not silently split into individual songs.",
+    "21 PDF charts and one oversized 67-slide deck were recovered as editable text in working copies; original sources were kept.",
+    "No publication, deployment, main-branch or live cloud-backend change. No physical phone, casting receiver, display or other OS test in this import task."
+  ]
+}
