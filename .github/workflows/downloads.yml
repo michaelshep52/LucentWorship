@@ -171,7 +171,14 @@ jobs:
           # The pinned build's mirror is not always reachable from hosted runners.
           # A download that arrives must still match its checksum; only when it
           # cannot be fetched at all is Homebrew's own verified bottle used.
-          if curl --fail --location --proto '=https' --retry 3 --retry-all-errors --retry-delay 10 --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"; then
+          # Retries are counted here, not by curl: curl obeys a server's
+          # Retry-After, and the mirror has answered 429 with a six-hour wait.
+          fetched=false
+          for attempt in 1 2 3; do
+            if curl --fail --location --proto '=https' --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"; then fetched=true; break; fi
+            sleep 10
+          done
+          if [ "$fetched" = true ]; then
             echo '9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  '"$RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
             mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
             /usr/bin/ditto -x -k "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP/ffmpeg-verifier"
