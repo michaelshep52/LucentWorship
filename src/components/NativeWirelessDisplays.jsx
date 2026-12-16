@@ -19,6 +19,7 @@ const streamLine=stream=>stream?`this Mac fetched ${stream.selfSegments} (${seco
 export default function NativeWirelessDisplays({desktop,connection,count,phoneURL}){
  const [state,setState]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pollError,setPollError]=useState('');
  useEffect(()=>{let active=true;const check=()=>desktop.nativeAirPlay('status').then(value=>{if(active){setState(value);setPollError('');}}).catch(()=>{if(active)setPollError('Wireless display status is unavailable.');});check();const timer=setInterval(check,2000);return()=>{active=false;clearInterval(timer);};},[desktop]);
+ async function trim(display,delayMs){setError('');try{setState(await desktop.nativeAirPlay('delay',{display,delayMs}));}catch(reason){setError(reason.message||'The display delay could not be changed.');}}
  async function action(operation,display){setBusy(true);setError('');try{setState(await desktop.nativeAirPlay(operation,{count,display,credential:connection?.token,network:phoneURL?new URL(phoneURL).hostname:undefined}));}catch(reason){setError(reason.message||'Wireless setup failed.');}finally{setBusy(false);}}
  const prepared=state?.state==='ready';
  return <section className="native-wireless-panel" aria-label="Native wireless displays">
@@ -29,11 +30,13 @@ export default function NativeWirelessDisplays({desktop,connection,count,phoneUR
     <strong>Display {display}</strong><span>{index===2?'Lyrics + chords':'Matching lyrics'}</span>
     <small aria-live="polite">{outputLabel(output)}</small>
     {prepared&&<button className="composer-button" disabled={busy} onClick={()=>action(retry?'reconnect':'select',display)} aria-label={(retry?'Retry AirPlay display ':'Choose AirPlay receiver for display ')+display}>{retry?'Retry this display':output?.active?'Change receiver':'Choose receiver'}</button>}
+    {prepared&&output&&<div className="native-wireless-trim" role="group" aria-label={'Timing for display '+display}><button className="composer-button" disabled={!output.delayMs} onClick={()=>trim(display,Math.max(0,output.delayMs-100))} aria-label={'Show display '+display+' 0.1 seconds sooner'}>−</button><span aria-live="polite">{output.delayMs?'Held back '+(output.delayMs/1000).toFixed(1)+' s':'No delay'}</span><button className="composer-button" disabled={output.delayMs>=4000} onClick={()=>trim(display,Math.min(4000,(output.delayMs||0)+100))} aria-label={'Hold display '+display+' back 0.1 seconds'}>+</button></div>}
     {output?.error&&<small role="alert">{output.error}</small>}
    </div>;
   })}</div>
   <div className="native-wireless-actions"><button className="composer-button composer-save" disabled={busy||!state?.supported||!connection||!count} onClick={()=>action('start')}>{busy?'Preparing outputs…':prepared?'Choose / change AirPlay receivers':'Choose AirPlay receivers'}</button>{state?.state!=='idle'&&state?.state&&<button className="composer-button" disabled={busy} onClick={()=>action('stop')}>Disconnect wireless outputs</button>}</div>
   {prepared&&<p aria-live="polite">{state.outputs.filter(output=>output.state==='playing').length} of {count} AirPlay routes sending. Use the same Next, Previous and Blank controls for every output.</p>}
+  {prepared&&count>1&&<p className="composer-muted"><strong>Line up your TVs:</strong> show a countdown or clock, then press + on whichever display changes first until they change together. Each press holds that display back 0.1 seconds, takes effect in a couple of seconds, and is remembered on this Mac.</p>}
   {!state?.supported&&<p>Native AirPlay requires the macOS build. Google Cast, Roku and Miracast use different protocols and are not connected by this picker.</p>}
   <p className="composer-muted">AirPlay video is buffered. Rehearse on your own TVs before a service. A selected route and advancing video do not confirm the current cue on the physical display. Closing a receiver picker keeps its output running; Disconnect stops all AirPlay outputs.</p>
   {state?.diagnostics&&(prepared||state.diagnostics.lastFailure||state.diagnostics.lastWriteIssue)&&<details className="composer-muted"><summary>Connection evidence for troubleshooting</summary>

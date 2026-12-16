@@ -38,9 +38,9 @@ try{
  }}finally{await rm(invalid,{recursive:true,force:true});}
  nativeBoundaryVerified=true;results.push('The real native helper rejects public/DNS-suffix hosts, non-video URLs, query credentials, shared-player configs and oversized configuration before creating a player.');
  const started=await manager.start({count:3,credential:'synthetic'});initialIDs=started.outputs.map(output=>output.processId);assert.equal(new Set(initialIDs).size,3);assert.ok(initialIDs.every(pid=>Number.isInteger(pid)&&pid>0));
- assert.deepEqual(started.outputs.map(output=>output.role),['audience','audience','aux']);assert.equal(diagnostic.outputs[0].url,diagnostic.outputs[1].url);assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[2].url);
+ assert.deepEqual(started.outputs.map(output=>output.role),['audience','audience','aux']);assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[1].url);assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[2].url);
  await waitFor(()=>manager.status().outputs.every(output=>output.playbackReady&&output.videoReady&&output.playbackSeconds>0.2),'All separate players must decode video, including hidden pickers.');
- results.push('Three distinct native helper processes decode live H.264 video; lyrics share only the encoder and chords use a separate feed.');
+ results.push('Three distinct native helper processes decode live H.264 video; each display has its own encoder, lyrics share one renderer and chords use a separate feed.');
  const before=manager.status().outputs.map(output=>output.playbackSeconds);await manager.select(2);await waitFor(()=>manager.status().outputs.every((output,index)=>output.playbackSeconds>before[index]+0.5),'Changing the visible picker must not pause another player.');assert.deepEqual(manager.status().outputs.map(output=>output.processId),initialIDs);
  results.push('Choosing display 2 hides the previous picker while all three original players continue advancing.');
  const target=children.find(entry=>entry.child.pid===initialIDs[1]);assert.equal(target.args[0],'routes');target.child.kill('SIGTERM');await waitFor(()=>manager.status().outputs[1].state==='failed','Killed player must be marked failed.');

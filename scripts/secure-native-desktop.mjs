@@ -72,10 +72,10 @@ try{
 
  if(process.env.LUCENT_VERIFY_VIDEO_PIXELS==='1'){
   const diagnostic=await app.evaluate(()=>globalThis.nativeCastTestDiagnostic),decode=promisify(execFile),checks=[];
-  assert.equal(diagnostic.outputs[0].url,diagnostic.outputs[1].url);assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[2].url);
-  for(const[role,color]of[['audience',[17,34,51]],['aux',[34,51,17]]]){let verified=false,last;const until=Date.now()+10000;
-   while(Date.now()<until){const playlist=await readFile(join(diagnostic.directory,role,'live.m3u8'),'utf8'),segment=playlist.match(/segment-\d+\.m4s/g)?.at(-1);if(!segment){await page.waitForTimeout(250);continue;}
-    const input=join(profile,role+'-encoded.mp4');await writeFile(input,Buffer.concat([await readFile(join(diagnostic.directory,role,'init.mp4')),await readFile(join(diagnostic.directory,role,segment))]));
+  assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[1].url);assert.notEqual(diagnostic.outputs[0].url,diagnostic.outputs[2].url);
+  for(const[role,color]of[['audience',[17,34,51]],['aux',[34,51,17]]]){let verified=false,last;const until=Date.now()+10000,folder='display-'+(diagnostic.outputs.find(output=>output.role===role).display);
+   while(Date.now()<until){const playlist=await readFile(join(diagnostic.directory,folder,'live.m3u8'),'utf8'),segment=playlist.match(/segment-\d+\.m4s/g)?.at(-1);if(!segment){await page.waitForTimeout(250);continue;}
+    const input=join(profile,role+'-encoded.mp4');await writeFile(input,Buffer.concat([await readFile(join(diagnostic.directory,folder,'init.mp4')),await readFile(join(diagnostic.directory,folder,segment))]));
     const {stdout}=await decode('ffmpeg',['-v','error','-i',input,'-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','-'],{encoding:'buffer',maxBuffer:4*1024*1024});assert.equal(stdout.length,1280*720*3);let white=0;for(let i=0;i<stdout.length;i+=3)if(stdout[i]>200&&stdout[i+1]>200&&stdout[i+2]>200)white++;
     last={role,pixel:[...stdout.subarray(0,3)],whitePixels:white};if(last.pixel.every((value,index)=>Math.abs(value-color[index])<10)&&white>100){checks.push(last);verified=true;await decode('ffmpeg',['-v','error','-y','-i',input,'-frames:v','1',resolve('evidence/native-encoded-'+role+'.png')],{maxBuffer:4*1024*1024});break;}await page.waitForTimeout(250);
    }assert.ok(verified,role+' encoded video did not contain the rendered program: '+JSON.stringify(last));
@@ -84,7 +84,7 @@ try{
  }
  if(process.env.LUCENT_NATIVE_UI_HOLD==='1'){await writeFile('release/native-ui-ready','ready');const deadline=Date.now()+60000;while(Date.now()<deadline){try{await readFile('release/native-ui-resume');break;}catch{await page.waitForTimeout(200);}}}
  frame.blank=true;aux.blank=true;await publish();for(const window of windows)await window.waitForFunction(()=>document.querySelector('[aria-label="display program"]')?.innerText==='');pass('A separate HTTPS-paired controller publishes and blanks both native feeds while lyrics and chords remain separate');
- const writeFaultDirectory=await app.evaluate(()=>globalThis.nativeCastTestDiagnostic.directory);assert.ok(writeFaultDirectory.startsWith(tmpdir()+'/lucent-airplay-'));await rm(join(writeFaultDirectory,'audience'),{recursive:true,force:true});
+ const writeFaultDirectory=await app.evaluate(()=>globalThis.nativeCastTestDiagnostic.directory);assert.ok(writeFaultDirectory.startsWith(tmpdir()+'/lucent-airplay-'));await rm(join(writeFaultDirectory,'display-1'),{recursive:true,force:true});
  const writeFaultDeadline=Date.now()+12000;let writeFault;do{writeFault=await page.evaluate(()=>window.lucentDesktop.nativeAirPlay('status'));if(writeFault.state==='idle')break;await page.waitForTimeout(150);}while(Date.now()<writeFaultDeadline);
  assert.equal(writeFault.state,'idle');assert.match(writeFault.error,/stream could not be written/);assert.equal((await invoke('live.status')).nativeDisplays.outputs.filter(output=>output.connected).length,0);assert.ok(await invoke('inventory'));
  await page.evaluate(({credential})=>window.lucentDesktop.nativeAirPlay('start',{count:3,credential}),{credential:setup.credential});windows=app.windows().filter(window=>window!==page);assert.equal(windows.length,2);await advancingPlayers(page,[0,0,0]);

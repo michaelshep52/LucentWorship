@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-16T14:06:09.273Z",
+  "date": "2026-12-16T15:04:44.638Z",
   "status": "passed",
   "appVersion": "1.0.0",
-  "appAsarSha256": "35d59c95d8d9936d2c65986652fb977eee43901459b0c46ac6267d0bf586246e",
+  "appAsarSha256": "4b441dd70fcad2cf95af950f6488bb295bf52e4b133fd85d90ac96201e6e152b",
   "helperSha256": "ffd661e8c6b7d3abafc812975397f29f0bb0421b560897027db728da37349e10",
   "checks": [
     {
@@ -21,7 +21,7 @@
         54,
         18
       ],
-      "whitePixels": 4119
+      "whitePixels": 4125
     }
   ],
   "limits": [

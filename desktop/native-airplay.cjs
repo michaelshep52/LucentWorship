@@ -60,18 +60,20 @@ function createDiagnosticLog(file,maxBytes=262144){
   try{await handle.write(line);}finally{await handle.close();}size+=line.length;
  }).catch(()=>{});return queue;};
 }
+const MAX_DELAY_MS=4000,MAX_HELD_FRAMES=45;
 function streamHandler(streams,clock=()=>performance.now()){return async(req,res,url)=>{const match=/^\/cast\/([a-f0-9]{64})\/(live\.m3u8|init\.mp4|segment-\d{1,12}\.m4s)$/.exec(url.pathname),stream=match&&streams.get(match[1]);if(!['GET','HEAD'].includes(req.method)||!stream||url.search){res.writeHead(404).end();return true;}const file=path.join(stream.directory,match[2]);try{const info=await stat(file);if(!info.isFile()||info.size<1||info.size>8*1024*1024)throw Error('invalid');let start=0,end=info.size-1,status=200;const range=req.headers.range;if(range){const requested=/^bytes=(\d+)-(\d*)$/.exec(range);if(!requested){res.writeHead(416).end();return true;}start=Number(requested[1]);end=requested[2]?Number(requested[2]):end;if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||end>=info.size){res.writeHead(416,{'Content-Range':'bytes */'+info.size}).end();return true;}status=206;res.setHeader('Content-Range',`bytes ${start}-${end}/${info.size}`);}res.writeHead(status,{'Content-Type':match[2].endsWith('.m3u8')?'application/vnd.apple.mpegurl':'video/mp4','Cache-Control':'no-store','Accept-Ranges':'bytes','Content-Length':end-start+1});noteFetch(stream,req,match[2],clock);if(req.method==='HEAD')res.end();else{const fileStream=createReadStream(file,{start,end});fileStream.on('error',()=>res.destroy());res.on('close',()=>fileStream.destroy());fileStream.pipe(res);}}catch{res.writeHead(404).end();}return true;};}
 // Each display owns one native process and AVPlayer. The shared lyric encoder is
 // still reused, but choosing/restarting one route cannot replace another player.
-function createNativeAirPlay({helper,root,createRenderer,createCredentials,revokeCredentials,networks,onDiagnostic=null,onEvent=null,onFocusOperator=null,port=47834,platform=process.platform,spawnChild=spawn,now=()=>performance.now()}){
+function createNativeAirPlay({helper,root,createRenderer,createCredentials,revokeCredentials,networks,onDiagnostic=null,onEvent=null,onFocusOperator=null,onDelayChange=null,initialDelays=null,port=47834,platform=process.platform,spawnChild=spawn,now=()=>performance.now()}){
  let state='idle',error='',outputs=[],directory,server,heartbeat,credentials,stopping,starting,session=0;
  const streams=new Map(),resources=[],workers=[];
  let lastFailure=null,lastWriteIssue=null,writeRetries=0,ticks=0;
+ const validDelay=value=>Number.isInteger(value)&&value>=0&&value<=MAX_DELAY_MS&&value%100===0,delays=[0,1,2].map(index=>validDelay(initialDelays?.[index])?initialDelays[index]:0);
  const streamFor=role=>[...streams.values()].find(stream=>stream.role===role);
  const routeFacts=worker=>({display:worker.display,state:worker.state,active:worker.active===true,playbackReady:worker.playbackReady===true,videoReady:worker.videoReady===true,advanced:worker.hasAdvanced===true,playbackSeconds:Math.round((worker.time||0)*10)/10,evidence:worker.evidence||null,stream:fetchSummary(streamFor(worker.role),now)});
  function record(type,fields={}){if(!onEvent)return;try{onEvent({at:new Date().toISOString(),type,...fields});}catch{}}
  const status=()=>({supported:platform==='darwin'&&existsSync(helper),state,error,diagnostics:{writeRetries,lastWriteIssue,lastFailure,streams:Object.fromEntries([...new Set(outputs)].map(role=>[role,fetchSummary(streamFor(role),now)]))},outputs:outputs.map((role,index)=>{
-  const worker=workers[index];return {evidence:worker?.evidence||null,display:index+1,role,active:worker?.active===true,playbackReady:worker?.playbackReady===true,videoReady:worker?.videoReady===true,playbackSeconds:worker?.time||0,state:worker?.state||'preparing',error:worker?.error||'',processId:worker?.child?.pid||null,statusAgeMs:Number.isFinite(worker?.lastSeen)?Math.max(0,now()-worker.lastSeen):null,progressAgeMs:Number.isFinite(worker?.lastAdvance)?Math.max(0,now()-worker.lastAdvance):null};
+  const worker=workers[index];return {delayMs:delays[index],evidence:worker?.evidence||null,display:index+1,role,active:worker?.active===true,playbackReady:worker?.playbackReady===true,videoReady:worker?.videoReady===true,playbackSeconds:worker?.time||0,state:worker?.state||'preparing',error:worker?.error||'',processId:worker?.child?.pid||null,statusAgeMs:Number.isFinite(worker?.lastSeen)?Math.max(0,now()-worker.lastSeen):null,progressAgeMs:Number.isFinite(worker?.lastAdvance)?Math.max(0,now()-worker.lastAdvance):null};
  })});
  async function closeChild(child){
   if(!child||child.exitCode!==null||child.signalCode)return;
@@ -140,23 +142,31 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
   try{
    const available=networks().filter(value=>privateIP(new URL(value.url).hostname)),address=available.find(value=>new URL(value.url).hostname===network)||available[0];if(!address)throw Error('Connect the Mac to a private Wi-Fi or Ethernet network first.');
    const host=new URL(address.url).hostname;credentials=createCredentials(credential);directory=await mkdtemp(path.join(os.tmpdir(),'lucent-airplay-'));check();outputs=count===3?['audience','audience','aux']:Array(count).fill('audience');
-   const urls={};for(const role of [...new Set(outputs)]){
-    const streamDirectory=path.join(directory,role);await mkdir(streamDirectory,{mode:0o700});check();const capability=randomBytes(32).toString('hex');streams.set(capability,{directory:streamDirectory,role});urls[role]='http://'+host+':'+port+'/cast/'+capability+'/live.m3u8';
-    const encoder=spawnChild(helper,['encode',streamDirectory],{stdio:['pipe','pipe','ignore'],env:{PATH:'/usr/bin:/bin',HOME:os.homedir()}}),resource={encoder,renderer:null,timer:null};resources.push(resource);let latest=Buffer.alloc(FRAME_BYTES),blocked=false;const began=performance.now();
+   // One renderer per role; one encoder per display. A display's frames can be
+   // held back before encoding, so receivers with different buffering can be
+   // lined up live without the receiver ever seeing its stream change.
+   const urls=[],feeds={};
+   for(const role of [...new Set(outputs)]){
+    const feed={latest:Buffer.alloc(FRAME_BYTES),fetch:{self:{count:0,last:null},remote:{count:0,last:null},peers:new Map()}},resource={encoder:null,renderer:null,timer:null};feeds[role]=feed;resources.push(resource);
+    const renderer=await createRenderer(role,credentials[role],image=>{if(image.length===FRAME_BYTES)feed.latest=image;},()=>{if(current===session)fail('A wireless renderer stopped. Reopen wireless outputs.');});if(current!==session){renderer.close();throw Error('Wireless preparation cancelled.');}resource.renderer=renderer;
+    // One slow answer is not a frozen renderer: two in a row stop the outputs.
+    let healthBusy=false,missed=0;resource.healthTimer=setInterval(async()=>{if(healthBusy||current!==session||!renderer.probe)return;healthBusy=true;try{if(!await renderer.probe())throw Error('unresponsive');missed=0;}catch{if(current===session&&++missed>=2)fail('A wireless video renderer is unresponsive. Outputs stopped; reopen wireless outputs.');}finally{healthBusy=false;}},1000);
+   }
+   for(const [index,role] of outputs.entries()){
+    const streamDirectory=path.join(directory,'display-'+(index+1)),feed=feeds[role];await mkdir(streamDirectory,{mode:0o700});check();const capability=randomBytes(32).toString('hex');streams.set(capability,{directory:streamDirectory,role,fetch:feed.fetch});urls[index]='http://'+host+':'+port+'/cast/'+capability+'/live.m3u8';
+    const encoder=spawnChild(helper,['encode',streamDirectory],{stdio:['pipe','pipe','ignore'],env:{PATH:'/usr/bin:/bin',HOME:os.homedir()}}),resource={encoder,renderer:null,timer:null};resources.push(resource);let blocked=false;const began=performance.now(),queue=[];
     encoder.stdin.on('error',()=>{if(current===session)fail('The video encoder disconnected. Reopen wireless outputs.');});encoder.stdin.on('drain',()=>{blocked=false;});encoder.on('exit',()=>{if(current===session)fail('The video encoder stopped. Reopen wireless outputs.');});monitor(encoder,message=>{if(current!==session)return;
      if(message.type==='write-retry'||message.type==='write-recovered'){const detail=safeDetail(message);writeRetries++;lastWriteIssue={at:new Date().toISOString(),recovered:message.type==='write-recovered',role,detail};record(message.type,{role,detail});return;}
      if(message.type==='error'){const detail=safeDetail(message.detail),text=encoderMessage(message.message);fail(text+writeCause(detail),detail&&{role,...detail});}
     },()=>current===session);
-    const renderer=await createRenderer(role,credentials[role],image=>{if(image.length===FRAME_BYTES)latest=image;},()=>{if(current===session)fail('A wireless renderer stopped. Reopen wireless outputs.');});if(current!==session){renderer.close();throw Error('Wireless preparation cancelled.');}resource.renderer=renderer;
-    let healthBusy=false;resource.healthTimer=setInterval(async()=>{if(healthBusy||current!==session||!renderer.probe)return;healthBusy=true;try{if(!await renderer.probe())throw Error('unresponsive');}catch{if(current===session)fail('A wireless video renderer is unresponsive. Outputs stopped; reopen wireless outputs.');}finally{healthBusy=false;}},1000);
-    resource.timer=setInterval(()=>{if(blocked||current!==session)return;const header=Buffer.alloc(8);header.writeBigUInt64BE(BigInt(Math.floor(performance.now()-began)));blocked=!encoder.stdin.write(Buffer.concat([header,latest]));},100);
+    resource.timer=setInterval(()=>{if(current!==session)return;const stamp=performance.now();queue.push([stamp,feed.latest]);while(queue.length>1&&(queue[1][0]<=stamp-delays[index]||queue.length>MAX_HELD_FRAMES))queue.shift();if(blocked)return;const header=Buffer.alloc(8);header.writeBigUInt64BE(BigInt(Math.floor(stamp-began)));blocked=!encoder.stdin.write(Buffer.concat([header,queue[0][1]]));},100);
    }
    server=await startLocalServer(root,port,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:streamHandler(streams,now)});check();
    // A random available port is used by isolated tests; production keeps its fixed port.
-   if(port===0)for(const role of Object.keys(urls))urls[role]=urls[role].replace(':0/',':'+server.address().port+'/');
-   const deadline=Date.now()+12000;for(const role of [...new Set(outputs)]){check();while(!existsSync(path.join(directory,role,'live.m3u8'))){check();if(Date.now()>deadline)throw Error('Video preparation timed out. Stop and retry wireless outputs.');await new Promise(resolve=>setTimeout(resolve,100));}}
-   outputs.forEach((role,index)=>workers.push({display:index+1,role,url:urls[role],config:path.join(directory,'display-'+(index+1)+'.json'),generation:0,child:null,state:'preparing',error:'',hadRoute:false,restarting:false}));
-   onDiagnostic?.({directory,outputs:outputs.map((role,index)=>({role,url:urls[role],display:index+1}))});
+   if(port===0)urls.forEach((value,index)=>{urls[index]=value.replace(':0/',':'+server.address().port+'/');});
+   const deadline=Date.now()+12000;for(const index of outputs.keys()){check();while(!existsSync(path.join(directory,'display-'+(index+1),'live.m3u8'))){check();if(Date.now()>deadline)throw Error('Video preparation timed out. Stop and retry wireless outputs.');await new Promise(resolve=>setTimeout(resolve,100));}}
+   outputs.forEach((role,index)=>workers.push({display:index+1,role,url:urls[index],config:path.join(directory,'display-'+(index+1)+'.json'),generation:0,child:null,state:'preparing',error:'',hadRoute:false,restarting:false}));
+   onDiagnostic?.({directory,outputs:outputs.map((role,index)=>({role,url:urls[index],display:index+1}))});
    heartbeat=setInterval(()=>{
     if(current!==session)return;
     if(++ticks%15===0)record('snapshot',{state,routes:workers.map(routeFacts)});
@@ -168,7 +178,8 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
    if(launched.every(value=>value.status==='rejected'))throw Error('AirPlay players could not start. Stop and retry wireless outputs.');state='ready';record('ready',{count:outputs.length});return status();
   }catch(reason){await stop();error=reason.message;throw reason;}
  }
+ function setDelay(display,delayMs){if(!Number.isInteger(display)||display<1||display>3)throw Error('Choose a configured AirPlay display.');if(!validDelay(delayMs))throw Error('Choose a delay between 0 and 4 seconds.');delays[display-1]=delayMs;record('delay',{display,delayMs});try{onDelayChange?.([...delays]);}catch{}return status();}
  function start(args){if(starting)return Promise.reject(Error('Wireless outputs are still preparing.'));starting=prepare(args).finally(()=>{starting=null;});return starting;}
- return {status,start,stop,select,reconnect};
+ return {status,start,stop,select,reconnect,setDelay};
 }
 module.exports={createNativeAirPlay,streamHandler,createDiagnosticLog,safeDetail,safeEvidence,FRAME_BYTES};

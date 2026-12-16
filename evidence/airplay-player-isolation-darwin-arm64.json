@@ -1,23 +1,23 @@
 {
-  "date": "2026-12-16T14:06:55.432Z",
+  "date": "2026-12-16T15:05:31.919Z",
   "status": "passed",
   "validationVersion": 1,
   "nativeBoundaryVerified": true,
   "bundleSignatureVerified": true,
   "helperSHA256": "ffd661e8c6b7d3abafc812975397f29f0bb0421b560897027db728da37349e10",
   "initialWorkerIDs": [
-    86491,
-    86492,
-    86493
+    90948,
+    90947,
+    90949
   ],
   "recoveredWorkerIDs": [
-    86491,
-    86503,
-    86493
+    90948,
+    90959,
+    90949
   ],
   "results": [
     "The real native helper rejects public/DNS-suffix hosts, non-video URLs, query credentials, shared-player configs and oversized configuration before creating a player.",
-    "Three distinct native helper processes decode live H.264 video; lyrics share only the encoder and chords use a separate feed.",
+    "Three distinct native helper processes decode live H.264 video; each display has its own encoder, lyrics share one renderer and chords use a separate feed.",
     "Choosing display 2 hides the previous picker while all three original players continue advancing.",
     "A real player termination and targeted retry replace only display 2; display 1 and the chord player retain their processes and advancing video.",
     "Disconnect stops every owned helper, revokes only the native credentials and closes the temporary video endpoint."
