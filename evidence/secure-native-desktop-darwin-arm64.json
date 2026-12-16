@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-16T15:49:39.757Z",
+  "date": "2026-12-16T19:05:24.877Z",
   "validationVersion": 4,
   "videoPresentationVerified": true,
   "routeWorkerIsolationVerified": true,
   "routeRecoveryVerified": true,
   "appVersion": "1.0.0",
-  "appAsarSha256": "aae1d699cc6280ab34ab32309ce0beaaecf29c889eeaf5c9cedbe5b1542dfa39",
+  "appAsarSha256": "1dd352f56071576d5fd9492ce8158e100cd9d89ea2e5336cff6257604eff4b38",
   "helperSha256": "6cf8590c21b112a3a362afcde9968c674041e2a81f2f80e957f4aa5a54d1c4be",
   "encodedPixelsVerified": true,
   "status": "passed",
