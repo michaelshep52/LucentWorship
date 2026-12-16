@@ -169,26 +169,23 @@ jobs:
       - name: Install checksum-pinned Intel Mac video verifier
         if: matrix.platform == 'darwin' && matrix.arch == 'x64'
         run: |
-          # The pinned build's mirror is not always reachable from hosted runners.
-          # A download that arrives must still match its checksum; only when it
-          # cannot be fetched at all is Homebrew's own verified bottle used.
-          # Retries are counted here, not by curl: curl obeys a server's
-          # Retry-After, and the mirror has answered 429 with a six-hour wait.
-          fetched=false
-          for attempt in 1 2 3; do
-            if curl --fail --location --proto '=https' --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"; then fetched=true; break; fi
-            sleep 10
-          done
-          if [ "$fetched" = true ]; then
+          # Two checksum-pinned sources. The first mirror rate-limits hosted
+          # runners for hours at a time, and Homebrew has no ready-made ffmpeg for
+          # Intel Macs (it compiles for longer than this job may run), so the
+          # second source is a static build published on GitHub itself.
+          mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
+          if curl --fail --location --proto '=https' --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"; then
             echo '9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  '"$RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
-            mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
             /usr/bin/ditto -x -k "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP/ffmpeg-verifier"
-            chmod +x "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
-            echo "$RUNNER_TEMP/ffmpeg-verifier" >> "$GITHUB_PATH"
           else
-            echo "::warning::Pinned Intel Mac video verifier could not be downloaded; using Homebrew ffmpeg."
-            command -v ffmpeg || brew install ffmpeg
+            echo "::warning::First Intel Mac video verifier source unavailable; using the pinned GitHub-hosted build."
+            curl --fail --location --proto '=https' --retry 3 --retry-max-time 180 --max-time 300 https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-darwin-x64.gz -o "$RUNNER_TEMP/ffmpeg.gz"
+            echo '929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106  '"$RUNNER_TEMP/ffmpeg.gz" | shasum -a 256 -c -
+            gunzip -c "$RUNNER_TEMP/ffmpeg.gz" > "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
           fi
+          chmod +x "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
+          "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg" -version | head -n 1
+          echo "$RUNNER_TEMP/ffmpeg-verifier" >> "$GITHUB_PATH"
       - name: Install checksum-pinned Windows video verifier
         if: runner.os == 'Windows'
         shell: pwsh
