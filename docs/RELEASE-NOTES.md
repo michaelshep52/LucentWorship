@@ -1,6 +1,6 @@
 **Lucent 1.0** — local service preparation and live presentation without cloud credentials.
 
-**New in 1.0:** the Mac AirPlay receiver picker now always opens on top of Lucent instead of behind it; a TV that needs longer to start is shown as connecting rather than stalled; a video-stream write problem is retried and, if it persists, names its cause (for example a full disk); and the AirPlay panel includes connection evidence for troubleshooting. Two AirPlay-capable Roku TVs were driven together from one Mac with both counted as connected.
+**New in 1.0:** AirPlay cue changes now reach the TVs about one to two seconds after the operator instead of roughly ten, and two TVs stay within about a second of each other (measured with a seconds counter on two Roku TVs; AirPlay video is still buffered, so it is not instant or frame-matched); the Mac AirPlay receiver picker now always opens on top of Lucent instead of behind it; a TV that needs longer to start is shown as connecting rather than stalled; a video-stream write problem is retried and, if it persists, names its cause (for example a full disk); and the AirPlay panel includes connection evidence for troubleshooting. Two AirPlay-capable Roku TVs were driven together from one Mac with both counted as connected.
 
 **Choose your computer in Assets below:**
 

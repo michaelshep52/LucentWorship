@@ -34,6 +34,7 @@ test('diagnostic sanitizers keep only allow-listed codes and never paths, URLs o
  assert.deepEqual(safeDetail({stage:'segment',attempt:3,code:640,underlyingCode:28,domain:'NSCocoaErrorDomain',underlyingDomain:'NSPOSIXErrorDomain',folderExists:true,freeBytes:12,sequence:9,path:'/private/secret',message:'http://10.0.0.2/cast/abc',extra:{a:1}}),{stage:'segment',attempt:3,code:640,underlyingCode:28,sequence:9,freeBytes:12,domain:'NSCocoaErrorDomain',underlyingDomain:'NSPOSIXErrorDomain',folderExists:true});
  assert.deepEqual(safeDetail({stage:'/tmp/x',domain:'bad domain/with path',code:'1'}),{});assert.equal(safeDetail('text'),null);
  assert.deepEqual(safeEvidence({rate:1,externalChanges:2,pickerOpened:1,waitingReason:'http://x',likelyToKeepUp:true,receiver:'Living Room TV',url:'http://10.0.0.2',screens:Infinity}),{rate:1,externalChanges:2,pickerOpened:1,likelyToKeepUp:true});
+ assert.deepEqual(safeEvidence({behindLive:2.71,catchUps:2,position:'segment-9.m4s'}),{behindLive:2.71,catchUps:2});
 });
 test('a recovered stream write is recorded without stopping outputs; a final failure names its cause and stops them',async()=>{
  const f=await fixture();try{

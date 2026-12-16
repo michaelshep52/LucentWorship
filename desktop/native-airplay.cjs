@@ -16,7 +16,7 @@ function safeDetail(value){
 }
 function safeEvidence(value){
  if(!value||typeof value!=='object')return null;const result={};
- for(const key of ['rate','timeControl','itemStatus','externalChanges','pickerOpened','pickerClosed','screens','mediaRequests','stalls','errorEvents','lastErrorCode'])if(Number.isFinite(value[key])&&Math.abs(value[key])<1e9)result[key]=value[key];
+ for(const key of ['rate','timeControl','itemStatus','externalChanges','pickerOpened','pickerClosed','screens','mediaRequests','stalls','errorEvents','lastErrorCode','catchUps','behindLive'])if(Number.isFinite(value[key])&&Math.abs(value[key])<1e9)result[key]=value[key];
  for(const key of ['likelyToKeepUp','externalAllowed'])if(typeof value[key]==='boolean')result[key]=value[key];
  if(WAITING.has(value.waitingReason))result.waitingReason=value.waitingReason;return result;
 }

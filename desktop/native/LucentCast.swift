@@ -61,14 +61,17 @@ final class SegmentWriter: NSObject, AVAssetWriterDelegate, @unchecked Sendable 
   lock.lock();defer { lock.unlock() }
   do {
    if segmentType == .initialization { try store(data,"init.mp4","init");return }
-   let duration=segmentReport?.trackReports.first?.duration.seconds ?? 1
-   let safeDuration=duration.isFinite && duration>0 ? duration:1
+   let duration=segmentReport?.trackReports.first?.duration.seconds ?? 0.5
+   let safeDuration=duration.isFinite && duration>0 ? duration:0.5
    let number=sequence;sequence+=1
    try store(data,"segment-\(number).m4s","segment")
    segments.append((number,safeDuration))
-   if segments.count>12 { let old=segments.removeFirst();try? FileManager.default.removeItem(at:folder.appendingPathComponent("segment-\(old.0).m4s")) }
+   if segments.count>16 { let old=segments.removeFirst();try? FileManager.default.removeItem(at:folder.appendingPathComponent("segment-\(old.0).m4s")) }
+   // Half-second segments and a start point 1.5 s from the live edge keep a cue
+   // change close to the operator; a player that cannot hold that falls back
+   // to its own buffering.
    let target=Int(ceil(segments.map{$0.1}.max() ?? 2))
-   var playlist="#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:\(max(1,target))\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-MAP:URI=\"init.mp4\"\n"
+   var playlist="#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:\(max(1,target))\n#EXT-X-MEDIA-SEQUENCE:\(segments.first?.0 ?? 0)\n#EXT-X-INDEPENDENT-SEGMENTS\n#EXT-X-START:TIME-OFFSET=-1.5\n#EXT-X-MAP:URI=\"init.mp4\"\n"
    for (index,length) in segments { playlist += String(format:"#EXTINF:%.6f,\nsegment-%d.m4s\n",length,index) }
    try store(Data(playlist.utf8),"live.m3u8","playlist")
    emit(["type":"segment","number":number,"duration":safeDuration])
@@ -80,8 +83,8 @@ func encode(_ folder:String)throws {
  let width=1280,height=720,fps=10
  let url=URL(fileURLWithPath:folder,isDirectory:true);try FileManager.default.createDirectory(at:url,withIntermediateDirectories:true)
  let delegate=SegmentWriter(url),writer=AVAssetWriter(contentType:.mpeg4Movie)
- writer.outputFileTypeProfile = .mpeg4AppleHLS;writer.preferredOutputSegmentInterval=CMTime(value:1,timescale:1);writer.initialSegmentStartTime = .zero;writer.delegate=delegate
- let settings:[String:Any]=[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:width,AVVideoHeightKey:height,AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:2_000_000,AVVideoExpectedSourceFrameRateKey:fps,AVVideoMaxKeyFrameIntervalKey:fps,AVVideoAllowFrameReorderingKey:false,AVVideoProfileLevelKey:AVVideoProfileLevelH264MainAutoLevel]]
+ writer.outputFileTypeProfile = .mpeg4AppleHLS;writer.preferredOutputSegmentInterval=CMTime(value:1,timescale:2);writer.initialSegmentStartTime = .zero;writer.delegate=delegate
+ let settings:[String:Any]=[AVVideoCodecKey:AVVideoCodecType.h264,AVVideoWidthKey:width,AVVideoHeightKey:height,AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:2_000_000,AVVideoExpectedSourceFrameRateKey:fps,AVVideoMaxKeyFrameIntervalKey:fps/2,AVVideoAllowFrameReorderingKey:false,AVVideoProfileLevelKey:AVVideoProfileLevelH264MainAutoLevel]]
  let input=AVAssetWriterInput(mediaType:.video,outputSettings:settings);input.expectsMediaDataInRealTime=true
  let attributes:[String:Any]=[kCVPixelBufferPixelFormatTypeKey as String:kCVPixelFormatType_32BGRA,kCVPixelBufferWidthKey as String:width,kCVPixelBufferHeightKey as String:height,kCVPixelBufferIOSurfacePropertiesKey as String:[:]]
  let adaptor=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:attributes)
@@ -119,12 +122,33 @@ final class RouteWindow: NSObject, NSApplicationDelegate, NSWindowDelegate, AVRo
  // route counts as connected.
  var externalObservation:NSKeyValueObservation?
  var externalChanges=0,pickerOpened=0,pickerClosed=0
+ // Receivers keep their own buffer, so two TVs on one stream can sit seconds
+ // apart. Each player is pulled back to the same short distance from the live
+ // edge when it has drifted, at most once every 15 s.
+ let liveTarget=2.0,liveSlack=2.0
+ var lastCatchUp=Date.distantPast,catchUps=0,playingSince:Date?
+ func behindLive(_ player:AVPlayer)->Double?{
+  guard let range=player.currentItem?.seekableTimeRanges.last?.timeRangeValue else{return nil}
+  let edge=CMTimeRangeGetEnd(range).seconds,time=player.currentTime().seconds
+  guard edge.isFinite,time.isFinite,edge>0 else{return nil}
+  return edge-time
+ }
+ func holdNearLive(_ player:AVPlayer,_ active:Bool){
+  guard active,player.timeControlStatus == .playing else{playingSince=nil;return}
+  if playingSince==nil{playingSince=Date()}
+  guard let since=playingSince,Date().timeIntervalSince(since)>4,Date().timeIntervalSince(lastCatchUp)>15,let behind=behindLive(player),behind>liveTarget+liveSlack,behind<120,let range=player.currentItem?.seekableTimeRanges.last?.timeRangeValue else{return}
+  let target=CMTimeSubtract(CMTimeRangeGetEnd(range),CMTime(seconds:liveTarget,preferredTimescale:1000))
+  guard CMTimeCompare(target,range.start)>0 else{return}
+  lastCatchUp=Date();catchUps+=1
+  player.seek(to:target,toleranceBefore:CMTime(value:1,timescale:2),toleranceAfter:CMTime(value:1,timescale:2))
+ }
  func routePickerViewWillBeginPresentingRoutes(_ routePickerView:AVRoutePickerView){pickerOpened+=1}
  func routePickerViewDidEndPresentingRoutes(_ routePickerView:AVRoutePickerView){pickerClosed+=1}
  func evidence(_ player:AVPlayer)->[String:Any]{
   let item=player.currentItem,access=item?.accessLog()?.events.last,errors=item?.errorLog()?.events
   let reason=player.reasonForWaitingToPlay
-  var value:[String:Any]=["rate":Double(player.rate),"timeControl":player.timeControlStatus.rawValue,"itemStatus":item?.status.rawValue ?? -1,"likelyToKeepUp":item?.isPlaybackLikelyToKeepUp ?? false,"externalAllowed":player.allowsExternalPlayback,"externalChanges":externalChanges,"pickerOpened":pickerOpened,"pickerClosed":pickerClosed,"screens":NSScreen.screens.count,"mediaRequests":access?.numberOfMediaRequests ?? -1,"stalls":access?.numberOfStalls ?? -1,"errorEvents":errors?.count ?? 0,"lastErrorCode":errors?.last?.errorStatusCode ?? 0]
+  var value:[String:Any]=["rate":Double(player.rate),"timeControl":player.timeControlStatus.rawValue,"itemStatus":item?.status.rawValue ?? -1,"likelyToKeepUp":item?.isPlaybackLikelyToKeepUp ?? false,"externalAllowed":player.allowsExternalPlayback,"externalChanges":externalChanges,"pickerOpened":pickerOpened,"pickerClosed":pickerClosed,"screens":NSScreen.screens.count,"mediaRequests":access?.numberOfMediaRequests ?? -1,"stalls":access?.numberOfStalls ?? -1,"errorEvents":errors?.count ?? 0,"lastErrorCode":errors?.last?.errorStatusCode ?? 0,"catchUps":catchUps]
+  if let behind=behindLive(player){value["behindLive"]=(behind*100).rounded()/100}
   value["waitingReason"]=reason == nil ? "none":reason == .toMinimizeStalls ? "minimizeStalls":reason == .evaluatingBufferingRate ? "evaluatingBuffer":reason == .noItemToPlay ? "noItem":"other"
   return value
  }
@@ -141,7 +165,8 @@ final class RouteWindow: NSObject, NSApplicationDelegate, NSWindowDelegate, AVRo
    root.addArrangedSubview(text("LUCENT · AIRPLAY · DISPLAY \(display) OF \(count)",11,true))
    root.addArrangedSubview(text("Display \(display) · \(display==3 ? "Lyrics + chords":"Matching lyrics")",24,true))
    root.addArrangedSubview(text("Choose this display’s receiver. Each display keeps its own player; choosing another receiver here leaves the other outputs alone.",14))
-   let player=AVPlayer(url:url);player.allowsExternalPlayback=true;player.isMuted=true;self.player=player
+   let item=AVPlayerItem(url:url);item.configuredTimeOffsetFromLive=CMTime(value:3,timescale:2);item.automaticallyPreservesTimeOffsetFromLive=true;item.preferredForwardBufferDuration=1
+   let player=AVPlayer(playerItem:item);player.allowsExternalPlayback=true;player.isMuted=true;self.player=player
    externalObservation=player.observe(\.isExternalPlaybackActive){[weak self] _,_ in DispatchQueue.main.async{self?.externalChanges+=1}}
    let row=NSStackView();row.orientation = .horizontal;row.alignment = .centerY;row.spacing=16
    let video=AVPlayerView();video.player=player;video.controlsStyle = .none;video.videoGravity = .resizeAspect;video.setAccessibilityLabel("Live video for display \(display)");video.widthAnchor.constraint(equalToConstant:160).isActive=true;video.heightAnchor.constraint(equalToConstant:90).isActive=true;playerView=video;row.addArrangedSubview(video)
@@ -165,6 +190,7 @@ final class RouteWindow: NSObject, NSApplicationDelegate, NSWindowDelegate, AVRo
     let active=player.isExternalPlaybackActive,failed=player.currentItem?.status == .failed
     if active && !self.wasExternal && player.timeControlStatus == .paused{player.play()}
     self.wasExternal=active
+    self.holdNearLive(player,active)
     self.statusLabel?.stringValue=failed ? "Video failed · retry this display in Lucent":active ? "AirPlay selected · buffered video":video.isReadyForDisplay ? "Video ready · choose receiver →":"Loading live video…"
     let time=player.currentTime().seconds
     self.report("route-status",["active":active,"ready":player.currentItem?.status == .readyToPlay && (video.isReadyForDisplay || active),"videoReady":video.isReadyForDisplay,"time":time.isFinite && time>=0 ? time:0,"waiting":player.timeControlStatus == .waitingToPlayAtSpecifiedRate,"failed":failed,"evidence":self.evidence(player)])
