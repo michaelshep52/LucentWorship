@@ -195,10 +195,14 @@ jobs:
         env:
           LUCENT_VERIFY_VIDEO_PIXELS: '1'
         run: |
+          # The end of a failed rehearsal is repeated as an annotation so the
+          # reason can be read from the run summary.
+          set -o pipefail
+          explain() { tail -n 40 "$RUNNER_TEMP/rehearsal.log" | cut -c1-400 | awk 'BEGIN{printf "::error title=Rehearsal failed::"}{gsub(/%/,"%25");gsub(/\r/,"");printf "%s%%0A",$0}END{print ""}'; exit 1; }
           if [ '${{ runner.os }}' = Linux ]; then
-            xvfb-run -a node scripts/rehearse-download.mjs
+            xvfb-run -a node scripts/rehearse-download.mjs 2>&1 | tee "$RUNNER_TEMP/rehearsal.log" || explain
           else
-            node scripts/rehearse-download.mjs
+            node scripts/rehearse-download.mjs 2>&1 | tee "$RUNNER_TEMP/rehearsal.log" || explain
           fi
       - name: Verify native Mac security boundaries
         if: matrix.platform == 'darwin'

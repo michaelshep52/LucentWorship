@@ -164,8 +164,8 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
      if(message.type==='error'){const detail=safeDetail(message.detail),text=encoderMessage(message.message);fail(text+writeCause(detail),detail&&{role,...detail});}
     },()=>current===session);
     resource.timer=setInterval(()=>{if(current!==session)return;const stamp=performance.now();queue.push([stamp,feed.latest]);while(queue.length>1&&(queue[1][0]<=stamp-delays[index]||queue.length>MAX_HELD_FRAMES))queue.shift();if(blocked)return;
-     // Frame times follow the wall clock in exact 100 ms steps, so every segment is exactly half a second and a missed tick is filled, never stretched.
-     const due=Math.floor((stamp-began)/100);for(let frame=Math.max(sent+1,due-2);frame<=due&&!blocked;frame++){const header=Buffer.alloc(8);header.writeBigUInt64BE(BigInt(frame*100));blocked=!encoder.stdin.write(Buffer.concat([header,queue[0][1]]));sent=frame;}},50);
+     // Frame times follow the wall clock in exact 100 ms steps, so every segment is exactly half a second. Every missed step is filled, even after a long stall, because one absent frame would make a segment longer than the playlist promised.
+     const due=Math.floor((stamp-began)/100);for(let frame=Math.max(sent+1,due-100);frame<=due&&!blocked;frame++){const header=Buffer.alloc(8);header.writeBigUInt64BE(BigInt(frame*100));blocked=!encoder.stdin.write(Buffer.concat([header,queue[0][1]]));sent=frame;}},50);
    }
    server=await startLocalServer(root,port,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:streamHandler(streams,now)});check();
    // A random available port is used by isolated tests; production keeps its fixed port.
