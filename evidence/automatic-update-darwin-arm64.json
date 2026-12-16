@@ -1,11 +1,11 @@
 {
   "status": "passed",
   "validationVersion": 1,
-  "date": "2026-12-16T02:05:33.162Z",
-  "oldVersion": "0.0.0-upgrade-fixture",
+  "date": "2026-12-16T15:54:57.734Z",
+  "oldVersion": "0.1.0-preview.14",
   "version": "1.0.0",
-  "appAsarSha256": "899d2f62e5e59375649896efc17dfb9bf5396cf9cf80c8029d910ea7c3523a2a",
-  "helperSHA256": "77d606a0900ce6ad7524054e1b93620ede8cc7a6686d995c8f5703680737806c",
+  "appAsarSha256": "aae1d699cc6280ab34ab32309ce0beaaecf29c889eeaf5c9cedbe5b1542dfa39",
+  "helperSHA256": "ffa472b27dbb589020eb0de4d4f2aedef9a407e839884a0db871c1ecab3f022b",
   "results": [
     "An older-version app was replaced only after quitting and a cold byte-verified backup; the new app read its saved collections and confirmed startup.",
     "Saved document rows, media and preferences match after upgrade/reopen; the saved service still presents offline."

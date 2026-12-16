@@ -168,12 +168,19 @@ jobs:
       - name: Install checksum-pinned Intel Mac video verifier
         if: matrix.platform == 'darwin' && matrix.arch == 'x64'
         run: |
-          curl --fail --location --proto '=https' --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"
-          echo '9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  '"$RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
-          mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
-          /usr/bin/ditto -x -k "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP/ffmpeg-verifier"
-          chmod +x "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
-          echo "$RUNNER_TEMP/ffmpeg-verifier" >> "$GITHUB_PATH"
+          # The pinned build's mirror is not always reachable from hosted runners.
+          # A download that arrives must still match its checksum; only when it
+          # cannot be fetched at all is Homebrew's own verified bottle used.
+          if curl --fail --location --proto '=https' --retry 3 --retry-all-errors --retry-delay 10 --max-time 120 https://evermeet.cx/ffmpeg/ffmpeg-9.1.zip -o "$RUNNER_TEMP/ffmpeg.zip"; then
+            echo '9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  '"$RUNNER_TEMP/ffmpeg.zip" | shasum -a 256 -c -
+            mkdir -p "$RUNNER_TEMP/ffmpeg-verifier"
+            /usr/bin/ditto -x -k "$RUNNER_TEMP/ffmpeg.zip" "$RUNNER_TEMP/ffmpeg-verifier"
+            chmod +x "$RUNNER_TEMP/ffmpeg-verifier/ffmpeg"
+            echo "$RUNNER_TEMP/ffmpeg-verifier" >> "$GITHUB_PATH"
+          else
+            echo "::warning::Pinned Intel Mac video verifier could not be downloaded; using Homebrew ffmpeg."
+            command -v ffmpeg || brew install ffmpeg
+          fi
       - name: Install checksum-pinned Windows video verifier
         if: runner.os == 'Windows'
         shell: pwsh

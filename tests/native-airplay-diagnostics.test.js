@@ -127,3 +127,16 @@ test('a receiver that never produces a first frame is still reported as stalled 
   f.advance(31000);first.route({type:'route-status',active:true,ready:true,videoReady:false,time:5,waiting:true,failed:false});await waitFor(()=>f.manager.status().outputs[0].state==='stalled');
  }finally{await f.cleanup();}
 });
+test('the playlist lists upcoming segments, a request for one waits until it is written, and anything further is refused at once',async()=>{
+ const {aheadPlaylist}=require('../desktop/native-airplay.cjs');
+ const base='#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXTINF:0.500000,\nsegment-7.m4s\n#EXTINF:0.500000,\nsegment-8.m4s\n';
+ assert.equal(aheadPlaylist(base,2),base+'#EXTINF:0.500000,\nsegment-9.m4s\n#EXTINF:0.500000,\nsegment-10.m4s\n');assert.equal(aheadPlaylist('#EXTM3U\n',3),'#EXTM3U\n');
+ const directory=await mkdtemp(join(tmpdir(),'lucent-airplay-ahead-'));try{
+  await writeFile(join(directory,'live.m3u8'),base);await writeFile(join(directory,'segment-8.m4s'),'video');
+  const capability='b'.repeat(64),streams=new Map([[capability,{directory,role:'audience',ahead:2,segmentSeconds:0.5}]]),handler=streamHandler(streams);
+  const request=async file=>{const res=new PassThrough();let status=0,length=0;res.writeHead=code=>{status=code;return res;};res.setHeader=()=>{};const started=performance.now();await handler({method:'GET',headers:{},socket:{remoteAddress:'192.168.1.80',localAddress:'192.168.1.51'}},res,new URL('http://192.168.1.51/cast/'+capability+'/'+file));res.on('data',chunk=>{length+=chunk.length;});if(!res.writableEnded&&status!==200)res.end();await new Promise(resolve=>res.on('end',resolve));return {status,length,ms:performance.now()-started};};
+  const listed=await request('live.m3u8');assert.equal(listed.status,200);assert.equal(listed.length,aheadPlaylist(base,2).length);
+  setTimeout(()=>writeFileSync(join(directory,'segment-9.m4s'),'later'),300);const upcoming=await request('segment-9.m4s');assert.equal(upcoming.status,200);assert.ok(upcoming.ms>=250&&upcoming.ms<2000);
+  const beyond=await request('segment-40.m4s');assert.equal(beyond.status,404);assert.ok(beyond.ms<200);const expired=await request('segment-2.m4s');assert.equal(expired.status,404);assert.ok(expired.ms<200);
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

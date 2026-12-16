@@ -122,25 +122,12 @@ final class RouteWindow: NSObject, NSApplicationDelegate, NSWindowDelegate, AVRo
  // route counts as connected.
  var externalObservation:NSKeyValueObservation?
  var externalChanges=0,pickerOpened=0,pickerClosed=0
- // Receivers keep their own buffer, so two TVs on one stream can sit seconds
- // apart. Each player is pulled back to the same short distance from the live
- // edge when it has drifted, at most once every 15 s.
- let liveTarget=2.0,liveSlack=2.0
- var lastCatchUp=Date.distantPast,catchUps=0,playingSince:Date?
+ var catchUps=0
  func behindLive(_ player:AVPlayer)->Double?{
   guard let range=player.currentItem?.seekableTimeRanges.last?.timeRangeValue else{return nil}
   let edge=CMTimeRangeGetEnd(range).seconds,time=player.currentTime().seconds
   guard edge.isFinite,time.isFinite,edge>0 else{return nil}
   return edge-time
- }
- func holdNearLive(_ player:AVPlayer,_ active:Bool){
-  guard active,player.timeControlStatus == .playing else{playingSince=nil;return}
-  if playingSince==nil{playingSince=Date()}
-  guard let since=playingSince,Date().timeIntervalSince(since)>4,Date().timeIntervalSince(lastCatchUp)>15,let behind=behindLive(player),behind>liveTarget+liveSlack,behind<120,let range=player.currentItem?.seekableTimeRanges.last?.timeRangeValue else{return}
-  let target=CMTimeSubtract(CMTimeRangeGetEnd(range),CMTime(seconds:liveTarget,preferredTimescale:1000))
-  guard CMTimeCompare(target,range.start)>0 else{return}
-  lastCatchUp=Date();catchUps+=1
-  player.seek(to:target,toleranceBefore:CMTime(value:1,timescale:2),toleranceAfter:CMTime(value:1,timescale:2))
  }
  func routePickerViewWillBeginPresentingRoutes(_ routePickerView:AVRoutePickerView){pickerOpened+=1}
  func routePickerViewDidEndPresentingRoutes(_ routePickerView:AVRoutePickerView){pickerClosed+=1}
@@ -190,7 +177,6 @@ final class RouteWindow: NSObject, NSApplicationDelegate, NSWindowDelegate, AVRo
     let active=player.isExternalPlaybackActive,failed=player.currentItem?.status == .failed
     if active && !self.wasExternal && player.timeControlStatus == .paused{player.play()}
     self.wasExternal=active
-    self.holdNearLive(player,active)
     self.statusLabel?.stringValue=failed ? "Video failed · retry this display in Lucent":active ? "AirPlay selected · buffered video":video.isReadyForDisplay ? "Video ready · choose receiver →":"Loading live video…"
     let time=player.currentTime().seconds
     self.report("route-status",["active":active,"ready":player.currentItem?.status == .readyToPlay && (video.isReadyForDisplay || active),"videoReady":video.isReadyForDisplay,"time":time.isFinite && time>=0 ? time:0,"waiting":player.timeControlStatus == .waitingToPlayAtSpecifiedRate,"failed":failed,"evidence":self.evidence(player)])

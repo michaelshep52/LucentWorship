@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16T02:04:17.419Z",
+  "date": "2026-12-16T15:52:12.513Z",
   "status": "passed",
   "version": "1.0.0",
   "results": [
@@ -11,7 +11,7 @@
   ],
   "errors": [],
   "externalRequests": [],
-  "appAsarSha256": "899d2f62e5e59375649896efc17dfb9bf5396cf9cf80c8029d910ea7c3523a2a",
+  "appAsarSha256": "aae1d699cc6280ab34ab32309ce0beaaecf29c889eeaf5c9cedbe5b1542dfa39",
   "limits": [
     "Actual fused Apple Silicon download, no main-process inspection adapter. Renderer CDP used only for this isolated rehearsal.",
     "HTTPS phone requests are programmatic; no phone hardware enrollment or physical receiver was exercised.",

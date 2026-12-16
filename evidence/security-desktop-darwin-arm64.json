@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-16T15:05:54.609Z",
+  "date": "2026-12-16T15:50:33.101Z",
   "status": "passed",
   "results": [
     "Packaged operator is sandboxed with isolated preload, no renderer Node access and denied geolocation",
