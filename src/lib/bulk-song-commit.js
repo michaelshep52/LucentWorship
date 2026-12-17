@@ -42,9 +42,9 @@ export function bulkSongDraft(parsed,{existing=null,title=parsed.title}={}){
 
 /** One parse and independent commit at a time; no existing song is a bulk destination.
  * @param {any[]} entries @param {any} library
- * @param {{combine?:boolean, signal?:AbortSignal, reader?:any, onProgress?:any, createdRows?:Map<any,any>, pairingEntries?:any[]}} options
+ * @param {{combine?:boolean, songsOnly?:boolean, signal?:AbortSignal, reader?:any, onProgress?:any, createdRows?:Map<any,any>, pairingEntries?:any[]}} options
  */
-export async function commitBulkSongs(entries,library,{combine=true,signal,reader=inspectSongExportFile,createdRows=new Map(),pairingEntries=entries,onProgress=async(_entry,_change,_row)=>{}}={}){
+export async function commitBulkSongs(entries,library,{combine=true,songsOnly=false,signal,reader=inspectSongExportFile,createdRows=new Map(),pairingEntries=entries,onProgress=async(_entry,_change,_row)=>{}}={}){
  const selected=entries.filter(entry=>entry.status==='ready');
  const {pairs}=bulkPairSuggestions(pairingEntries),pairByDeck=new Map(combine?pairs.map(pair=>[pair.deck.id,pair.chart.id]):[]),created=createdRows,results=[];
  const ordered=[...selected.filter(entry=>entry.kind==='chart'),...selected.filter(entry=>entry.kind!=='chart')];
@@ -57,6 +57,7 @@ export async function commitBulkSongs(entries,library,{combine=true,signal,reade
    if(signal?.aborted){await onProgress(entry,{status:'ready',outcome:'Stopped before saving. Select Import selected to resume.'});break;}
    const rows=await library.list('songs',{includeDeleted:true});
    if(importedSourceMatches(rows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'Exact duplicate already saved. Skipped.',error:''});continue;}
+   if(songsOnly&&serviceDateTitle(parsed.title)){await onProgress(entry,{status:'skipped',outcome:'Dated service deck. Left out because Songs only is on.',error:''});continue;}
    if(serviceDateTitle(parsed.title)){
     const serviceRows=await library.list('setlists',{includeDeleted:true});
     if(importedSourceMatches(serviceRows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'This service is already saved in Services. Kept intact.',error:''});continue;}
