@@ -6,6 +6,7 @@ import {songFilesFromZip} from '../src/lib/song-zip-files.js';
 import {inspectSongExportFile} from '../src/lib/song-export-file.js';
 import {bulkPairSuggestions} from '../src/lib/bulk-song-import.js';
 import {commitBulkSongs} from '../src/lib/bulk-song-commit.js';
+import {datedName} from '../src/lib/service-date.js';
 import {officeZip,docxParts,wordParagraph,pptxParts,chartLyrics,chartChords} from './fixtures/office-exports.mjs';
 function memory(){let rows=new Map(),pending=Promise.resolve();return createLocalLibrary({transaction(mode,work){const next=pending.then(async()=>{const copy=structuredClone(rows);const result=await work({get:async key=>copy.get(key),getAll:async()=>[...copy.values()],put:async row=>copy.set(row.key,structuredClone(row))});if(mode==='readwrite')rows=copy;return result;});pending=next.catch(()=>{});return next;}});}
 const chart=(title,heading=title)=>officeZip(docxParts(wordParagraph(heading,{title:true})+wordParagraph('Verse 1\n'+chartChords[0])));
@@ -43,4 +44,9 @@ test('songs only: a ZIP of lyric decks, chord docs and dated services saves one 
  assert.equal(songs[0].document.lyric_deck.slides[0].lyrics,chartLyrics[0]);assert.equal(songs[0].document.lyric_deck.slides[0].musician_text,chartChords[0]);assert.equal(songs[0].document.import_sources.length,2);
  assert.ok(changes.some(change=>change.name==='12-14-2026.pptx'&&change.status==='skipped'));
  const again=memory();await commitBulkSongs(entries,again);assert.equal((await again.list('setlists')).length,1,'without Songs only the dated deck still goes to Services');
+});
+
+test('songs only treats any name carrying a date as a service, and numbered song names as songs',()=>{
+ for(const name of ['12-14-2026.pptx','12_14.pptx','4_7','Easter Service 4_20_2025.pptx','Synthetic Eve 12_24_25'])assert.equal(datedName(name),true,name);
+ for(const name of ['Psalm 23.docx','10,000 Reasons.pptx','Synthetic Song(1).docx','John 3 16','Revelation 19:1-6','Song 2024'])assert.equal(datedName(name),false,name);
 });

@@ -1,4 +1,4 @@
-import {serviceDateTitle} from '../lib/service-date';
+import {serviceDateTitle,datedName} from '../lib/service-date';
 import {useEffect,useRef,useState} from 'react';
 import ContentPickerDialog from './ContentPickerDialog';
 import SingleSongImport from './SingleSongImport';
@@ -31,7 +31,7 @@ export default function BulkSongImport({library,onClose,onSaved,onCommitted=asyn
      // Retain only small metadata. Parsed XML/text and file bytes leave scope after each file.
    }catch(error){if(error.name==='AbortError'){update(id,{status:'pending',outcome:'Stopped. Review can resume.'});break;}update(id,{status:'error',error:error.message,outcome:'File needs attention; other imports can continue.'});}}
  }catch(error){setNotice(error.message);}finally{controller.current=null;setScanning(false);onBusy(false);}}
- const leftOut=entry=>songsOnly&&Boolean(serviceDateTitle(entry.title));
+ const leftOut=entry=>songsOnly&&datedName(entry.title,entry.name);
  const eligible=entries.filter(entry=>entry.status==='ready'&&!leftOut(entry)),selectedCount=eligible.filter(entry=>selected[entry.id]).length;
  async function checkWithAI(rows){
   aiStop.current=false;setAiChecking(true);const unique=[...new Map(rows.map(row=>[row.id,row])).values()];let failures=0,completed=0;

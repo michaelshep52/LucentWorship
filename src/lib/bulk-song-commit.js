@@ -1,4 +1,4 @@
-import {serviceDateTitle} from './service-date.js';
+import {serviceDateTitle,datedName} from './service-date.js';
 import {datedServiceDocument} from './library-preparation.js';
 import {inspectSongExportFile} from './song-export-file.js';
 import {bulkPairSuggestions,importedSourceMatches} from './bulk-song-import.js';
@@ -57,7 +57,7 @@ export async function commitBulkSongs(entries,library,{combine=true,songsOnly=fa
    if(signal?.aborted){await onProgress(entry,{status:'ready',outcome:'Stopped before saving. Select Import selected to resume.'});break;}
    const rows=await library.list('songs',{includeDeleted:true});
    if(importedSourceMatches(rows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'Exact duplicate already saved. Skipped.',error:''});continue;}
-   if(songsOnly&&serviceDateTitle(parsed.title)){await onProgress(entry,{status:'skipped',outcome:'Dated service deck. Left out because Songs only is on.',error:''});continue;}
+   if(songsOnly&&datedName(parsed.title,entry.name)){await onProgress(entry,{status:'skipped',outcome:'Dated service deck. Left out because Songs only is on.',error:''});continue;}
    if(serviceDateTitle(parsed.title)){
     const serviceRows=await library.list('setlists',{includeDeleted:true});
     if(importedSourceMatches(serviceRows,parsed.source.sha256).length){await onProgress(entry,{status:'duplicate',outcome:'This service is already saved in Services. Kept intact.',error:''});continue;}
