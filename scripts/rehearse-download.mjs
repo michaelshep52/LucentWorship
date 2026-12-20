@@ -7,6 +7,19 @@ import {execFileSync,spawn} from 'node:child_process';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
+// Before the AirPlay rehearsal: report Lucent processes the earlier phases left
+// running (a leak would be a real bug) and the busiest processes, then let a
+// small CI machine settle. Process names only, never arguments.
+async function settleMachine(){
+ const {execFileSync}=await import('node:child_process'),os=await import('node:os');
+ const list=()=>{try{return execFileSync('ps',['-Ao','pid=,pcpu=,comm='],{encoding:'utf8'}).trim().split('\n').map(line=>{const m=/^\s*(\d+)\s+([\d.]+)\s+(.*)$/.exec(line);return m&&{pid:Number(m[1]),cpu:Number(m[2]),name:m[3].split('/').pop()};}).filter(Boolean);}catch{return [];}};
+ const leftover=list().filter(p=>/lucent/i.test(p.name)&&p.pid!==process.pid);
+ console.log('INFO leftover Lucent processes before AirPlay rehearsal',JSON.stringify(leftover.map(p=>p.name)));
+ console.log('INFO busiest processes',JSON.stringify(list().sort((a,b)=>b.cpu-a.cpu).slice(0,8).map(p=>p.name+' '+p.cpu+'%')));
+ const limit=os.cpus().length*1.5,deadline=Date.now()+90000;while(os.loadavg()[0]>limit&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,5000));
+ console.log('INFO load before AirPlay rehearsal',os.loadavg()[0].toFixed(1),'on',os.cpus().length,'cores');
+}
+
 const platform=process.platform,arch=process.arch;
 const extension=platform==='darwin'?'dmg':platform==='win32'?'zip':'tar.gz';
 const archive=resolve(`release/Lucent Worship Local-${platform}-${arch}.${extension}`);
@@ -38,6 +51,7 @@ try{
   const castStatus=await new Promise((resolve,reject)=>{cast.once('error',reject);cast.once('exit',resolve);});if(castStatus!==0)throw Error('The extracted download failed native Cast video/recovery checks.');
  }
  if(platform==='darwin'){
+  await settleMachine();
   const native=spawn(process.execPath,['scripts/secure-native-desktop.mjs'],{env:{...process.env,LUCENT_EXECUTABLE:executablePath},stdio:'inherit'});
   const nativeStatus=await new Promise((resolve,reject)=>{native.once('error',reject);native.once('exit',resolve);});if(nativeStatus!==0)throw Error('The extracted download failed secure phone/native pipeline checks.');
  }
