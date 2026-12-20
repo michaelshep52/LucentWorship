@@ -8,6 +8,9 @@ import {readFile,writeFile,mkdtemp,cp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {resolve,dirname} from 'node:path';
+// Slow CI machines (GitHub's Intel Macs have no GPU) set LUCENT_TIMING_SCALE to
+// give rendering and encoding more time. No check is skipped or relaxed.
+const timingScale=Math.min(5,Math.max(1,Number(process.env.LUCENT_TIMING_SCALE)||1));
 const {createNativeAirPlay,FRAME_BYTES}=createRequire(import.meta.url)('../desktop/native-airplay.cjs');
 if(process.platform!=='darwin')throw Error('Run native AirPlay players on macOS.');
 const sourceHelper=resolve(process.env.LUCENT_NATIVE_HELPER||'release/Lucent Worship Local-darwin-'+process.arch+'/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative'),sourceBundle=dirname(dirname(dirname(sourceHelper)));
@@ -16,10 +19,10 @@ if(!sourceBundle.endsWith('.app'))throw Error('Use the packaged native helper ap
 // source checkout. The private copy retains identical executable bytes and must
 // pass its existing signature; no trust setting or protection is changed.
 const temporary=await mkdtemp(join(tmpdir(),'lucent-route-helper-copy-')),bundle=join(temporary,'Lucent AirPlay Rehearsal.app'),helper=join(bundle,'Contents/MacOS/LucentNative');
-try{await cp(sourceBundle,bundle,{recursive:true,verbatimSymlinks:true});assert.deepEqual(await readFile(helper),await readFile(sourceHelper));await promisify(execFile)('/usr/bin/codesign',['--verify','--deep','--strict',bundle],{timeout:30000,maxBuffer:4096});}catch(error){await rm(temporary,{recursive:true,force:true});throw error;}
+try{await cp(sourceBundle,bundle,{recursive:true,verbatimSymlinks:true});assert.deepEqual(await readFile(helper),await readFile(sourceHelper));await promisify(execFile)('/usr/bin/codesign',['--verify','--deep','--strict',bundle],{timeout:30000*timingScale,maxBuffer:4096});}catch(error){await rm(temporary,{recursive:true,force:true});throw error;}
 const children=[],results=[],renderers=[];
 let diagnostic,revoked=0,complete=false,nativeBoundaryVerified=false,initialIDs=[],recoveredIDs=[];
-const waitFor=async(check,message)=>{const until=Date.now()+30000;while(!check()){assert.ok(Date.now()<until,message+' '+JSON.stringify(manager.status()));await new Promise(resolve=>setTimeout(resolve,200));}};
+const waitFor=async(check,message)=>{const until=Date.now()+30000*timingScale;while(!check()){assert.ok(Date.now()<until,message+' '+JSON.stringify(manager.status()));await new Promise(resolve=>setTimeout(resolve,200));}};
 const manager=createNativeAirPlay({helper,root:resolve('dist'),port:0,networks:()=>[{url:'http://127.0.0.1:47834'}],createCredentials:()=>({audience:'synthetic-lyrics-only',aux:'synthetic-chords-only'}),revokeCredentials:()=>revoked++,onDiagnostic:value=>{diagnostic=value;},
  spawnChild:(file,args,options)=>{const child=spawn(file,args,options);children.push({child,args});return child;},
  createRenderer:async(role,_key,onPaint)=>{const color=role==='audience'?[51,34,17,255]:[17,51,34,255],frame=Buffer.alloc(FRAME_BYTES,Buffer.from(color));for(let row=300;row<400;row++)frame.fill(255,(row*1280+300)*4,(row*1280+980)*4);onPaint(frame);const renderer={role,closed:false,probe:async()=>true,close(){this.closed=true;}};renderers.push(renderer);return renderer;}

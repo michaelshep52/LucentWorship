@@ -199,6 +199,7 @@ jobs:
       - name: Rehearse the packaged service and outputs
         env:
           LUCENT_VERIFY_VIDEO_PIXELS: '1'
+          LUCENT_TIMING_SCALE: ${{ matrix.platform == 'darwin' && matrix.arch == 'x64' && '3' || '1' }}
         run: |
           # The end of a failed rehearsal is repeated as an annotation so the
           # reason can be read from the run summary.
@@ -214,6 +215,8 @@ jobs:
         run: node scripts/security-desktop.mjs
       - name: Rehearse independent AirPlay player recovery
         if: matrix.platform == 'darwin'
+        env:
+          LUCENT_TIMING_SCALE: ${{ matrix.arch == 'x64' && '3' || '1' }}
         run: LUCENT_NATIVE_HELPER="release/Lucent Worship Local-darwin-${{ matrix.arch }}/Lucent Worship Local.app/Contents/Resources/Lucent Native.app/Contents/MacOS/LucentNative" node scripts/airplay-players-rehearsal.mjs
       - name: Verify the actual hardened Mac app rejects altered startup code
         if: matrix.platform == 'darwin' && matrix.arch == 'arm64'

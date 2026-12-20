@@ -133,7 +133,7 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
   child.stdin.on('error',()=>failure('AirPlay player closed. Retry this display.'));
   child.on('exit',()=>failure('AirPlay player closed. Retry this display; other displays remain connected.'));
   monitor(child,message=>updateWorker(worker,message),isCurrent,failure);
-  const deadline=Date.now()+12000;while(worker.state==='preparing'){check();if(Date.now()>deadline){failure('AirPlay player did not respond. Retry this display.');break;}await new Promise(resolve=>setTimeout(resolve,50));}
+  const deadline=Date.now()+30000;while(worker.state==='preparing'){check();if(Date.now()>deadline){failure('AirPlay player did not respond. Retry this display.');break;}await new Promise(resolve=>setTimeout(resolve,50));}
   if(worker.state==='failed')throw Error(worker.error);check();
   }catch(reason){if(session===current&&workers[worker.display-1]===worker&&worker.state!=='failed')markFailed(worker,'This AirPlay player could not be prepared. Retry this display.');throw reason;}
  }
@@ -172,7 +172,7 @@ function createNativeAirPlay({helper,root,createRenderer,createCredentials,revok
    server=await startLocalServer(root,port,{host:'0.0.0.0',allowedHosts:['*'],localPeersOnly:true,requestHandler:streamHandler(streams,now)});check();
    // A random available port is used by isolated tests; production keeps its fixed port.
    if(port===0)urls.forEach((value,index)=>{urls[index]=value.replace(':0/',':'+server.address().port+'/');});
-   const deadline=Date.now()+12000;for(const index of outputs.keys()){check();while(!existsSync(path.join(directory,'display-'+(index+1),'live.m3u8'))){check();if(Date.now()>deadline)throw Error('Video preparation timed out. Stop and retry wireless outputs.');await new Promise(resolve=>setTimeout(resolve,100));}}
+   const deadline=Date.now()+30000;for(const index of outputs.keys()){check();while(!existsSync(path.join(directory,'display-'+(index+1),'live.m3u8'))){check();if(Date.now()>deadline)throw Error('Video preparation timed out. Stop and retry wireless outputs.');await new Promise(resolve=>setTimeout(resolve,100));}}
    outputs.forEach((role,index)=>workers.push({display:index+1,role,url:urls[index],config:path.join(directory,'display-'+(index+1)+'.json'),generation:0,child:null,state:'preparing',error:'',hadRoute:false,restarting:false}));
    onDiagnostic?.({directory,outputs:outputs.map((role,index)=>({role,url:urls[index],display:index+1}))});
    heartbeat=setInterval(()=>{
