@@ -1,7 +1,7 @@
 import {inflateSync} from 'fflate';
 import {crc32} from './office-archive.js';
 
-const SONG_FILE=/\.(docx|pptx|txt|cho|chordpro|pro)$/i;
+const SONG_FILE=/\.(docx|pptx|txt|cho|chordpro|crd|pro|usr|xml|pro6|pro5)$/i;
 const MAX_ENTRY_BYTES=20*1024*1024,MAX_DIRECTORY_BYTES=32*1024*1024,MAX_ENTRIES=100000;
 const read=async(blob,start,length)=>new Uint8Array(await blob.slice(start,start+length).arrayBuffer());
 const view=bytes=>new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);

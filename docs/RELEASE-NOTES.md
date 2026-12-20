@@ -1,4 +1,13 @@
-**Lucent 1.0** — local service preparation and live presentation without cloud credentials.
+**Lucent 1.1** — local service preparation and live presentation without cloud credentials.
+
+**New in 1.1:**
+
+- **One-click updates.** When an update is available, the button at the top of Lucent shows it. Choose **Update now** and Lucent downloads and checks the update, backs up your library, installs it and reopens by itself, with progress shown on the button. Nothing installs until you click, and updating waits while you are presenting or have unsaved edits. Mac and Windows; Linux still updates manually.
+- **Find songs by their words.** Song and library searches now match lyrics and slide text as well as titles, with the best title matches first.
+- **Add Bible verses in one step.** In a service's Add content box, type a reference such as John 3:16 and choose it to add the verses. Find Scripture also searches by words, for example “love is patient”, then shows the verse with an option for the whole chapter.
+- **More song formats.** Song import also reads CCLI SongSelect (.usr), OpenLyrics files from OpenLP and others (.xml), OpenSong, ProPresenter 6 (.pro6) and the slide text of ProPresenter 7 (.pro), alone or inside ZIPs. ProPresenter 7 slide groups are not carried over, so each slide comes in as a verse to rename.
+
+Verified with automated tests, browser checks and a packaged Mac build. An installed copy updating itself through the new button was not observed end to end; that path reuses the update steps verified in earlier releases.
 
 **New in 1.0.1:** Songs → Import several songs now accepts the ZIP files Google Drive and Google Takeout produce, reading each Word, PowerPoint and text export straight from the ZIP. A new **Songs only** option leaves out anything named with a date, so service decks are not added to Services. A chord document and a lyric deck with the same name are saved as one song; when the chord document’s first line differs from its file name the pair is now found by file name. Files without a unique partner are saved separately and marked for review. Verified by automated tests and an in-memory rehearsal on one real export; the import screen itself was not exercised by hand.
 

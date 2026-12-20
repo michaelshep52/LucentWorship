@@ -18,3 +18,15 @@ export function scripturePresentation(passage){
 export function detachedScriptureItem(document){return {...snapshotSetlistItem('presentations',{id:localId(),revision:1,document}),detached:true};}
 let biblePromise;
 export function loadOfflineBible(){if(!biblePromise)biblePromise=fetch(BIBLE_PATH,{credentials:'omit',redirect:'error'}).then(async response=>{if(!response.ok)throw Error('Bundled Bible files are missing. Start the local app server and prepare offline launch again.');const bytes=await response.arrayBuffer();if(bytes.byteLength>8*1024*1024)throw Error('Unexpected offline Bible size. Repair the app files.');const data=JSON.parse(new TextDecoder().decode(bytes));if(data.verseCount!==31103||data.chapterCount!==1189||BIBLE_BOOKS.some(book=>!Array.isArray(data.books?.[book.id])))throw Error('Bundled Bible text is incomplete. Repair the local app files.');return data;}).catch(error=>{biblePromise=null;throw Error(error.message||'Could not open the bundled Bible. Restore local app files and prepare offline launch again.');});return biblePromise;}
+/** True when the text reads like a reference (a book name and chapter) rather than words to search for. */
+export function looksLikeReference(input){return typeof input==='string'&&/^\s*(?:[1-3]\s*)?[\p{L}][\p{L}. ]*\s*\d{1,3}(?:\s*:\s*\d{1,3}(?:\s*[-–—]\s*(?:\d{1,3}\s*:\s*)?\d{1,3})?)?\s*$/u.test(input);}
+/** Find verses containing every word typed, best phrase matches first. Words are matched loosely (case, accents and punctuation ignored). */
+export function searchScripture(corpus,input,{limit=60}={}){
+ if(!corpus||corpus.format!=='lucent-offline-bible')throw Error('Offline Bible text is missing or unsupported. Repair the local app files and prepare offline launch again.');
+ const clean=value=>value.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const query=clean(String(input||'')).slice(0,160),words=query.split(' ').filter(word=>word.length>1||/\d/.test(word));
+ if(!words.length)throw Error('Type a reference like John 3:16, or two or more words to search for.');
+ const phrase=[],loose=[];let total=0;
+ for(const book of BIBLE_BOOKS){const chapters=corpus.books?.[book.id]||[];for(let c=0;c<chapters.length;c++)for(let v=0;v<chapters[c].length;v++){const text=chapters[c][v];if(!text)continue;const n=clean(text);if(!words.every(word=>n.includes(word)))continue;total++;const hit={book:book.id,chapter:c+1,verse:v+1,reference:`${book.name} ${c+1}:${v+1}`,text};if(n.includes(query))phrase.push(hit);else loose.push(hit);}}
+ return {total,verses:[...phrase,...loose].slice(0,limit)};
+}
