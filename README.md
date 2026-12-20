@@ -1,51 +1,76 @@
 # Lucent Worship
 
-**Prepare your service. See what’s live. Keep everything local.**
+**Free worship slides for songs, Scripture and countdowns. It runs on your computer and works without internet.**
 
-Lucent is a free, MIT-licensed worship presentation app for songs with chords, Scripture, countdowns and complete services. Add your own pictures or videos, build a running order and present offline without a cloud account.
+![Song lyrics on the audience screen](docs/images/hero.jpg)
 
-- One lyric display, two matching displays, or two lyrics displays plus a separate chord display.
-- Live previews, a scrollable slide list and shared Next, Previous and Blank controls.
-- Saved services with their slides and media, ready to reopen or transfer.
-- Phone and tablet control over your local network.
-- Offline Bible lookup, moving backgrounds and optional local AI assistance.
+Lucent is free and open source under the MIT license. You don't need an account or a subscription. Your songs and services stay on your own computer.
 
-## Download and open
+## What it looks like
 
-**[Open GitHub Releases →](https://github.com/michaelshep52/LucentWorship/releases)** and expand **Assets**. Choose the app for your computer; the **Source code** archives are for developers.
+**Run the service.** You see a preview of the next slide, the slide that is live now, and a chord chart for the band, all on one screen.
 
-Read the release notes for the version you download.
+![Live presenter](docs/images/presenter.jpg)
 
-| Your computer | Choose the file ending |
+**Plan the service.** Put songs, verses and countdowns in order, then save the service.
+
+![Service editor](docs/images/service.jpg)
+
+**Find things fast.** Type a song title, a line of lyrics, a Bible reference like *John 3:16* or a few words like *love is patient*.
+
+![Adding John 3:16 to a service](docs/images/add-content.jpg)
+
+**Keep your songs in one place.** Each song stores its lyrics together with its chords.
+
+![Song library](docs/images/songs.jpg)
+
+## What it can do
+
+- Show lyrics on one screen or several screens: TVs, projectors, Apple TV (AirPlay), Chromecast or any device with a web browser.
+- Show a chord chart to the band at the same time as the audience screens.
+- Look up verses in the World English Bible, which is built in and works offline.
+- Add moving backgrounds, your own pictures and videos, and countdown timers.
+- Control slides from a phone or tablet over your church Wi-Fi.
+- Update in one click on Mac and Windows. When an update is ready, press **Update now** and Lucent installs it and restarts for you. On Linux you download the new version yourself.
+
+## Download
+
+Go to **[Releases →](https://github.com/michaelshep52/LucentWorship/releases/latest)**, open **Assets**, and choose the file that matches your computer:
+
+| Your computer | File |
 | --- | --- |
-| Mac with an M-series chip | **macOS-Apple-Silicon.dmg** |
-| Intel Mac | **macOS-Intel.dmg** |
-| Most Intel/AMD Windows PCs | **Windows-x64.zip** |
-| ARM/Snapdragon Windows PC | **Windows-ARM64.zip** |
-| Linux desktop | **Linux-x64.tar.gz** or **Linux-ARM64.tar.gz**, matching its processor |
-| Docker host | **Docker.zip**; requires a Docker-compatible runtime |
-| iPhone, iPad, Android or Chromebook | Use your running host’s browser link; no separate installer |
+| Mac with an M1, M2, M3 or M4 chip | **macOS-Apple-Silicon.dmg** |
+| Older Intel Mac | **macOS-Intel.dmg** |
+| Windows PC | **Windows-x64.zip** (ARM/Snapdragon PCs: **Windows-ARM64.zip**) |
+| Linux | **Linux-x64.tar.gz** or **Linux-ARM64.tar.gz** |
 
-Mac: drag Lucent from the DMG to Applications. Windows/Linux: extract the whole archive and open **Lucent Worship Local** inside it. Keep its accompanying files. The apps are not code-signed, so your operating system may show a security notice the first time. [Supported OS versions and installation help](docs/DOWNLOADS.md).
+**Mac:** open the DMG and drag Lucent into Applications.
+**Windows and Linux:** unzip the whole folder and open **Lucent Worship Local**.
 
-## Prepare and present
+The app isn't code-signed, so the first time you open it your computer may show a security warning. [Here's how to get past it](docs/DOWNLOADS.md).
 
-1. **Choose your displays.** Lucent remembers the layout until you change it in Displays.
-2. **Add content.** Use Songs, Scriptures or Animations. Each has a **Build with AI** option when a local assistant is available. Add a stock moving background or your own picture/video.
-3. **Save a service.** Choose **Services → New service → Add content**, arrange the running order and save.
-4. **Connect outputs.** Open Connections in the presenter. On a Mac, choose AirPlay receivers (Apple TV and AirPlay-capable smart TVs such as Roku TV) inside the app. Assign supported Chromecast receivers inside the Mac/Windows app, open the display link in any TV or device with a web browser, or place output windows on HDMI-connected monitors. [Display and phone setup](DISPLAY-SETUP.md).
-5. **Go Live and show a cue.** Your preview stays private; the shared controls advance or blank the outputs together.
+## Getting started
 
-For a phone/tablet, enable phone access, follow the secure connection setup once, then open the host’s address and pair on the same trusted network. Keep the host awake. Wireless compatibility and timing depend on the receivers; rehearse on the actual screens before a service.
+1. **Add songs.** Go to **Songs → Import**, or type a song in.
+2. **Make a service.** Go to **Services → New service → Add content**. Pick songs, type a verse, and save.
+3. **Connect your screens.** Open the presenter and choose **Connections**. [Screen setup help](DISPLAY-SETUP.md).
+4. **Go live.** Press **Go Live** and use **Next** and **Previous**. Practice on your real screens before Sunday.
 
-## Bring your existing library
+## Bring your songs with you
 
-**Songs → Import** accepts Word (`.docx`) chord charts and PowerPoint (`.pptx`) lyric decks exported from Google. Use **Import several files → Select all → Import selected** for a large collection. Matching charts/decks can share one editable song; duplicates are skipped and issues are flagged for later review. [Import steps and limits](docs/IMPORT-GOOGLE.md).
+Lucent can import songs from:
 
-Use **Export service with media** or **Back up library with media** to include your uploaded backgrounds. Document-only backups omit media. The bundled AI model is currently included only in the Apple Silicon Mac package; preparing and presenting work without it.
+- Word (`.docx`) and PowerPoint (`.pptx`) files, including a Google Drive or Google Takeout ZIP
+- ChordPro, plain text and SongSelect (`.usr`) files
+- OpenLyrics and OpenSong files
+- ProPresenter (`.pro`, `.pro6` and `.pro5`) files
 
-## Optional updates
+You can drop in many files or a ZIP file at once. Lucent skips duplicates and marks any song that needs a second look. [Import help](docs/IMPORT-GOOGLE.md).
 
-Open **Library tools → Updates**. New Mac/Windows builds offer **Download update → Install and restart** after verification, with a recovery backup and the saved library kept in place. You can keep your current version or disable checks. Linux and older builds use a manual download. [Update and recovery details](docs/AUTOMATIC-UPDATES.md).
+## Your data is safe
 
-[Security](SECURITY.md) · [Build notes](docs/TECHNICAL-NOTES.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md)
+- Your library stays on your computer. Nothing is uploaded.
+- Before every update, Lucent saves a backup of your library.
+- **Library tools → Back up library with media** saves a copy you can keep anywhere.
+
+[Security](SECURITY.md) · [Updates](docs/AUTOMATIC-UPDATES.md) · [Build notes](docs/TECHNICAL-NOTES.md) · [MIT license](LICENSE) · [Third-party notices](THIRD-PARTY-NOTICES.md)
