@@ -6,6 +6,7 @@
 - **Find songs by their words.** Song and library searches now match lyrics and slide text as well as titles, with the best title matches first.
 - **Add Bible verses in one step.** In a service's Add content box, type a reference such as John 3:16 and choose it to add the verses. Find Scripture also searches by words, for example “love is patient”, then shows the verse with an option for the whole chapter.
 - **More song formats.** Song import also reads CCLI SongSelect (.usr), OpenLyrics files from OpenLP and others (.xml), OpenSong, ProPresenter 6 (.pro6) and the slide text of ProPresenter 7 (.pro), alone or inside ZIPs. ProPresenter 7 slide groups are not carried over, so each slide comes in as a verse to rename.
+- **Chromecast on Windows.** Lucent now sends each TV its video from the computer's Wi-Fi or Ethernet address, not from a Windows Hyper-V, VMware or VPN adapter the TVs cannot reach. The TV list shows each TV's network address, so two TVs with the same name can be told apart. **Copy Cast report** copies a short summary of what Lucent found, which you can send for help. Not yet tested on the church's Windows PC and TVs.
 
 Verified with automated tests, browser checks and a packaged Mac build. An installed copy updating itself through the new button was not observed end to end; that path reuses the update steps verified in earlier releases.
 

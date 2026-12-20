@@ -6,13 +6,13 @@ const {discoverReceivers}=require('./cast-discovery.cjs');
 const {NativeCastClient}=require('./cast-client.cjs');
 const {createMediaWriter,mediaHandler}=require('./cast-media.cjs');
 const {startLocalServer}=require('./server.cjs');
-const {privateIP}=require('./secure-phone.cjs');
+const {privateIP}=require('./secure-phone.cjs');const {sameSubnet}=require('./network.cjs');
 function createNativeChromecast({helper,root,directory,networks,createRenderer,createCredentials,revokeCredentials,discover=discoverReceivers,makeClient=options=>new NativeCastClient(options),port=47835,platform=process.platform,onDiagnostic=null}){
  const settingsFile=path.join(directory,'cast-settings.json');let saved={assignments:[]};
  try{const value=JSON.parse(readFileSync(settingsFile,'utf8'));if(Array.isArray(value.assignments)&&value.assignments.length<=3&&value.assignments.every(s=>/^[-a-zA-Z0-9]{8,100}$/.test(s.id)&&/^[a-f0-9]{64}$/.test(s.fingerprint)))saved=value;}catch{}
  let state='idle',error='',receivers=[],outputs=[],streams=new Map(),resources=[],temporary,server,credentials,monitor,receiverMonitor,scanPromise,starting,stopping,session=0,senderHost='';
  const supported=()=>['win32','darwin'].includes(platform)&&existsSync(helper);
- const status=()=>({supported:supported(),state,error,scanning:Boolean(scanPromise),receivers:receivers.map(({id,label,model})=>({id,label,model})),savedAssignments:saved.assignments.map(({id})=>id),outputs:outputs.map(o=>({display:o.display,role:o.role,receiver:o.receiver.id,label:o.receiver.label,state:o.state,error:o.error||'',fetching:Boolean(o.stream?.lastFetch.get(o.receiver.host)>Date.now()-5000),statusAgeMs:Number.isFinite(o.lastStatus)?Math.max(0,performance.now()-o.lastStatus):null}))});
+ const status=()=>({supported:supported(),state,error,scanning:Boolean(scanPromise),receivers:receivers.map(({id,label,model,host})=>({id,label,model,host})),sender:state==='idle'?'':senderHost,savedAssignments:saved.assignments.map(({id})=>id),outputs:outputs.map(o=>({display:o.display,role:o.role,receiver:o.receiver.id,label:o.receiver.label,state:o.state,error:o.error||'',fetching:Boolean(o.stream?.lastFetch.get(o.receiver.host)>Date.now()-5000),statusAgeMs:Number.isFinite(o.lastStatus)?Math.max(0,performance.now()-o.lastStatus):null}))});
  const save=()=>{writeFileSync(settingsFile+'.tmp',JSON.stringify(saved),{mode:0o600});renameSync(settingsFile+'.tmp',settingsFile);};
  async function scan(){if(!supported())throw Error('Install the supported native Cast build for this computer.');if(scanPromise)return scanPromise;scanPromise=(async()=>{try{receivers=await discover();return status();}catch{throw Error('Cast discovery failed. Allow Lucent on the private network and check that the TVs share this Wi-Fi.');}finally{scanPromise=null;}})();return scanPromise;}
  async function stop(){if(stopping)return stopping;stopping=(async()=>{
@@ -45,7 +45,10 @@ function createNativeChromecast({helper,root,directory,networks,createRenderer,c
   const check=()=>{if(current!==session)throw Error('Cast preparation cancelled.');};
   try{
    const choices=networks().filter(n=>privateIP(new URL(n.url).hostname)&&!new URL(n.url).hostname.startsWith('127.'));
-   const address=choices.find(n=>new URL(n.url).hostname===network)||choices[0];if(!address)throw Error('Connect this host and the TVs to the same private network.');senderHost=new URL(address.url).hostname;
+   // The TVs fetch video from this address, so it must be on their network. A
+   // Windows PC often also has a Hyper-V/VPN address that the TVs cannot reach.
+   const reaches=n=>selected.every(r=>sameSubnet(new URL(n.url).hostname,r.host,n.netmask));
+   const address=choices.find(n=>new URL(n.url).hostname===network&&reaches(n))||choices.find(reaches)||choices.find(n=>new URL(n.url).hostname===network)||choices[0];if(!address)throw Error('Connect this host and the TVs to the same private network.');senderHost=new URL(address.url).hostname;
    credentials=createCredentials(credential);temporary=await mkdtemp(path.join(os.tmpdir(),'lucent-cast-video-'));check();
    const roles=count===3?['audience','audience','aux']:Array(count).fill('audience'),roleStreams=new Map();
    for(const role of [...new Set(roles)]){
